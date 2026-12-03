@@ -471,6 +471,8 @@ tailwind.config = {
     transition: transform .25s ease, box-shadow .25s ease;
   }
   .btn-red:hover { transform: translateY(-1px); box-shadow: 0 10px 36px rgba(209,22,26,.46); }
+  .btn-red:disabled { opacity: .6; cursor: progress; transform: none; }
+  .hp-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
   .btn-red .arrow { width: 28px; height: 28px; border-radius: 99px; display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 13px; }
   .btn-ghost {
     display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
@@ -1534,11 +1536,18 @@ tailwind.config = {
           <input class="field mt-2" id="f-objective" name="objective" placeholder="e.g. stop rebuilding this report by hand every Monday"></div>
         <div><label class="label" for="f-message">Message</label>
           <textarea class="field mt-2" id="f-message" name="message" rows="4" placeholder="Tell me more: what the work looks like today, and what it should look like after."></textarea></div>
+        <div class="hp-trap" aria-hidden="true">
+          <input id="f-website-url-x" name="website_url_x" type="text" tabindex="-1" autocomplete="off">
+        </div>
       </div>
 
       <p id="formErr" class="mt-4 text-[13px] text-redhot" hidden></p>
 
-      <button class="btn-red mt-6" type="submit">Send Collaboration Brief <span class="arrow">&rarr;</span></button>
+      <button class="btn-red mt-6" type="submit" id="briefSubmit"><span id="briefSendLbl">Send Collaboration Brief</span><span id="briefSending" hidden>Sending...</span> <span class="arrow">&rarr;</span></button>
+
+      <p id="briefPrivacy" class="mt-4 text-[12.5px] text-white/45 leading-relaxed" hidden>
+        Your details are processed by notification and email service providers abroad.
+      </p>
 
       <p class="mt-5 text-[13px] text-white/45">
         Or email <b class="text-white/80 font-medium select-all">albertus.freddi@gmail.com</b>
@@ -1546,12 +1555,24 @@ tailwind.config = {
     </form>
 
     <div id="briefDone" class="card-dark p-6 sm:p-8 self-start" hidden>
-      <p class="eyebrow mb-3">Brief Ready</p>
-      <h3 class="display" style="font-size: clamp(22px,5.4vw,30px)">Copy it across<em>and send<span class="dot-red">.</span></em></h3>
-      <p class="mt-4 text-[13.5px] text-white/55 leading-relaxed">
-        This page cannot post mail on its own, so your brief is written out below. Copy it and send it to
-        <b class="text-white/85 font-medium select-all">albertus.freddi@gmail.com</b>, or paste it wherever we are already talking.
-      </p>
+      <div id="briefSentBox" hidden>
+        <p class="eyebrow mb-3">Brief Sent</p>
+        <h3 class="display" style="font-size: clamp(22px,5.4vw,30px)">Sent.<em>I reply within 24h<span class="dot-red">.</span></em></h3>
+        <p class="mt-4 text-[13.5px] text-white/55 leading-relaxed">
+          Your brief reached me. A copy is below if you want to keep it.
+        </p>
+      </div>
+      <div id="briefCopyBox">
+        <p class="eyebrow mb-3">Brief Ready</p>
+        <h3 class="display" style="font-size: clamp(22px,5.4vw,30px)">Copy it across<em>and send<span class="dot-red">.</span></em></h3>
+        <p id="briefFailNote" class="mt-4 text-[13.5px] text-redhot leading-relaxed" hidden>
+          Automatic sending did not work, please copy it across.
+        </p>
+        <p class="mt-4 text-[13.5px] text-white/55 leading-relaxed">
+          This page cannot post mail on its own, so your brief is written out below. Copy it and send it to
+          <b class="text-white/85 font-medium select-all">albertus.freddi@gmail.com</b>, or paste it wherever we are already talking.
+        </p>
+      </div>
       <pre id="briefText" class="mt-5 p-4 rounded-xl text-[12.5px] leading-relaxed whitespace-pre-wrap break-words text-white/75"
            style="background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"></pre>
       <div class="mt-5 flex flex-wrap gap-2.5">
@@ -1807,9 +1828,63 @@ tailwind.config = {
 
   function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
 
+  /* Address of the brief-intake Worker. Leave empty until the Worker is live:
+     the form then behaves exactly as before (copy-and-paste brief only). */
+  var BRIEF_ENDPOINT = '';
+  var SEND_TIMEOUT_MS = 8000;
+
+  var submitBtn  = document.getElementById('briefSubmit');
+  var sendLbl    = document.getElementById('briefSendLbl');
+  var sendingLbl = document.getElementById('briefSending');
+  var privacyP   = document.getElementById('briefPrivacy');
+  var sentBox    = document.getElementById('briefSentBox');
+  var copyBox    = document.getElementById('briefCopyBox');
+  var failNote   = document.getElementById('briefFailNote');
+  var sending    = false;
+
+  if (privacyP && BRIEF_ENDPOINT) privacyP.hidden = false;
+
+  function setSending(on) {
+    sending = on;
+    if (submitBtn) submitBtn.disabled = on;
+    if (sendLbl) sendLbl.hidden = on;
+    if (sendingLbl) sendingLbl.hidden = !on;
+  }
+
+  function showDone(sent) {
+    if (sentBox) sentBox.hidden = !sent;
+    if (copyBox) copyBox.hidden = sent;
+    if (failNote) failNote.hidden = !(BRIEF_ENDPOINT && !sent);
+    setSending(false);
+    form.hidden = true;
+    done.hidden = false;
+    done.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+  }
+
+  function postBrief(payload) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, SEND_TIMEOUT_MS);
+    return fetch(BRIEF_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    }).then(function (res) {
+      if (!res.ok) return false;
+      return res.json().then(function (j) { return !!(j && j.ok === true); },
+                             function () { return false; });
+    }, function () {
+      return false;
+    }).then(function (okFlag) {
+      clearTimeout(timer);
+      return okFlag;
+    });
+  }
+
   if (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (sending) return;
       var name = val('f-name'), email = val('f-email');
       var format = val('f-format'), timeline = val('f-timeline');
 
@@ -1831,13 +1906,24 @@ tailwind.config = {
         'Objective: ' + (val('f-objective') || '-') + '\n\n' +
         (val('f-message') || '(no additional message)');
 
-      form.hidden = true;
-      done.hidden = false;
-      done.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+      if (!BRIEF_ENDPOINT) { showDone(false); return; }
+
+      setSending(true);
+      var hpEl = document.getElementById('f-website-url-x');
+      postBrief({
+        name: name,
+        company: val('f-company'),
+        email: email,
+        format: format,
+        timeline: timeline,
+        objective: val('f-objective'),
+        message: val('f-message'),
+        website_url_x: hpEl ? hpEl.value : ''
+      }).then(showDone);
     });
   }
 
-  var copyBtn  = document.getElementById('copyBrief');
+  var copyBtn = document.getElementById('copyBrief');
   var copyNote = document.getElementById('copyNote');
   if (copyBtn) {
     copyBtn.addEventListener('click', function () {
