@@ -84,6 +84,9 @@ nav {
 }
 
 nav .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: 1rem;
   font-weight: 600;
   color: var(--cream);
@@ -98,7 +101,12 @@ nav .brand {
 }
 
 .lang-switcher a {
-  padding: 0.375rem 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.75rem;
   border: 1px solid var(--border);
   border-radius: 5px;
   color: var(--text-secondary);
@@ -326,6 +334,10 @@ footer {
 }
 
 footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
   color: var(--accent);
   text-decoration: none;
 }
@@ -336,7 +348,7 @@ footer a:hover {
 
 @media (max-width: 640px) {
   header {
-    padding: 0.875rem 1rem;
+    padding: 0.5rem 1rem;
   }
 
   nav .brand {
@@ -349,7 +361,9 @@ footer a:hover {
   }
 
   .lang-switcher a {
-    padding: 0.25rem 0.5rem;
+    padding: 0 0.625rem;
+    min-height: 44px;
+    min-width: 44px;
   }
 
   h1 {
@@ -405,6 +419,9 @@ footer a:hover {
 }
 
 .post-card h2 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--cream);
   text-decoration: none;
 }

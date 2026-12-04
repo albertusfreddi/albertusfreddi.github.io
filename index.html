@@ -386,6 +386,7 @@ tailwind.config = {
   /* ── dashboard ────────────────────────────────────────────────────── */
   .tab {
     display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px;
     padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 500;
     color: rgba(255,255,255,.52); border: 1px solid transparent; cursor: pointer;
     background: transparent; font-family: inherit;
@@ -475,7 +476,7 @@ tailwind.config = {
   .hp-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
   .btn-red .arrow { width: 28px; height: 28px; border-radius: 99px; display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 13px; }
   .btn-ghost {
-    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px;
     border-radius: 999px; border: 1px solid rgba(255,255,255,.18); cursor: pointer;
     background: transparent; color: #FAFAFA; font: inherit; font-size: 13.5px;
     transition: border-color .25s ease, background .25s ease;
@@ -528,7 +529,7 @@ tailwind.config = {
   .lang-pick {
     color: inherit; background: rgba(255,255,255,.06);
     border: 1px solid rgba(255,255,255,.16);
-    -webkit-appearance: none; appearance: none; padding-right: 32px; min-width: 76px; text-align: left;
+    -webkit-appearance: none; appearance: none; padding-right: 28px; min-width: 68px; min-height: 44px; text-align: left;
     background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
     background-position: calc(100% - 12px) 52%, calc(100% - 8px) 52%;
     background-size: 4px 4px, 4px 4px; background-repeat: no-repeat;
@@ -542,25 +543,26 @@ tailwind.config = {
 
 <!-- ══════════════════════════════════════ NAV ══════════════════════════════════════ -->
 <header id="nav">
-  <div class="mx-auto max-w-[1280px] px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
-    <a href="#hero" class="flex items-center gap-2.5 min-w-0">
-      <span class="pulse-dot"></span>
-      <span class="nav-label text-[12.5px] tracking-wide truncate">Scroll to Explore</span>
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-8 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
+    <a href="#hero" aria-label="Scroll to Explore" class="inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] min-w-[44px] shrink-0">
+      <span class="pulse-dot shrink-0"></span>
+      <span class="nav-label text-[12.5px] tracking-wide hidden sm:inline whitespace-nowrap">Scroll to Explore</span>
+      <span class="nav-label text-[12.5px] tracking-wide sm:hidden whitespace-nowrap">Explore</span>
     </a>
-    <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+    <div class="flex items-center gap-1.5 sm:gap-4 shrink-0">
       <label class="sr-only" for="langPick">Language</label>
       <select id="langPick" aria-label="Language"
-              class="lang-pick text-[12px] tracking-wide rounded-full px-2.5 py-1.5 cursor-pointer">
+              class="lang-pick text-[12px] tracking-wide rounded-full px-2.5 py-2 cursor-pointer">
         <option value="en">EN</option>
         <option value="id">ID</option>
         <option value="ja">日本語</option>
         <option value="zh">中文</option>
         <option value="ko">한국어</option>
       </select>
-      <a href="https://albertusfreddi.github.io/blog/en/" class="nav-label text-[12.5px] tracking-wide hover:text-white transition-colors">Blog</a>
-      <a href="#contact" class="flex items-center gap-2.5">
-        <span class="nav-label text-[12.5px] tracking-wide">Let's Collaborate</span>
-        <span class="nav-ring w-7 h-7 rounded-full grid place-items-center text-[11px]">&#8599;</span>
+      <a href="https://albertusfreddi.github.io/blog/en/" class="nav-label inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 text-[12.5px] tracking-wide hover:text-white transition-colors">Blog</a>
+      <a href="#contact" class="inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px]">
+        <span class="nav-label text-[12.5px] tracking-wide whitespace-nowrap">Let's Collaborate</span>
+        <span class="nav-ring w-7 h-7 rounded-full grid place-items-center text-[11px] shrink-0">&#8599;</span>
       </a>
     </div>
   </div>
@@ -1085,7 +1087,7 @@ tailwind.config = {
         </p>
       </div>
       <div class="shrink-0">
-        <a href="https://albertusfreddi.github.io/blog/en/" class="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-[13.5px] font-semibold text-white tracking-wide transition-colors">
+        <a href="https://albertusfreddi.github.io/blog/en/" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-3 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-[13.5px] font-semibold text-white tracking-wide transition-colors">
           <span>Read All Case Studies</span>
           <span aria-hidden="true">&#8599;</span>
         </a>
@@ -1588,11 +1590,11 @@ tailwind.config = {
 <footer class="bg-ink border-t border-white/10 px-5 sm:px-8 py-10">
   <div class="mx-auto max-w-[1280px] flex flex-wrap items-center justify-between gap-5">
     <p class="text-[12.5px] text-white/40">&copy; 2026 Albertus Freddi &middot; The Automation Architect</p>
-    <nav class="flex flex-wrap items-center gap-6 text-[12.5px] text-white/55">
-      <a class="hover:text-white transition-colors" id="profilePdf" href="profile/albertus-freddi-en.pdf" download>Download profile (PDF)</a>
-      <a class="hover:text-white transition-colors" href="https://albertusfreddi.github.io/blog/en/">Blog &amp; Insights</a>
-      <a class="hover:text-white transition-colors" href="#portfolio">Client Work</a>
-      <a class="hover:text-white transition-colors" href="#contact">Contact</a>
+    <nav class="flex flex-wrap items-center gap-x-6 gap-y-1 text-[12.5px] text-white/55">
+      <a class="inline-flex items-center min-h-[44px] hover:text-white transition-colors" id="profilePdf" href="profile/albertus-freddi-en.pdf" download>Download profile (PDF)</a>
+      <a class="inline-flex items-center min-h-[44px] hover:text-white transition-colors" href="https://albertusfreddi.github.io/blog/en/">Blog &amp; Insights</a>
+      <a class="inline-flex items-center min-h-[44px] hover:text-white transition-colors" href="#portfolio">Client Work</a>
+      <a class="inline-flex items-center min-h-[44px] hover:text-white transition-colors" href="#contact">Contact</a>
     </nav>
   </div>
 </footer>
