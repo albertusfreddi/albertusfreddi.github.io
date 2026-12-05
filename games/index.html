@@ -1,0 +1,128 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="cba-api-base" content="https://opponents-looksmart-villas-mechanism.trycloudflare.com" />
+  <meta name="cba-login-url" content="/games/akun/" />
+  <meta name="cba-require-login" content="true" />
+  <title>CBA Game Studio — 5 Game 3D &amp; Arena PvP</title>
+  <link rel="manifest" href="/games/manifest.webmanifest" />
+  <script src="/games/akun/api-config.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      min-height: 100dvh; color: #FFF;
+      background: radial-gradient(circle at 20% 10%, #1E4976, #0B192E 65%);
+      padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .hero { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 20px; border-radius: 20px; border: 3px solid #FEF08A; background: linear-gradient(135deg, rgba(30,58,95,.95), rgba(15,23,42,.96)); box-shadow: 0 14px 36px rgba(0,0,0,.45); }
+    .hero h1 { font-size: clamp(1.18rem, 3.8vw, 1.65rem); color: #FEF08A; text-shadow: 0 2px 0 #0F172A; line-height: 1.25; }
+    .hero p { font-size: .84rem; color: #CBD5E1; margin-top: 4px; line-height: 1.4; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .card { display: flex; min-height: 19rem; flex-direction: column; justify-content: end; align-items: start; gap: 12px; padding: 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,.36); background: linear-gradient(0deg,#101a20 0%,#101a20ed 27%,#101a2055 66%,transparent),var(--cover) center / cover no-repeat #243438; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+    .card:hover { transform: translateY(-3px); border-color: #FEF08A; }
+    .card-feature { grid-column: 1/-1; min-height: clamp(19rem,42vw,28rem); }
+    .tag { font-size: .69rem; font-weight: 800; color: #ffe3a1; text-shadow: 0 1px 4px #131820; }
+    .card h2 { font: 800 clamp(1.65rem,4vw,2.45rem)/1.05 Georgia,serif; color: #fff3d6; margin: 6px 0; }
+    .card p { max-width: 44ch; font-size: .88rem; color: #e1eaf0; line-height: 1.47; }
+    .play-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border-radius: 7px; background: #f4d69a; color: #24261c; font-weight: 850; text-decoration: none; font-size: .9rem; }
+    .auth-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border-radius: 16px; border: 2px solid rgba(56,189,248,.35); background: rgba(15,23,42,.75); }
+    .auth-box input { flex: 1 1 150px; min-width: 0; height: 38px; padding: 0 10px; border-radius: 9px; border: 2px solid #475569; background: #0F172A; color: #FFF; font-weight: 700; }
+    .auth-box button { flex: 0 0 auto; height: 38px; padding: 0 14px; border-radius: 9px; border: 2px solid #0F172A; background: #0284C7; color: #FFF; font-weight: 900; cursor: pointer; }
+    @media (max-width: 780px) {
+      body { padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom)); }
+      .grid { grid-template-columns: 1fr; }
+      .hero { padding: 14px; }
+      .auth-box input, .auth-box button { flex: 1 1 42%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>CBA Game Studio</h1>
+        <p>Pilih game. Main solo atau tantang pemain lain di arena PvP.</p>
+      </div>
+      <a href="https://opponents-looksmart-villas-mechanism.trycloudflare.com/privacy" style="color:#7DD3FC;font-weight:800;font-size:.82rem">Kebijakan Privasi</a>
+    </header>
+
+    <section class="grid">
+      <article class="card card-feature" style="--cover:url('/games/langit/pilot-lobby-hero.webp')">
+        <div>
+          <span class="tag">8 arena · 10 pilot · Duel ranked</span>
+          <h2>Rakit Langit</h2>
+          <p>Rebut peti pasokan, pakai medan untuk mengatur tembakan, dan tantang pilot lain. Uji rakit melawan AI tanpa akun.</p>
+        </div>
+        <a class="play-btn" href="/games/langit/">Main Rakit Langit</a>
+      </article>
+      <article class="card" style="--cover:url('/games/shellriot/world-art.webp')">
+        <div>
+          <span class="tag">1.000 Map • 10 Bioma • 12 Menara • Live PvP</span>
+          <h2>Shellriot TD 3D</h2>
+          <p>Susun pertahanan di tikungan, pilih menara sesuai gelombang, dan taklukkan bos di tiap peta.</p>
+        </div>
+        <a class="play-btn" href="/games/shellriot/">▶ Main Shellriot TD (1.000 Map)</a>
+      </article>
+
+      <article class="card" style="--cover:url('/games/dive/world-art.webp')">
+        <div>
+          <span class="tag">10 Zona Selam • Harpun • Boss Kraken</span>
+          <h2>1 More Dive 3D</h2>
+          <p>Temukan relik dan ikan langka. Sisakan oksigen untuk kembali ke tali kapal bersama hasil selam.</p>
+        </div>
+        <a class="play-btn" href="/games/dive/">▶ Main 1 More Dive</a>
+      </article>
+
+      <article class="card" style="--cover:url('/games/ferry/world-art.webp')">
+        <div>
+          <span class="tag">13 Pelayaran Malam • 2 Tungku • Combo Fever</span>
+          <h2>Last Ferry Diner 3D</h2>
+          <p>Masak 12 hidangan Nusantara di dua tungku, jaga rantai pesanan, dan layani penumpang sebelum mereka pergi. Buka rute carter yang lebih padat dan tingkatkan peralatan dapur.</p>
+        </div>
+        <a class="play-btn" href="/games/ferry/">▶ Main Last Ferry Diner</a>
+      </article>
+
+      <article class="card" style="--cover:url('/games/vote/world-art.webp')">
+        <div>
+          <span class="tag">8 Mandat • 4 Penasihat • Sidang 5 Kursi</span>
+          <h2>By One Vote 3D</h2>
+          <p>Kelola kas, bangun proyek, dan rebut suara penentu di dewan. Kebijakanmu mengubah diorama kota pelabuhan.</p>
+        </div>
+        <a class="play-btn" href="/games/vote/">▶ Main By One Vote</a>
+      </article>
+    </section>
+
+    <section class="auth-box" id="account-panel" style="display:none">
+      <strong style="color:#FEF08A;width:100%">Sinkronisasi Akun (OTP Lokal):</strong>
+      <input id="emailIn" type="email" placeholder="nama@contoh.com" />
+      <button id="reqOtpBtn" type="button">Kirim OTP</button>
+      <input id="otpIn" placeholder="Kode 6 digit" />
+      <button id="verOtpBtn" type="button">Verifikasi</button>
+      <span id="authStatus" style="font-size:.8rem;color:#7DD3FC;width:100%">Mode Tamu (Tersimpan di perangkat)</span>
+    </section>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    const $ = (id) => document.getElementById(id);
+    fetch("/health", { cache: "no-store" }).then(r => r.json()).then(j => {
+      if (j.ok && !j.guestOnly) $("account-panel").style.removeProperty("display");
+    }).catch(() => {});
+    $("reqOtpBtn").onclick = async () => {
+      const r = await fetch("/auth/otp/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("emailIn").value }) });
+      const j = await r.json();
+      $("authStatus").textContent = r.ok ? `Kode OTP (Dev): ${j.devCode || "terkirim"}` : `Gagal: ${j.error}`;
+      if (j.devCode) $("otpIn").value = j.devCode;
+    };
+    $("verOtpBtn").onclick = async () => {
+      const r = await fetch("/auth/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("emailIn").value, code: $("otpIn").value }) });
+      const j = await r.json();
+      $("authStatus").textContent = r.ok ? `Masuk sebagai ${j.user.email} (Cloud Save Aktif!)` : `Gagal: ${j.error}`;
+    };
+  </script>
+</body>
+</html>

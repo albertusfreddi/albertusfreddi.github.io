@@ -1,0 +1,19 @@
+{
+  "title": "Shellriot TD",
+  "subtitle": "Pertahankan mercusuar — ubah cangkang kepiting menjadi amunisi rantai.",
+  "wave": "Gelombang",
+  "lives": "Nyawa",
+  "coins": "Koin",
+  "startWave": "Mulai Gelombang",
+  "pause": "Jeda",
+  "speed2x": "2× Cepat",
+  "sandbox": "Pantai Uji",
+  "saveNow": "Simpan Checkpoint",
+  "backHub": "← Hub",
+  "towerPengupas": "Pengupas (55)",
+  "towerPelontar": "Pelontar (65)",
+  "towerMagnet": "Magnet (50)",
+  "statusLocal": "Tersimpan di perangkat",
+  "statusPending": "Menunggu sinkron",
+  "statusSynced": "Tersimpan di akun"
+}

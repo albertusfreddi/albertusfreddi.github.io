@@ -1,0 +1,11 @@
+{
+  "id": "/dive/?app=dive",
+  "name": "1 More Dive",
+  "short_name": "1 More Dive",
+  "start_url": "/dive/",
+  "scope": "/dive/",
+  "display": "standalone",
+  "background_color": "#082F49",
+  "theme_color": "#0284C7",
+  "lang": "id"
+}

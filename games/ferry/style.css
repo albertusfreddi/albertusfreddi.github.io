@@ -1,0 +1,137 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button, .ticket, .pill.btn-pill { transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), filter 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+button:active:not(:disabled), .ticket:active { transform: scale(0.96) !important; }
+html, body { width: 100%; height: 100dvh; min-height: 100dvh; overflow: hidden; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; background: #0B192E; color: #FFF; user-select: none; -webkit-tap-highlight-color: transparent; }
+#viewport { position: fixed; inset: 0; width: 100%; height: 100dvh; display: block; }
+#fxLayer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+.float-txt { position: absolute; font-weight: 900; font-size: 1rem; color: #FEF08A; text-shadow: 0 2px 0 #1E1308; animation: rise .9s ease-out forwards; white-space: nowrap; }
+@keyframes rise { from { opacity: 1; transform: translate(-50%, 0) scale(1.1); } to { opacity: 0; transform: translate(-50%, -48px) scale(.88); } }
+
+/* Top Warm Lantern HUD */
+.hud-top { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; z-index: 16; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; border-radius: 11px; flex-shrink: 0;
+  border: 2px solid #2A1608; background: linear-gradient(180deg, rgba(84,46,22,.94), rgba(48,25,11,.96));
+  box-shadow: 0 3px 0 #1E0E04, inset 0 1px 0 rgba(255,232,190,.28); font-weight: 900; font-size: .82rem; white-space: nowrap; color: #FFF;
+}
+.pill a { color: #FEF08A; text-decoration: none; }
+.pill.gold { background: linear-gradient(180deg, #F59E0B, #B45309); }
+.pill.combo { background: linear-gradient(180deg, #EC4899, #9D174D); border-color: #FEF08A; }
+.pill.btn-pill { cursor: pointer; }
+.pill.btn-pill:hover { filter: brightness(1.1); }
+
+/* Seated Customer Order Tickets */
+.ticket-row { position: fixed; top: 52px; left: 8px; right: 8px; z-index: 15; display: flex; justify-content: center; gap: 10px; pointer-events: none; }
+.ticket {
+  pointer-events: auto; width: 220px; padding: 8px 10px; border-radius: 14px; border: 2.5px solid #2A1608;
+  background: linear-gradient(180deg, #FFFBEB, #FDE68A); color: #2A1608;
+  box-shadow: 0 8px 20px rgba(0,0,0,.45); cursor: pointer; transition: transform .12s;
+}
+.ticket:hover { transform: translateY(-2px); }
+.ticket.vip { border-color: #A855F7; background: linear-gradient(180deg, #FAF5FF, #E9D5FF); }
+.ticket.ready-match { border-color: #16A34A; box-shadow: 0 0 0 4px rgba(74,222,128,.55), 0 8px 20px rgba(0,0,0,.45); }
+.t-hdr { display: flex; justify-content: space-between; font-size: .73rem; font-weight: 900; }
+.t-dish { font-size: .88rem; font-weight: 900; margin: 2px 0; color: #78350F; }
+.t-ings { display: flex; gap: 6px; font-size: .7rem; font-weight: 800; color: #475569; margin-bottom: 4px; }
+.t-bar { height: 7px; border-radius: 99px; background: rgba(0,0,0,.15); overflow: hidden; }
+.t-fill { height: 100%; background: #22C55E; transition: width .15s linear; }
+.t-fill.warn { background: #F59E0B; }
+.t-fill.crit { background: #EF4444; }
+
+/* Bottom Kitchen Galley Controls */
+.kitchen-dock {
+  position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 16;
+  display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px;
+}
+.k-panel {
+  padding: 9px 11px; border-radius: 15px; border: 2.5px solid #2A1608;
+  background: linear-gradient(180deg, rgba(64,34,16,.95), rgba(34,17,8,.97));
+  box-shadow: 0 10px 26px rgba(0,0,0,.5);
+}
+.k-title { font-size: .73rem; font-weight: 900; color: #FEF08A; text-transform: uppercase; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 6px; }
+.ing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.ing-btn {
+  display: flex; align-items: center; gap: 5px; padding: 5px 7px; border-radius: 10px;
+  border: 2px solid #2A1608; background: linear-gradient(180deg, #5C391B, #3E2410);
+  color: #FFF; font-weight: 900; font-size: .76rem; cursor: pointer; min-width: 0;
+}
+.ing-btn:hover { filter: brightness(1.14); }
+.ing-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+.stove-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stove-card.active-stove { border-color: #FEF08A; }
+.stove-txt { font-size: .8rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stove-prog { height: 11px; border-radius: 99px; background: rgba(0,0,0,.5); border: 2px solid #1E0E04; overflow: hidden; }
+.stove-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #F97316, #FACC15); transition: width .1s linear; }
+.stove-fill.done { background: linear-gradient(90deg, #22C55E, #4ADE80); }
+.stove-fill.burn { background: #EF4444; }
+.btn-row { display: flex; gap: 5px; }
+.btn {
+  flex: 1; height: 34px; border-radius: 9px; border: 2px solid #1E0E04; font-weight: 900; font-size: .76rem;
+  background: linear-gradient(180deg, #D97706, #92400E); color: #FFF; cursor: pointer; padding: 0 6px;
+}
+.btn.serve { background: linear-gradient(180deg, #4ADE80, #16A34A); color: #052E16; }
+.btn.trash { flex: none; width: 38px; background: linear-gradient(180deg, #F87171, #B91C1C); }
+.btn:disabled { opacity: .42; cursor: not-allowed; }
+
+/* Voyage Map & Galley Shop Overlay */
+.voyage-overlay { position: fixed; inset: 0; z-index: 35; display: none; align-items: center; justify-content: center; background: rgba(8,18,36,.84); backdrop-filter: blur(8px); padding: 10px; }
+.voyage-overlay.open { display: flex; }
+.voyage-card {
+  width: min(980px, calc(100vw - 20px)); max-width: 100%; min-width: 0; max-height: calc(100dvh - 20px);
+  overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  border-radius: 20px; border: 3.5px solid #FACC15; background: linear-gradient(180deg, #3B2010, #1F1007);
+  padding: 15px; display: flex; flex-direction: column; gap: 11px;
+}
+.voy-hdr {
+  position: sticky; top: -15px; z-index: 4; margin: -15px -15px 0; padding: 11px 15px;
+  background: linear-gradient(180deg, #4B2814, #2B160A); border-bottom: 2px solid rgba(254,240,138,.32);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.close-voy {
+  flex: none !important; height: 36px !important; padding: 0 12px !important; border-radius: 10px !important;
+  border: 2.5px solid #FEF08A !important; background: linear-gradient(180deg, #EF4444, #B91C1C) !important;
+  color: #FFF !important; font-size: .8rem !important; font-weight: 900 !important;
+}
+.v-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+.v-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px; border: 2px solid rgba(254,240,138,.25); background: rgba(15,8,4,.65); margin-bottom: 6px; }
+
+/* Mobile Landscape & Tablet */
+@media (max-width: 900px) {
+  .hide-mobile { display: none !important; }
+  .hud-top { flex-wrap: wrap; gap: 4px; }
+  .pill { height: 28px; padding: 0 7px; font-size: .72rem; border-radius: 9px; }
+  .ticket-row { top: 44px; overflow-x: auto; justify-content: flex-start; pointer-events: auto; padding-bottom: 2px; }
+  .ticket { flex: 0 0 164px; padding: 6px 8px; }
+  .t-dish { font-size: .78rem; }
+  .t-ings { font-size: .64rem; }
+  .kitchen-dock { gap: 6px; left: 6px; right: 6px; bottom: max(6px, env(safe-area-inset-bottom)); }
+  .k-panel { padding: 7px 8px; }
+  .v-grid { grid-template-columns: 1fr; }
+}
+
+/* Mobile Portrait Phone (<= 640px) — Single-Row Top HUD + Side-by-Side Stoves! */
+@media (max-width: 640px) {
+  .hud-top { flex-wrap: nowrap; gap: 3px; left: 5px; right: 5px; justify-content: space-between; }
+  .pill { height: 27px; padding: 0 5px; font-size: .63rem; border-radius: 8px; }
+  .ticket-row { top: 40px; left: 6px; right: 6px; gap: 6px; }
+  .ticket { flex: 0 0 154px; padding: 6px 7px; }
+  .kitchen-dock { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ing-panel { grid-column: 1 / -1; }
+  .ing-btn { padding: 4px 5px; font-size: .68rem; gap: 4px; }
+  .ing-btn svg { width: 20px; height: 20px; }
+  .k-title { font-size: .66rem; margin-bottom: 4px; }
+  .stove-txt { font-size: .72rem; }
+  .btn { height: 32px; font-size: .7rem; }
+  .btn.trash { width: 32px; }
+}
+.voyage-overlay.open {
+  background: linear-gradient(90deg,#1e141cf0,#2617226a),url("./world-art.webp") center / cover;
+  backdrop-filter: none;
+}
+.ticket { text-align: left; }
+.ticket :is(.t-dish,.t-bar,.t-fill) { display: block; }
+.ticket.urgent { border-color: #df542b; }
+.t-action { display: block; margin-top: 4px; color: #334155; font-size: .7rem; font-weight: 850; }
+.ticket.urgent .t-action { color: #9f321e; }
+.ticket.ready-match .t-action { color: #166534; }

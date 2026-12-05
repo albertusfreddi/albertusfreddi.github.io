@@ -1,0 +1,81 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="cba-api-base" content="https://opponents-looksmart-villas-mechanism.trycloudflare.com" />
+  <meta name="cba-login-url" content="/games/akun/" />
+  <meta name="cba-require-login" content="true" />
+  <title>1 More Dive 3D — Ekstraksi Laut Dalam</title>
+  <link rel="manifest" href="/games/dive/manifest.webmanifest" />
+  <link rel="stylesheet" href="/games/dive/style.css" />
+  <script src="/games/akun/api-config.js"></script>
+</head>
+<body>
+  <canvas id="viewport" aria-label="1 More Dive 3D"></canvas>
+  <div id="lowO2Vignette"></div>
+  <div id="fxLayer"></div>
+
+  <header class="hud-top">
+    <div class="pill"><a href="/">← Hub</a></div>
+    <div class="pill cash" id="hudCash">$180</div>
+    <div class="pill bag" id="hudBag">Tas 0/4 • $0</div>
+    <div class="pill o2-wrap">
+      <span>O₂</span>
+      <div class="o2-track"><div id="o2Fill" class="o2-fill"></div></div>
+      <span id="o2Txt">75d</span>
+    </div>
+    <button id="deckBtn" class="pill btn-pill" type="button">⚓ Dek &amp; Zona</button>
+    <div id="hudZone" class="pill hide-xs">Terumbu Cahaya</div>
+    <button id="soundBtn" class="pill btn-pill" type="button">🔊</button>
+    <button id="saveBtn" class="pill btn-pill" type="button">💾</button>
+    <div id="syncBadge" class="pill hide-mobile" style="font-size:.74rem">Tersimpan</div>
+  </header>
+
+  <div id="bossBar" class="boss-bar">
+    <div class="boss-hdr"><span id="bossName">BOSS</span><span id="bossHp">10/10</span></div>
+    <div class="boss-track"><div id="bossFill" class="boss-fill"></div></div>
+  </div>
+
+  <!-- 360° Smooth Analog Thumb Joystick (Replaces stiff 4-button D-Pad!) -->
+  <div id="joyZone" class="joy-zone" aria-label="Joystick Berenang 360 Derajat">
+    <div class="joy-ring"></div>
+    <div id="joyKnob" class="joy-knob"><span>✥</span></div>
+  </div>
+
+  <div class="ab-dock">
+    <button id="harpoonBtn" class="ab-btn harpoon" type="button">🔱 Harpun<span class="kb"> (Spasi)</span></button>
+    <button id="sonarBtn" class="ab-btn" type="button">Sonar<span class="kb"> (Q)</span></button>
+    <button id="uvBtn" class="ab-btn" type="button">Lampu UV<span class="kb"> (F)</span></button>
+    <button id="dashBtn" class="ab-btn" type="button">⚡ Dash<span class="kb"> (Shift)</span></button>
+    <button id="extractBtn" class="ab-btn extract" type="button">↑ Naik Kapal<span class="kb"> (R)</span></button>
+  </div>
+
+  <!-- Boat Deck Upgrade & 4-Zone Dive Map Overlay -->
+  <div id="deckOverlay" class="deck-overlay" role="dialog" aria-label="Dek Kapal & Toko Alat">
+    <div class="deck-card">
+      <div class="deck-hdr">
+        <h1>⚓ DEK KAPAL — 4 ZONA &amp; TOKO ALAT</h1>
+        <div style="display:flex;align-items:center;gap:8px;font-weight:900;color:#FEF08A;flex-shrink:0">
+          <span id="deckCash">$180</span>
+          <span id="deckRelics" style="color:#7DD3FC">0 Temuan</span>
+          <button id="closeDeckBtn" class="btn-close-ov" type="button">✕ Tutup</button>
+        </div>
+      </div>
+      <div id="haulBanner" class="haul-banner"></div>
+      <div class="deck-grid">
+        <div>
+          <h3 style="color:#FEF08A;margin-bottom:8px">🗺 Pilih Zona Penyelaman</h3>
+          <div id="zoneList" class="zone-list"></div>
+        </div>
+        <div>
+          <h3 style="color:#7DD3FC;margin-bottom:8px">🔧 Upgrade Peralatan Selam</h3>
+          <div id="upgList" class="upg-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/games/dive/game.js"></script>
+</body>
+</html>

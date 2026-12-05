@@ -1,0 +1,11 @@
+{
+  "id": "/ferry/?app=ferry",
+  "name": "Last Ferry Diner",
+  "short_name": "Last Ferry",
+  "start_url": "/ferry/",
+  "scope": "/ferry/",
+  "display": "standalone",
+  "background_color": "#1C1917",
+  "theme_color": "#B45309",
+  "lang": "id"
+}

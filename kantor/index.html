@@ -1,1278 +1,228 @@
-<!doctype html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="index,follow">
-<meta name="description" content="A four floor virtual office where an AI agent team works, hands over and reports in real time. Built and run by Albertus Freddi.">
-<title>Virtual Office</title>
-<meta name="theme-color" content="#F4ECDF">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2215%22%20fill=%22%23ffc93c%22/%3E%3CclipPath%20id=%22c%22%3E%3Cellipse%20cx=%2232%22%20cy=%2236%22%20rx=%2220%22%20ry=%2218%22/%3E%3C/clipPath%3E%3Cellipse%20cx=%2232%22%20cy=%2236%22%20rx=%2220%22%20ry=%2218%22%20fill=%22%23fff4cf%22/%3E%3Cg%20clip-path=%22url%28%23c%29%22%3E%3Cpath%20d=%22M10%2030h44M10%2042h44%22%20stroke=%22%232a2420%22%20stroke-width=%225%22/%3E%3C/g%3E%3Ccircle%20cx=%2225%22%20cy=%2234%22%20r=%223%22%20fill=%22%232a2420%22/%3E%3Ccircle%20cx=%2239%22%20cy=%2234%22%20r=%223%22%20fill=%22%232a2420%22/%3E%3C/svg%3E">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
-<style>
-:root{
-  --bg:#F4ECDF;--card:#FFFDF9;--card-2:#F7F1E7;--line:#ECE3D4;--line-2:#DCCFBB;
-  --ink:#2A2420;--ink-2:#55493F;--muted:#8A7C6E;
-  --honey:#FFC93C;--honey-d:#E0A000;--honey-l:#FFF3CC;--coral:#E8654F;
-  --ok:#3E9B63;--meet:#7A5BB0;--free:#9C9186;--off:#5F8FB8;
-  --f:"Plus Jakarta Sans",-apple-system,"Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  --r:18px;--sh:0 10px 30px -14px rgba(60,40,20,.28),0 1px 0 rgba(60,40,20,.04);
-  color-scheme:light}
-*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f);-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--honey-d);outline-offset:2px}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid rgba(220,207,187,.55)}
-.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
-.btn:hover{background:var(--card-2)}
-.btn.soft{background:var(--card-2);border-color:transparent}
-.btn.honey{background:var(--honey);border-color:var(--honey);color:var(--ink)}
-.btn.honey:hover{background:#ffbf1f}
-.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff8e6}
-.btn[aria-pressed=true]{background:var(--honey-l);border-color:var(--honey)}
-.btn.dark[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
-.btn svg{width:18px;height:18px;flex:none}
-.cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:rgba(42,36,32,.12);font-size:12px;font-weight:800}
-.btn.honey .cnt{background:rgba(42,36,32,.16)}
-.mono{font-family:var(--mono)}
-.t{color:var(--muted);font-size:13px}
-
-#stage{position:fixed;inset:0}
-#stage canvas{display:block;width:100%;height:100%;outline:none}
-#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;background:#fff;border:1px solid var(--line-2);box-shadow:0 3px 8px -4px rgba(0,0,0,.35);font:700 12px/1 var(--f);color:var(--ink);cursor:pointer;white-space:nowrap;will-change:transform}
-.lbl i{width:8px;height:8px;border-radius:50%;background:var(--free)}
-.lbl.kerja i{background:var(--ok)}.lbl.rapat i{background:var(--meet)}.lbl.off i{background:var(--off)}
-.lbl.sel{background:var(--honey);border-color:var(--honey-d)}
-.lbl.mgr{border-color:var(--honey-d);box-shadow:0 0 0 2px var(--honey-l),0 3px 8px -4px rgba(0,0,0,.35)}
-.bub{position:absolute;left:0;top:0;transform:translate(-50%,-100%);max-width:220px;padding:6px 10px;border-radius:12px;background:#fff;border:2px solid var(--ink);font:600 12px/1.3 var(--f);color:var(--ink);box-shadow:0 3px 0 rgba(42,36,32,.15);pointer-events:none;will-change:transform}
-.bub::after{content:"";position:absolute;left:18px;bottom:-8px;width:12px;height:12px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) skew(8deg,8deg)}
-.bub.dots{font-size:18px;letter-spacing:2px;padding:0 12px;line-height:26px}
-.bub.dots span{animation:dt 1.2s infinite}
-.bub.dots span:nth-child(2){animation-delay:.2s}.bub.dots span:nth-child(3){animation-delay:.4s}
-@keyframes dt{0%,60%,100%{opacity:.25}30%{opacity:1}}
-
-.brand{position:fixed;left:24px;top:20px;display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px}
-.brand .lg{width:56px;height:56px;border-radius:14px;background:var(--honey);display:grid;place-items:center;flex:none}
-.brand .lg svg{width:40px;height:40px}
-.brand h1{margin:0;font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.brand .s{color:var(--ink-2);font-size:14px;margin-top:2px}
-.brand .tag{border-left:1px solid var(--line);padding-left:16px;margin-left:4px;color:var(--ink-2);font-size:13.5px;line-height:1.35;max-width:150px}
-
-.floors{position:fixed;left:24px;top:132px;width:296px;padding:16px 14px 14px}
-.floors h2,.log h2{margin:0;font-size:15px;font-weight:700}
-.floors h2{color:var(--ink-2);font-weight:600;margin:0 6px 10px}
-.fl{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:14px;background:none;text-align:left;position:relative}
-.fl:hover{background:var(--card-2)}
-.fl[aria-current=true]{background:#FDECE2;box-shadow:inset 3px 0 0 var(--coral)}
-.fl .th{position:relative;width:70px;height:50px;border-radius:10px;background:var(--card-2);flex:none;display:grid;place-items:center;overflow:visible}
-.fl .th svg{width:62px;height:44px}
-.fl .th b{position:absolute;right:-6px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#fff;border:1px solid var(--line-2);font-size:11.5px;display:grid;place-items:center}
-.fl .k{font:500 11.5px var(--mono);color:var(--muted);letter-spacing:.04em}
-.fl .n{font-weight:800;font-size:16.5px;line-height:1.15}
-.fl .d{color:var(--ink-2);font-size:13px}
-.whole{margin-top:10px;width:100%;justify-content:space-between;height:52px;border-radius:14px}
-
-.topbar{position:fixed;right:24px;top:20px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;max-width:calc(100vw - 48px)}
-.topbar label{color:var(--ink-2);font-size:13.5px;white-space:nowrap}
-.topbar select{height:44px;min-width:180px;max-width:220px;border-radius:12px;border:1px solid var(--line-2);background:#fff;padding:0 12px}
-.ava{display:flex;align-items:center;padding-left:6px;border-left:1px solid var(--line);margin-left:2px}
-.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 9.5px var(--f);letter-spacing:-.02em;border:2px solid #fff;margin-left:-8px;cursor:pointer}
-.av.more{background:#EFE6D8;color:var(--ink-2)}
-
-.log{position:fixed;right:24px;top:110px;bottom:120px;width:360px;display:flex;flex-direction:column;padding:18px 18px 0;overflow:hidden}
-.log .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.log h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
-.live{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.live.off i{background:var(--coral)}
-.stats{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:14px 0 10px}
-.stat{background:var(--card-2);border-radius:12px;padding:10px 12px;border:0;text-align:left}
-.stat b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-.stat span{font-size:12.5px;color:var(--ink-2)}
-.need{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:12px;border:0;background:#FFF0CF;color:#8A5A00;font-weight:700;text-align:left;margin-bottom:6px}
-.need .q{width:22px;height:22px;border-radius:50%;background:var(--honey);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
-.feed{flex:1;min-height:0;overflow:auto;margin:0 -18px;padding:0 18px 16px}
-.row{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:start;cursor:pointer}
-.row:hover .tx{color:var(--ink)}
-.row .tm{font:500 12.5px var(--mono);color:var(--muted);padding-top:3px}
-.row .tx{color:var(--ink-2);font-size:14px;line-height:1.4}
-.row .tx b{color:var(--ink);font-weight:700}
-.chip{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 5px;border-radius:6px;color:#fff;font:800 10.5px var(--f);margin-right:6px;vertical-align:1px}
-.row.amb .tx{color:var(--muted);font-size:13px}
-.row.amb .chip{opacity:.65}
-.row .sub{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kosong{padding:24px 6px;color:var(--muted);text-align:center}
-
-.controls{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:10px;max-width:calc(100vw - 32px);overflow-x:auto;scrollbar-width:none}
-.controls::-webkit-scrollbar{display:none}
-.controls .sep{width:1px;height:28px;background:var(--line);flex:none}
-.vol{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:13px;padding:0 6px}
-.vol input{width:84px;accent-color:var(--coral)}
-
-.person{position:fixed;left:24px;bottom:110px;width:340px;padding:16px;max-height:calc(100vh - 260px);overflow:auto}
-.person .h{display:flex;gap:12px;align-items:center}
-.person .pp{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font:800 16px var(--f);flex:none}
-.person h3{margin:0;font-size:17px;line-height:1.2}
-.person .x{margin-left:auto;align-self:flex-start;width:44px;height:44px;border:0;border-radius:12px;background:var(--card-2);font-size:18px}
-.st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--card-2)}
-.st i{width:8px;height:8px;border-radius:50%;background:var(--free)}
-.st.kerja i{background:var(--ok)}.st.rapat i{background:var(--meet)}.st.off i{background:var(--off)}
-.task{margin:12px 0;padding:12px;border-radius:12px;background:var(--card-2);font-size:14px}
-.task .t{display:block;margin-bottom:4px}
-.hist{margin:0;padding:0;list-style:none}
-.hist li{display:grid;grid-template-columns:44px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
-.person .acts{display:flex;gap:8px;margin-top:12px}
-.suruh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.suruh .btn{height:40px;padding:0 8px;justify-content:center;font-size:13px}
-.suruh .btn.on{background:var(--honey);border-color:var(--honey-d)}
-body.pindah #stage canvas{cursor:crosshair}
-.person .acts .btn{flex:1;justify-content:center}
-
-.sheet{position:fixed;inset:0;background:rgba(42,36,32,.28);display:flex;justify-content:flex-end;z-index:20}
-.sheet .pn{width:min(560px,100vw);height:100%;background:var(--card);display:flex;flex-direction:column;box-shadow:-20px 0 40px -20px rgba(0,0,0,.3)}
-.sheet .ph{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line)}
-.sheet .ph h2{margin:0;font-size:20px;font-weight:800;flex:1}
-.tabs{display:flex;gap:6px;padding:12px 20px 4px;overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:none;white-space:nowrap;height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600}
-.tabs button[aria-selected=true]{background:var(--ink);color:#fff8e6;border-color:var(--ink)}
-.sb{flex:1;overflow:auto;padding:16px 20px 24px}
-.kd{padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;margin-bottom:10px}
-.kd .tg{display:inline-block;font:800 10.5px var(--f);letter-spacing:.06em;padding:3px 8px;border-radius:6px;background:var(--honey-l);color:#8A5A00;margin-bottom:6px}
-.kd .tg.c{background:#FDE3DC;color:#A33A26}
-.kd b{display:block;font-size:15px}
-.kd .t{margin-top:3px}
-.kd .acts{margin-top:10px}
-.kan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.kan h4{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--muted);display:flex;justify-content:space-between}
-.tk{padding:10px;border-radius:10px;background:var(--card-2);margin-bottom:8px;font-size:13px}
-.tk small{display:block;color:var(--muted);margin-top:3px}
-textarea.cmd{width:100%;min-height:120px;resize:vertical;border-radius:12px;border:1px solid var(--line-2);padding:12px;background:#fff;font:14px/1.5 var(--f)}
-.cmdbar{display:flex;gap:10px;align-items:center;margin:10px 0 18px}
-.ars-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted,#6b6254);margin:2px 0 6px}
-.ars .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ars .acts a.btn{text-decoration:none;color:inherit}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--card-2)}
-.pill.selesai{background:#DDF1E4;color:#1F6B3F}.pill.gagal{background:#FDE3DC;color:#A33A26}.pill.dikerjakan{background:var(--honey-l);color:#8A5A00}
-.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:var(--ink);color:#fff8e6;padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;box-shadow:var(--sh)}
-
-#login{position:fixed;inset:0;display:grid;place-items:center;padding:16px}
-#login .card{width:min(380px,100%);padding:28px;display:flex;flex-direction:column;gap:10px}
-#login .lg{width:64px;height:64px;border-radius:16px;background:var(--honey);display:grid;place-items:center}
-#login h1{margin:6px 0 0;font-size:24px}
-#login input{height:46px;border-radius:12px;border:1px solid var(--line-2);padding:0 14px;background:#fff}
-#login label{font-weight:600;font-size:13px;margin-top:4px}
-.err{color:#A33A26;font-size:13px;min-height:18px}
-
-@media (max-width:1180px){.brand .tag{display:none}.log{width:320px}.topbar label{display:none}}
-@media (max-width:900px){
-  .brand{left:12px;top:12px;padding:8px 12px 8px 8px;gap:10px}.brand .lg{width:40px;height:40px;border-radius:11px}.brand .lg svg{width:28px;height:28px}.brand h1{font-size:17px}.brand .s{font-size:12px}
-  .floors{left:12px;right:12px;top:auto;bottom:82px;width:auto;padding:8px;display:flex;gap:6px;overflow-x:auto}
-  .floors{align-items:center}#flList{display:flex;gap:6px}
-  .floors h2,.floors .fl .th,.floors .fl .d,.floors .fl .k{display:none}.fl{width:auto;flex:none;padding:0 12px;height:40px;border:1px solid var(--line)}.fl .n{font-size:13.5px;white-space:nowrap}.whole{margin:0;width:auto;height:40px;flex:none;padding:0 12px;font-size:13px}.whole>span:last-child{display:none}
-  .brand .tag,.brand .s{display:none}
-  .topbar{right:12px;top:72px;padding:6px;gap:6px}.topbar select,.ava,#bLife,#bOut{display:none}.topbar .btn{height:40px;padding:0 10px}
-  .log{left:12px;right:12px;top:132px;bottom:150px;width:auto;z-index:5}
-  .controls{bottom:12px;left:12px;right:12px;transform:none;max-width:none}
-  .person{left:12px;right:12px;width:auto;bottom:150px;max-height:calc(100vh - 290px);z-index:6}
-  .kan{grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce){.bub.dots span{animation:none;opacity:.7}}
-.t.lap{white-space:pre-line;line-height:1.55;margin-top:6px}
-
-/* demo publik: cegah panel kiri atas dan toolbar kanan saling tindih di layar sedang */
-@media (min-width:901px) and (max-width:1540px){ .brand .tag{display:none} }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta name="description" content="PT CONNECT BASE ASIA — Executive Headquarters, Infografis Lini Bisnis, & Orkestrasi Agen Otonom">
+  <meta name="cba-api-base" content="https://shepherd-cheaper-highways-probe.trycloudflare.com">
+  <title>PT CONNECT BASE ASIA — Executive HQ</title>
+  <link rel="icon" type="image/png" href="assets/favicon-cba.png">
+  <link rel="apple-touch-icon" href="assets/logo-cba.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/hq-v2.css">
 </head>
-<body>
-<div id="stage" aria-label="Kantor 3D Bittybe" role="img"></div>
-<div id="labels"></div>
-
-<div id="login" hidden></div>
-
-<div id="app" hidden>
-  <header class="brand card">
-    <div class="lg"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 17q-3-8-9-9M40 17q3-8 9-9" fill="none" stroke="#2a2420" stroke-width="2.6" stroke-linecap="round"/><clipPath id="lg-b"><ellipse cx="32" cy="36" rx="20" ry="18"/></clipPath><ellipse cx="32" cy="36" rx="20" ry="18" fill="#fff4cf"/><g clip-path="url(#lg-b)"><path d="M8 29q24-6 48 0M8 44q24 6 48 0" fill="none" stroke="#2a2420" stroke-width="5"/></g><circle cx="25" cy="35" r="3.2" fill="#2a2420"/><circle cx="39" cy="35" r="3.2" fill="#2a2420"/></svg></div>
-    <div><h1>Kantor Bittybe</h1><div class="s" id="brandSub">memuat…</div></div>
-    <div class="tag">Kantor virtual untuk tim agen AI</div>
-  </header>
-
-  <nav class="floors card" aria-label="Bagian gedung">
-    <h2>Bagian gedung</h2>
-    <div id="flList"></div>
-    <button class="btn dark whole" id="bWhole" type="button"><span style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21V5l8-3v19M12 21h8V9l-8-3M8 8v.01M8 12v.01M8 16v.01M16 12v.01M16 16v.01"/></svg>Lihat seluruh gedung</span><span aria-hidden="true">›</span></button>
-  </nav>
-
-  <div class="topbar card">
-    <label for="selP">Pegawai</label>
-    <select id="selP" aria-label="Pilih pegawai"></select>
-    <div class="ava" id="ava" aria-label="Pegawai yang sedang bekerja"></div>
-    <button class="btn soft" id="bLog" type="button" aria-pressed="true">Log</button>
-    <button class="btn honey" id="bTasks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Tugas <span class="cnt" id="nTasks">0</span></button>
-    <button class="btn" id="bCmd" type="button">Perintah</button>
-    <button class="btn" id="bLife" type="button" aria-pressed="true" title="Tampilkan suasana kantor (simulasi) di log">Suasana</button>
-    <button class="btn" id="bArsip" type="button" title="Cadangan semua artifact (dokumen dan halaman)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:18px;height:18px"><path d="M3 7h18v4H3zM5 11v9h14v-9M10 15h4"/></svg>Arsip</button>
-    
-  </div>
-
-  <aside class="log card" id="logPanel" aria-label="Log kantor">
-    <div class="hd"><h2>Log kantor</h2><span class="live" id="live"><i></i><span id="liveT">menyambung…</span></span></div>
-    <div class="stats">
-      <button class="stat" type="button" data-f="kerja"><b id="sKerja">0</b><span>Bertugas</span></button>
-      <button class="stat" type="button" data-f="free"><b id="sFree">0</b><span>Free</span></button>
-      <button class="stat" type="button" data-f="selesai"><b id="sDone">0</b><span>Selesai hari ini</span></button>
-    </div>
-    <button class="need" id="need" type="button" hidden><span class="q">?</span><span id="needT"></span></button>
-    <div class="feed" id="feed" role="log" aria-live="polite"></div>
-  </aside>
-
-  <section class="person card" id="person" hidden aria-label="Detail pegawai"></section>
-
-  <div class="controls card" role="toolbar" aria-label="Kontrol kantor">
-    <button class="btn" id="bPause" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg><span>Jeda</span></button>
-    <button class="btn" id="bRutin" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Rutinitas: on</span></button>
-    <button class="btn" data-r="makan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/></svg>Makan siang</button>
-    <button class="btn" data-r="rooftop" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>Ke rooftop</button>
-    <button class="btn" data-r="salat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Waktu salat</button>
-    <button class="btn" data-r="kapel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M7 8h10"/></svg>Doa di kapel</button>
-    <button class="btn" data-r="kerja" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Kembali kerja</button>
-    <span class="sep"></span>
-    <button class="btn" id="bIn" type="button" aria-label="Perbesar">+</button>
-    <button class="btn" id="bOutZ" type="button" aria-label="Perkecil">−</button>
-    <button class="btn" id="bRot" type="button">Putar</button>
-    <button class="btn" id="bReset" type="button">Reset</button>
-    <button class="btn" id="bMusic" type="button" aria-pressed="false">Musik</button>
-    <label class="vol">Vol.<input id="vol" type="range" min="0" max="100" value="35" aria-label="Volume musik"></label>
-  </div>
-
-  <div class="sheet" id="sheet" hidden>
-    <div class="pn" role="dialog" aria-modal="true" aria-labelledby="shT">
-      <div class="ph"><h2 id="shT">Tugas</h2><button class="btn soft" id="shX" type="button" aria-label="Tutup">✕</button></div>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-t="keputusan">Tugas saya <span class="cnt" id="nNeed2">0</span></button>
-        <button type="button" role="tab" data-t="laporan">Laporan <span class="cnt" id="nHasil">0</span></button>
-        <button type="button" role="tab" data-t="papan">Papan tugas</button>
-        <button type="button" role="tab" data-t="perintah">Perintah</button>
-        <button type="button" role="tab" data-t="arsip">Arsip</button>
+<body class="auth-locked">
+  <!-- Zero-Trust Auth Gate -->
+  <div id="auth-security-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="assets/logo-cba.png" alt="Logo PT Connect Base Asia">
+        <div>
+          <h1 id="auth-title">PT CONNECT BASE ASIA</h1>
+          <p>Zero-Trust Executive Headquarters</p>
+        </div>
       </div>
-      <div class="sb" id="shB"></div>
+      <div id="auth-alert" class="auth-alert"></div>
+
+      <form id="form-login">
+        <div id="auth-step-1">
+          <div class="field">
+            <label for="auth-username">Username Eksekutif</label>
+            <input id="auth-username" class="input" type="text" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="auth-password">Kata Sandi</label>
+            <input id="auth-password" class="input" type="password" autocomplete="current-password" required>
+          </div>
+          <button id="btn-login" class="btn btn-primary" style="width:100%" type="submit">Verifikasi &amp; Minta OTP</button>
+        </div>
+      </form>
+
+      <form id="form-otp">
+        <div id="auth-step-2" style="display:none">
+          <div class="field">
+            <label for="auth-otp">Kode OTP 6-Digit (Telegram / Authenticator)</label>
+            <input id="auth-otp" class="input mono" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required>
+          </div>
+          <button id="btn-otp" class="btn btn-primary" style="width:100%" type="submit">Buka Dasbor Eksekutif</button>
+        </div>
+      </form>
     </div>
   </div>
-  <div class="toast" id="toast" hidden role="status"></div>
-</div>
 
+  <!-- App Shell -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img src="assets/logo-cba.png" alt="Logo PT CBA">
+          <div>
+            <div class="brand-title">PT CONNECT BASE ASIA</div>
+            <div class="brand-sub">Holding Digital &amp; AI Operations · Kadu, Banten 15810</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="office-status-badge" class="badge badge-muted">Memuat...</span>
+          <span id="user-pill" class="badge badge-primary">CEO</span>
+          <button id="btn-refresh" class="btn" type="button">Segarkan</button>
+          <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus</button>
+          <button id="btn-toggle-office" class="btn" type="button">Jeda / Lanjut</button>
+          <button id="btn-theme" class="btn" type="button">Tema</button>
+          <button id="btn-logout" class="btn btn-rose" type="button">Keluar</button>
+        </div>
+      </div>
+      <nav class="nav-bar" aria-label="Navigasi Utama">
+        <button class="nav-btn active" data-tab="overview" type="button">Dashboard &amp; Infografis</button>
+        <button class="nav-btn" data-tab="board" type="button">Keputusan &amp; Antrean</button>
+        <button class="nav-btn" data-tab="business" type="button">Lini Bisnis &amp; Anggaran</button>
+        <button class="nav-btn" data-tab="media" type="button">Media, Sosmed &amp; Blog</button>
+        <button class="nav-btn" data-tab="org" type="button">Organisasi AI &amp; Keamanan</button>
+      </nav>
+    </header>
 
-<script type="module">
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    <main class="container">
+      <!-- Panel 1: Dashboard & Infographics -->
+      <section id="panel-overview" class="view-panel active">
+        <div id="kpi-strip" class="kpi-grid"></div>
 
-const DEMO = true;
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Perintah Cepat ke Kantor</div>
+              <div class="card-sub">Kirim instruksi langsung ke antrean eksekusi HQ</div>
+            </div>
+          </div>
+          <form id="form-command" class="cmd-bar">
+            <input id="cmd-input" class="input" type="text" placeholder="Contoh: Verifikasi jadwal sosmed Izzistack minggu ini...">
+            <button class="btn btn-primary" type="submit">Kirim Perintah</button>
+          </form>
+        </div>
 
-const MGR = "executive_bittybe_coo";
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const pendek = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
-const jam = (iso) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).replace(".", ":");
-const ago = (iso) => { const s = Math.round((Date.now() - new Date(iso)) / 1e3); if (!isFinite(s)) return ""; if (s < 10) return "baru saja"; if (s < 60) return s + " dtk lalu"; const m = Math.round(s / 60); if (m < 60) return m + " mnt lalu"; const h = Math.round(m / 60); return h < 24 ? h + " jam lalu" : Math.round(h / 24) + " hari lalu"; };
-const hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* */ } } };
-const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Infografis Portofolio &amp; Skala Lini</div>
+                <div class="card-sub">Distribusi metrik aktif lintas unit usaha PT CBA</div>
+              </div>
+            </div>
+            <div id="infographic-portfolio"></div>
+          </div>
 
-/* ===================== peta organisasi ===================== */
-const ZONA = {
-  lead: { nama: "LEADERSHIP", label: "Leadership", warna: "#34466B", karpet: "#E9E4F0" },
-  prod: { nama: "PRODUK & RISET", label: "Produk & Riset", warna: "#2F7F86", karpet: "#E1EEEA" },
-  eng: { nama: "ENGINEERING & KEAMANAN", label: "Engineering & Keamanan", warna: "#3F8A5A", karpet: "#DCE9F2" },
-  dsg: { nama: "DESAIN & PERTUMBUHAN", label: "Desain & Pertumbuhan", warna: "#D9773A", karpet: "#F6E6D6" },
-  ops: { nama: "OPERASI & DUKUNGAN", label: "Operasi & Dukungan", warna: "#7A5BB0", karpet: "#ECE3F3" },
-};
-function zonaDari(p) {
-  const id = String(p.id || "");
-  if (/^(executive|finance|legal)/.test(id)) return "lead";
-  if (/^(product|research)/.test(id)) return "prod";
-  if (/^(engineering|security|testing)/.test(id)) return "eng";
-  if (/^(design|marketing)/.test(id)) return "dsg";
-  if (/^(operations|data-privacy|support)/.test(id)) return "ops";
-  const u = String(p.unit || "");
-  if (/engineer|keamanan|qa|mutu/i.test(u)) return "eng";
-  if (/produk|riset/i.test(u)) return "prod";
-  if (/desain|tumbuh|pemasaran/i.test(u)) return "dsg";
-  if (/keuangan|hukum/i.test(u)) return "lead";
-  return "ops";
-}
-const KODE = {
-  executive_bittybe_coo: "COO", executive_bittybe_observer: "OBS", finance_bittybe_cost: "FIN", legal_bittybe_compliance: "LGL",
-  product_bittybe_roadmap: "PM", "product-manager": "PM2", research_bittybe_investigator: "RD", design_bittybe_ux: "UX",
-  marketing_bittybe_growth: "GRW", "marketing-content-creator": "CC", engineering_bittybe_fullstack: "FS", engineering_bittybe_realtime: "RTV",
-  engineering_bittybe_review: "REV", "engineering-database-optimizer": "DB", "engineering-frontend-developer": "FE", "engineering-i18n-engineer": "I18",
-  "engineering-payments-billing-engineer": "PAY", "engineering-sre": "SRE", "engineering-video-streaming-engineer": "VID", security_bittybe_audit: "SEC",
-  "security-appsec-engineer": "ASE", "testing-test-automation-engineer": "TA", operations_bittybe_devops: "OPS", operations_bittybe_moderation: "T&S",
-  operations_bittybe_qa: "QA", "data-privacy-officer": "DPO", "support-executive-summary-generator": "ES",
-};
-const kode = (p) => KODE[p.id] || String(p.name || p.id).replace(/\(.*?\)/g, "").split(/[\s/&-]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
-const namaPendek = (p) => (p.id === MGR ? "Manajer (COO)" : String(p.name || p.id).replace(/\s*\(.*?\)\s*/g, " ").trim());
-function kunci(p) {
-  const s = p.status;
-  if (s === "off") return "off";
-  if (s === "meeting" || s === "rapat") return "rapat";
-  if (s === "coding" || s === "riset") return "kerja";
-  return "free";
-}
-const tugasRamah = (t) => String(t || "").replace(/^Mendelegasikan ke ([^:\s]+):/, (m, id) => "Mendelegasikan ke " + (staff.has(id) ? namaPendek(staff.get(id)) : id) + ":").replace(/^Sesi Claude Code:\s*/, "Perintah pemilik: ");
-const LABEL_ST = { kerja: "Sedang bekerja", rapat: "Rapat", free: "Free", off: "Istirahat" };
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Kesehatan Layanan &amp; Tugas Terjadwal</div>
+                <div class="card-sub">Status real-time dari data/metrik.json</div>
+              </div>
+            </div>
+            <div id="infographic-tasks"></div>
+          </div>
+        </div>
 
-/* ===================== keadaan ===================== */
-let sb = null, staff = new Map(), events = [], board = [], perintah = [];
-const seenEv = new Set(), evKey = (e) => (e.id != null ? "i" + e.id : "t" + e.ts + e.actor + e.status);
-let feed = []; // {ts, who, html, amb}
-let sel = null, paused = false, rutin = true, mode = "kerja", life = store.get("kb-life") !== "0";
-let viewFloor = 3, tabSheet = "keputusan";
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Aktivitas Kantor Terbaru</div>
+          </div>
+          <div id="recent-actions-list"></div>
+        </div>
+      </section>
 
-/* ===================== scene ===================== */
-const stage = $("stage");
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-stage.appendChild(renderer.domElement);
-const scene = new THREE.Scene();
-scene.background = new THREE.Color("#F4ECDF");
-scene.fog = new THREE.Fog("#F4ECDF", 140, 260);
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 1000);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.minPolarAngle = 0.35; controls.maxPolarAngle = 1.25;
-controls.minZoom = 0.35; controls.maxZoom = 4;
-controls.screenSpacePanning = true;
-const hemi = new THREE.HemisphereLight("#FFF7EA", "#D8C7AE", 1.05); scene.add(hemi);
-const sun = new THREE.DirectionalLight("#FFF1DC", 1.55);
-sun.position.set(-30, 60, 35); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
-sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
-scene.add(sun); scene.add(sun.target);
+      <!-- Panel 2: Board & Queue -->
+      <section id="panel-board" class="view-panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Menunggu Persetujuan Pemilik (Approval Gates)</div>
+              <div class="card-sub">Keputusan strategis, deploy produksi, dan kredensial</div>
+            </div>
+          </div>
+          <div id="gates-list"></div>
+        </div>
 
-const M = {}; // cache material
-const mat = (c, o = {}) => { const k = c + JSON.stringify(o); return M[k] || (M[k] = new THREE.MeshLambertMaterial({ color: c, ...o })); };
-function kotak(w, h, d, c, x = 0, y = 0, z = 0, o) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === "string" ? mat(c, o) : c); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; }
-function silinder(rt, rb, h, c, x = 0, y = 0, z = 0, seg = 16) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m; }
-function bola(r, c, x = 0, y = 0, z = 0, seg = 14) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.max(8, seg - 4)), mat(c)); m.position.set(x, y, z); m.castShadow = true; return m; }
-function kanvas(w, h, gambar) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); gambar(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, g }; return t; }
-function teksLantai(teks, w, h, warna = "rgba(74,58,44,.62)") {
-  const t = kanvas(1024, Math.round(1024 * h / w), (g, W, H) => { g.fillStyle = warna; g.font = `800 ${Math.round(H * 0.62)}px "Plus Jakarta Sans",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(teks, W / 2, H / 2, W * 0.96); });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.userData.retext = () => { t.userData.g.clearRect(0, 0, 9999, 9999); }; return m;
-}
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Papan Antrean Kerja per Lini</div>
+            <div style="display:flex;gap:8px">
+              <button id="filter-queue-open" class="btn" type="button">Hanya Terbuka</button>
+              <button id="filter-queue-all" class="btn" type="button">Semua</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Status</th><th>Lini</th><th>Tugas</th></tr></thead>
+              <tbody id="board-queue-body"></tbody>
+            </table>
+          </div>
+        </div>
 
-/* ---- gedung ---- */
-const FH = 5.4, FW = 46, FD = 32, FX = FW / 2, FZ = FD / 2;
-const LANTAI = [
-  { no: 1, kode: "FL.01", nama: "Lobi & Vault", desk: "Resepsionis, Vault, musala, kapel" },
-  { no: 2, kode: "FL.02", nama: "Dapur & makan", desk: "Meja makan bersama" },
-  { no: 3, kode: "FL.03", nama: "Workspace", desk: "Seluruh tim agen" },
-  { no: 4, kode: "FL.04", nama: "Rooftop", desk: "Udara segar & istirahat" },
-];
-const floorG = {}, slab = [];
-const fy = (n) => (n - 1) * FH;
-const KAYU = "#D9B88A", KAYU2 = "#C9A271", RANGKA = "#5A4636", KREM = "#F6EFE3", DINDING = "#FBF6EE";
+        <div class="card">
+          <div class="card-head"><div class="card-title">Antrean Perintah Langsung (/api/queue)</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Status</th><th>Perintah</th></tr></thead>
+              <tbody id="cmd-queue-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-function bangunLantai(n) {
-  const g = new THREE.Group(); g.position.y = fy(n); scene.add(g); floorG[n] = g;
-  const lantai = kotak(FW, 0.4, FD, n === 4 ? "#E7D2B0" : "#F2E8D8", 0, -0.2, 0); lantai.castShadow = false; lantai.userData.slab = n; g.add(lantai); slab.push(lantai);
-  if (n === 4) for (let i = -FX + 1; i < FX; i += 1.4) g.add(kotak(0.06, 0.02, FD - 1, "#D4BC96", i, 0.01, 0));
-  if (n !== 4) {
-    g.add(kotak(FW, 3.0, 0.3, DINDING, 0, 1.5, -FZ + 0.15));
-    g.add(kotak(0.3, 3.0, FD, DINDING, -FX + 0.15, 1.5, 0));
-  }
-  const kaca = mat("#CFE3E6", { transparent: true, opacity: 0.22, depthWrite: false });
-  const tinggiPagar = n === 4 ? 1.1 : 2.6;
-  const pk = kotak(FW, tinggiPagar, 0.08, kaca, 0, tinggiPagar / 2, FZ - 0.05); pk.castShadow = false; g.add(pk);
-  const pk2 = kotak(0.08, tinggiPagar, FD, kaca, FX - 0.05, tinggiPagar / 2, 0); pk2.castShadow = false; g.add(pk2);
-  g.add(kotak(FW, 0.08, 0.12, RANGKA, 0, tinggiPagar, FZ - 0.05));
-  g.add(kotak(0.12, 0.08, FD, RANGKA, FX - 0.05, tinggiPagar, 0));
-  for (const [x, z] of [[-FX + 0.2, -FZ + 0.2], [FX - 0.2, -FZ + 0.2], [-FX + 0.2, FZ - 0.2], [FX - 0.2, FZ - 0.2], [0, FZ - 0.2], [FX - 0.2, 0]]) g.add(kotak(0.24, n === 4 ? 1.1 : FH - 0.4, 0.24, RANGKA, x, (n === 4 ? 1.1 : FH - 0.4) / 2, z));
-  for (let x = -FX + 4; x < FX - 1; x += 4.6) g.add(kotak(0.06, tinggiPagar, 0.1, RANGKA, x, tinggiPagar / 2, FZ - 0.05));
-  for (let z = -FZ + 4; z < FZ - 1; z += 4.6) g.add(kotak(0.1, tinggiPagar, 0.06, RANGKA, FX - 0.05, tinggiPagar / 2, z));
-  // lift (penghubung antar lantai) di sudut kiri depan
-  g.add(kotak(2.6, 3, 2.6, "#E9DFD0", -FX + 1.5, 1.5, FZ - 3.5));
-  g.add(kotak(1.4, 2.2, 0.06, "#B9C3C6", -FX + 2.2, 1.1, FZ - 2.17));
-  return g;
-}
-function tanaman(x, z, s = 1, pot = "#E9DFD0") {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s);
-  g.add(silinder(0.32, 0.26, 0.6, pot, 0, 0.3, 0));
-  const daun = ["#7FA866", "#6E9A58", "#8DB574"];
-  for (let i = 0; i < 6; i++) { const a = i * 1.05, r = 0.22; const b = bola(0.26 + (i % 2) * 0.06, daun[i % 3], Math.cos(a) * r, 0.85 + (i % 3) * 0.18, Math.sin(a) * r, 8); b.scale.set(1, 1.35, 0.7); b.rotation.y = a; g.add(b); }
-  return g;
-}
-function kursi(x, z, rotY, warna = "#E9A27E") {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
-  g.add(kotak(0.62, 0.12, 0.6, warna, 0, 0.5, 0)); g.add(kotak(0.62, 0.62, 0.12, warna, 0, 0.84, -0.3));
-  g.add(silinder(0.04, 0.04, 0.42, "#3E3530", 0, 0.24, 0, 6));
-  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, kk = kotak(0.05, 0.05, 0.34, "#3E3530", Math.sin(a) * 0.17, 0.05, Math.cos(a) * 0.17); kk.rotation.y = a; g.add(kk); }
-  return g;
-}
-const monitor = new Map(); // id meja -> {tex, draw}
-function layar(w, h) {
-  return kanvas(256, Math.round(256 * h / w), (g, W, H) => { g.fillStyle = "#1E2B25"; g.fillRect(0, 0, W, H); });
-}
-function tulisLayar(tex, kodeP, st, tugas) {
-  const { g, c } = tex.userData, W = c.width, H = c.height;
-  g.fillStyle = "#1E2B25"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#9BD3AE"; g.font = "700 18px JetBrains Mono,monospace"; g.fillText(kodeP || "", 12, 26);
-  g.fillStyle = st === "kerja" ? "#FFD15C" : st === "rapat" ? "#C9B6F2" : "#7FA594"; g.font = "700 17px Plus Jakarta Sans,sans-serif";
-  g.fillText(st === "kerja" ? "Sedang dikerjakan" : st === "rapat" ? "Sedang rapat" : st === "off" ? "Istirahat" : "Siap menerima tugas", 12, 52);
-  g.fillStyle = "#E6F2EA"; g.font = "500 15px Plus Jakarta Sans,sans-serif";
-  const kata = String(tugas || "").split(/\s+/); let baris = "", y = 76;
-  for (const k of kata) { if (g.measureText(baris + k).width > W - 24) { g.fillText(baris, 12, y); y += 19; baris = ""; if (y > H - 10) break; } baris += k + " "; }
-  if (y <= H - 10 && baris) g.fillText(baris, 12, y);
-  tex.needsUpdate = true;
-}
-function meja(x, z, rotY, idMeja) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
-  g.add(kotak(2.2, 0.08, 1.1, "#F1E4CC", 0, 0.92, 0));
-  for (const [a, b] of [[-1, -0.48], [1, -0.48], [-1, 0.48], [1, 0.48]]) g.add(kotak(0.07, 0.9, 0.07, RANGKA, a, 0.45, b));
-  const tex = layar(1.1, 0.68);
-  const scr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.68, 0.05), [mat("#2A2420"), mat("#2A2420"), mat("#2A2420"), mat("#2A2420"), new THREE.MeshBasicMaterial({ map: tex }), mat("#2A2420")]);
-  scr.position.set(0, 1.42, -0.32); scr.castShadow = true; g.add(scr);
-  g.add(kotak(0.08, 0.3, 0.08, "#2A2420", 0, 1.08, -0.36));
-  g.add(kotak(0.6, 0.03, 0.2, "#EDE6DA", 0, 0.98, 0.05));
-  if (hash(idMeja) % 3 === 0) g.add(silinder(0.07, 0.06, 0.16, "#FFFFFF", 0.8, 1.04, 0.1, 10));
-  if (hash(idMeja) % 4 === 1) { const t = tanaman(-0.82, -0.25, 0.32); t.position.y = 0.96; g.add(t); }
-  monitor.set(idMeja, tex);
-  tulisLayar(tex, "", "free", "");
-  return g;
-}
-function plangBittybe() {
-  const t = kanvas(512, 256, (g, W, H) => {
-    g.fillStyle = "#FFC93C"; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(120, 128);
-    g.fillStyle = "#FFF4CF"; g.beginPath(); g.ellipse(0, 10, 70, 62, 0, 0, Math.PI * 2); g.fill();
-    // Garis badan dipotong mengikuti elips supaya tidak keluar dari badan lebah.
-    g.save(); g.clip();
-    g.strokeStyle = "#2A2420"; g.lineWidth = 16; g.beginPath(); g.moveTo(-80, -10); g.quadraticCurveTo(0, -26, 80, -10); g.stroke(); g.beginPath(); g.moveTo(-80, 38); g.quadraticCurveTo(0, 56, 80, 38); g.stroke();
-    g.restore(); g.strokeStyle = "#2A2420";
-    g.fillStyle = "#2A2420"; g.beginPath(); g.arc(-24, 8, 9, 0, 7); g.arc(24, 8, 9, 0, 7); g.fill();
-    g.lineWidth = 6; g.beginPath(); g.moveTo(-26, -50); g.quadraticCurveTo(-36, -80, -56, -84); g.moveTo(26, -50); g.quadraticCurveTo(36, -80, 56, -84); g.stroke();
-    g.restore();
-    g.fillStyle = "#2A2420"; g.font = "800 84px Plus Jakarta Sans,sans-serif"; g.textBaseline = "middle"; g.fillText("Bitty", 210, 118);
-    g.fillStyle = "#8A5A00"; g.fillText("be", 210 + g.measureText("Bitty").width, 118);
-    g.fillStyle = "#2A2420"; g.font = "600 26px Plus Jakarta Sans,sans-serif"; g.fillText("Small moments. Be you.", 214, 186);
-  });
-  const g = new THREE.Group();
-  const papan = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.6, 0.35), [mat("#E0A000"), mat("#E0A000"), mat("#E0A000"), mat("#E0A000"), new THREE.MeshLambertMaterial({ map: t }), mat("#E0A000")]);
-  papan.castShadow = true; g.add(papan); return g;
-}
-const papanTugasTex = kanvas(512, 340, () => {});
-function tulisPapan() {
-  const { g, c } = papanTugasTex.userData, W = c.width, H = c.height;
-  g.fillStyle = "#FFFDF8"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#2A2420"; g.font = "800 26px Plus Jakarta Sans,sans-serif"; g.fillText("PAPAN TUGAS", 22, 40);
-  const items = board.filter((b) => b.kind === "item" && b.state !== "done").slice(0, 9);
-  g.font = "600 17px Plus Jakarta Sans,sans-serif";
-  items.forEach((b, i) => {
-    const y = 76 + i * 29;
-    g.fillStyle = b.state === "doing" ? "#E8654F" : "#7A5BB0"; g.fillRect(22, y - 15, 30, 20);
-    g.fillStyle = "#2A2420"; g.fillText(pendek(b.title, 36), 62, y);
-    g.fillStyle = b.state === "doing" ? "#B54A33" : "#8A7C6E"; g.font = "600 14px Plus Jakarta Sans,sans-serif"; g.fillText(b.state === "doing" ? "jalan" : "antre", W - 80, y); g.font = "600 17px Plus Jakarta Sans,sans-serif";
-  });
-  if (!items.length) { g.fillStyle = "#8A7C6E"; g.fillText("Belum ada tugas aktif", 22, 80); }
-  papanTugasTex.needsUpdate = true;
-}
+      <!-- Panel 3: Business Units & Budget -->
+      <section id="panel-business" class="view-panel">
+        <div id="business-cards" class="grid-2"></div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Anggaran &amp; Pengeluaran (/api/anggaran)</div>
+              <div class="card-sub">Zero Paid API Policy — 100% perkakas lokal gratis</div>
+            </div>
+          </div>
+          <div id="budget-summary"></div>
+        </div>
+      </section>
 
-/* ---- tata letak FL.03 ---- */
-const ZONA_RECT = {
-  lead: { x0: -21, x1: -9, z0: -6.4, z1: 1.2, pods: [[-15, -2.6]] },
-  prod: { x0: -6.6, x1: 4.6, z0: -6.4, z1: 1.2, pods: [[-1, -2.6]] },
-  dsg: { x0: 7.4, x1: 21, z0: -5.4, z1: 1.2, pods: [[14, -2.2]] },
-  eng: { x0: -21, x1: 2.2, z0: 4, z1: 14.6, pods: [[-16.6, 9.2], [-9.3, 9.2], [-2, 9.2]] },
-  ops: { x0: 5.2, x1: 19.4, z0: 4, z1: 14.6, pods: [[9, 9.2], [15.6, 9.2]] },
-};
-const DESK = {}; // zona -> [{id, x, z, face, kursi:{x,z}}]
-const SPOT = { 3: [], 4: [], 2: [], 1: [] };
-let tempatRapat = [];
+      <!-- Panel 4: Media, Sosmed & Blog -->
+      <section id="panel-media" class="view-panel">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Jadwal &amp; Konten Media Sosial</div></div>
+          <div id="media-sosmed"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Produksi YouTube</div></div>
+            <div id="media-youtube"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Artikel &amp; SEO Blog</div></div>
+            <div id="media-blog"></div>
+          </div>
+        </div>
+      </section>
 
-function bangunWorkspace(g) {
-  for (const [zid, r] of Object.entries(ZONA_RECT)) {
-    const z = ZONA[zid];
-    const karpet = kotak(r.x1 - r.x0, 0.03, r.z1 - r.z0, z.karpet, (r.x0 + r.x1) / 2, 0.015, (r.z0 + r.z1) / 2); karpet.castShadow = false; g.add(karpet);
-    const lbl = teksLantai(z.nama, Math.min(13, r.x1 - r.x0 - 0.6), 1.3); lbl.position.set((r.x0 + r.x1) / 2, 0.04, r.z1 + 1.05); g.add(lbl);
-    DESK[zid] = [];
-    r.pods.forEach(([cx, cz], pi) => {
-      for (const [dx, sisi] of [[-1.15, -1], [1.15, -1], [-1.15, 1], [1.15, 1]]) {
-        const id = `${zid}-${pi}-${dx}-${sisi}`;
-        const mz = cz + sisi * 0.6, rot = sisi < 0 ? 0 : Math.PI;
-        g.add(meja(cx + dx, mz, rot, id));
-        const kz = cz + sisi * 1.55;
-        g.add(kursi(cx + dx, kz, sisi < 0 ? Math.PI : 0, "#E9A27E"));
-        DESK[zid].push({ id, x: cx + dx, z: kz, face: sisi < 0 ? Math.PI : 0 });
-      }
-      const lampu = new THREE.Group(); lampu.position.set(cx, 0, cz);
-      lampu.add(silinder(0.01, 0.01, 1.8, "#3E3530", 0, FH - 1.3, 0, 4));
-      const kap = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.45, 18, 1, true), mat("#7FAF8A", { side: THREE.DoubleSide })); kap.position.y = FH - 2.3; lampu.add(kap);
-      lampu.userData.atap = true; g.add(lampu);
-    });
-  }
-  // lounge
-  const rug = silinder(3.1, 3.1, 0.03, "#EADFCF", 0, 0.02, -11.6, 40); rug.castShadow = false; g.add(rug);
-  const lt = teksLantai("LOUNGE", 3, 0.7, "rgba(120,100,80,.45)"); lt.position.set(0, 0.05, -9.4); g.add(lt);
-  const sofa = new THREE.Group(); sofa.position.set(0, 0, -13.6);
-  sofa.add(kotak(4.6, 0.5, 1.2, "#B9CDB0", 0, 0.42, 0)); sofa.add(kotak(4.6, 0.9, 0.35, "#AFC4A6", 0, 0.95, -0.45));
-  sofa.add(kotak(0.35, 0.75, 1.2, "#AFC4A6", -2.3, 0.75, 0)); sofa.add(kotak(0.35, 0.75, 1.2, "#AFC4A6", 2.3, 0.75, 0));
-  g.add(sofa);
-  g.add(kotak(1.6, 0.4, 0.9, KAYU, 0, 0.2, -11.3));
-  for (const sx of [-1.5, 0, 1.5]) SPOT[3].push({ x: sx, z: -13.2, face: 0, duduk: true, sofa: true, act: "santai di lounge" });
-  // slogan + plang
-  const slogan = kanvas(512, 300, (c, W, H) => { c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, W, H); c.fillStyle = "#3A2F28"; c.font = "italic 700 54px Plus Jakarta Sans,sans-serif"; c.fillText("Agen kecil,", 34, 96); c.fillText("dampak besar.", 34, 166); c.fillStyle = "#E8654F"; c.fillRect(36, 206, 60, 6); });
-  const bs = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.5, 0.12), [mat("#FFF"), mat("#FFF"), mat("#FFF"), mat("#FFF"), new THREE.MeshLambertMaterial({ map: slogan }), mat("#FFF")]); bs.position.set(-5.8, 2.1, -FZ + 0.4); g.add(bs);
-  const pl = plangBittybe(); pl.position.set(-13, 2.0, -FZ + 0.55); g.add(pl);
-  // papan tugas
-  const pt = new THREE.Group(); pt.position.set(7.4, 0, -12.2); pt.rotation.y = -0.35;
-  const ptm = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.3, 0.08), [mat("#EEE"), mat("#EEE"), mat("#EEE"), mat("#EEE"), new THREE.MeshLambertMaterial({ map: papanTugasTex }), mat("#EEE")]); ptm.position.y = 1.9; ptm.castShadow = true; pt.add(ptm);
-  pt.add(kotak(0.08, 1.1, 0.08, RANGKA, -1.4, 0.55, 0)); pt.add(kotak(0.08, 1.1, 0.08, RANGKA, 1.4, 0.55, 0));
-  g.add(pt); tulisPapan();
-  SPOT[3].push({ x: 7.0, z: -10.6, face: Math.PI - 0.35, act: "membaca papan tugas" });
-  SPOT[3].push({ x: 8.3, z: -10.9, face: Math.PI - 0.35, act: "membaca papan tugas" });
-  // ruang rapat kaca
-  const rx0 = 12.4, rx1 = FX - 0.6, rz0 = -FZ + 0.6, rz1 = -7.2, rcx = (rx0 + rx1) / 2, rcz = (rz0 + rz1) / 2;
-  const kaca = mat("#D8ECEE", { transparent: true, opacity: 0.28, depthWrite: false });
-  for (const w of [kotak(rx1 - rx0, 2.6, 0.06, kaca, rcx, 1.3, rz1), kotak(0.06, 2.6, rz1 - rz0, kaca, rx0, 1.3, rcz)]) { w.castShadow = false; g.add(w); }
-  g.add(kotak(rx1 - rx0, 0.1, 0.1, RANGKA, rcx, 2.6, rz1)); g.add(kotak(0.1, 0.1, rz1 - rz0, RANGKA, rx0, 2.6, rcz));
-  g.add(kotak(0.1, 2.6, 0.1, RANGKA, rx0, 1.3, rz1));
-  const rk = teksLantai("RUANG RAPAT", 5, 0.8, "rgba(120,100,80,.5)"); rk.position.set(rcx, 0.05, rz1 + 0.8); g.add(rk);
-  g.add(kotak(4.4, 0.1, 2.0, KAYU, rcx, 0.9, rcz)); g.add(kotak(3.6, 0.85, 0.12, KAYU2, rcx, 0.45, rcz));
-  const kursiRapat = [[-1.5, -1.35, 0], [0, -1.35, 0], [1.5, -1.35, 0], [-1.5, 1.35, Math.PI], [0, 1.35, Math.PI], [1.5, 1.35, Math.PI]];
-  tempatRapat = kursiRapat.map(([dx, dz, f]) => { g.add(kursi(rcx + dx, rcz + dz, f === 0 ? 0 : Math.PI, "#C9B6E6")); return { x: rcx + dx, z: rcz + dz, face: f === 0 ? 0 : Math.PI, duduk: true, act: "rapat" }; });
-  for (let i = 0; i < 6; i++) tempatRapat.push({ x: rcx - 2.2 + i * 0.9, z: rz1 - 0.9, face: Math.PI, duduk: false, act: "rapat" });
-  const tv = kotak(3, 1.6, 0.08, "#2A2420", rcx, 1.8, rz0 + 0.1); g.add(tv);
-  // pantry
-  g.add(kotak(5.2, 0.95, 0.9, "#E6DCCB", -FX + 3.6, 0.48, -FZ + 0.8)); g.add(kotak(5.2, 0.06, 0.95, "#CDBFA8", -FX + 3.6, 0.98, -FZ + 0.8));
-  g.add(kotak(0.5, 0.55, 0.45, "#3E3530", -FX + 2.2, 1.28, -FZ + 0.75));
-  g.add(kotak(1.0, 2.2, 0.9, "#EDEDED", -FX + 6.8, 1.1, -FZ + 0.8));
-  const pn = teksLantai("PANTRY", 3, 0.7, "rgba(120,100,80,.45)"); pn.position.set(-FX + 3.6, 0.05, -FZ + 2.6); g.add(pn);
-  SPOT[3].push({ x: -FX + 2.2, z: -FZ + 1.9, face: Math.PI, act: "mengambil kopi di pantry" }, { x: -FX + 4.2, z: -FZ + 1.9, face: Math.PI, act: "membuat teh di pantry" }, { x: -FX + 6.6, z: -FZ + 2.0, face: Math.PI, act: "mengambil camilan" });
-  // bilik telepon
-  for (const bz of [4.6, 8.0]) { const b = kotak(1.5, 2.4, 1.6, mat("#E8F0F0", { transparent: true, opacity: 0.55 }), FX - 1.2, 1.2, bz); g.add(b); g.add(kotak(1.5, 0.1, 1.6, RANGKA, FX - 1.2, 2.4, bz)); SPOT[3].push({ x: FX - 1.2, z: bz, face: -Math.PI / 2, act: "menelepon di bilik telepon" }); }
-  // tanaman
-  for (const [x, z, s] of [[-FX + 1.2, -6, 1.2], [-FX + 1.2, 2.6, 1.1], [11.4, -14.6, 1.3], [4.6, -14.6, 1.1], [-8, 2.6, 0.9], [5.6, 2.6, 0.9], [FX - 1.2, 13.8, 1.2], [3.6, 14.6, 1]]) g.add(tanaman(x, z, s));
-  SPOT[3].push({ x: -FX + 2.4, z: -6, face: -Math.PI / 2, act: "menyiram tanaman" }, { x: 10.2, z: -13.8, face: Math.PI / 2, act: "menyiram tanaman" });
-  SPOT[3].push({ x: 2.2, z: FZ - 1.2, face: 0, act: "melihat ke luar jendela" }, { x: 8.6, z: FZ - 1.2, face: 0, act: "melihat ke luar jendela" });
-}
-function bangunRooftop(g) {
-  const per = new THREE.Group(); per.position.set(-10, 0, -8);
-  for (const [x, z] of [[-4, -3], [4, -3], [-4, 3], [4, 3]]) per.add(kotak(0.2, 3, 0.2, KAYU2, x, 1.5, z));
-  for (let i = -4; i <= 4; i += 0.7) per.add(kotak(0.12, 0.12, 6.4, KAYU, i, 3, 0));
-  g.add(per);
-  g.add(kotak(2.8, 0.1, 1.5, "#4E8F6B", 6, 0.8, -6)); g.add(kotak(2.8, 0.25, 0.02, "#FFF", 6, 0.95, -6)); g.add(kotak(0.1, 0.8, 1.2, "#3E3530", 6, 0.4, -6));
-  const pay = new THREE.Mesh(new THREE.ConeGeometry(2.2, 0.8, 16), mat("#F2A07B")); pay.position.set(8, 2.6, 4); pay.castShadow = true; g.add(pay); g.add(silinder(0.05, 0.05, 2.6, "#FFF", 8, 1.3, 4, 6));
-  const bean = ["#E8B04C", "#7CB5D9", "#E58A9C", "#9AC48A"];
-  [[6.5, 2.6], [9.4, 2.4], [9.6, 5.6], [6.4, 5.8]].forEach(([x, z], i) => { const b = bola(0.6, bean[i], x, 0.42, z, 12); b.scale.y = 0.7; g.add(b); SPOT[4].push({ x, z, face: Math.atan2(8 - x, 4 - z), duduk: true, rendah: true, act: "bersantai di beanbag rooftop" }); });
-  for (const x of [-13, -10, -7]) { g.add(kotak(2.2, 0.15, 0.7, KAYU, x, 0.5, -8)); SPOT[4].push({ x, z: -7.4, face: 0, duduk: true, act: "menghirup udara segar" }); }
-  for (const [x, z] of [[4, -6.8], [8, -6.8]]) SPOT[4].push({ x, z, face: x < 6 ? Math.PI / 2 : -Math.PI / 2, act: "main pingpong" });
-  for (let i = 0; i < 8; i++) g.add(tanaman(-FX + 1.4 + i * 5.6, FZ - 1.2, 1.1, "#D6C3A3"));
-  for (const z of [-12, -4, 4, 10]) SPOT[4].push({ x: FX - 2, z, face: -Math.PI / 2, act: "melihat pemandangan kota" });
-  const t = teksLantai("ROOFTOP", 6, 1.3); t.position.set(0, 0.04, 10); g.add(t);
-}
-function bangunDapur(g) {
-  for (let r = 0; r < 3; r++) {
-    const z = -8 + r * 7;
-    g.add(kotak(9, 0.12, 1.6, KAYU, 0, 0.92, z));
-    for (const x of [-4, 4]) g.add(kotak(0.12, 0.9, 1.4, KAYU2, x, 0.45, z));
-    for (let i = -3; i <= 3; i += 1.5) for (const s of [-1, 1]) { g.add(kotak(0.55, 0.45, 0.4, "#E9A27E", i, 0.45, z + s * 1.15)); SPOT[2].push({ x: i, z: z + s * 1.15, face: s < 0 ? 0 : Math.PI, duduk: true, act: "makan siang bersama" }); }
-  }
-  g.add(kotak(10, 1, 1, "#E6DCCB", -8, 0.5, -FZ + 0.8)); g.add(kotak(10, 0.06, 1.05, "#CDBFA8", -8, 1.02, -FZ + 0.8));
-  const t = teksLantai("DAPUR & MAKAN", 10, 1.3); t.position.set(0, 0.04, 12); g.add(t);
-  for (const x of [-18, 14, 18]) g.add(tanaman(x, -12, 1.2));
-}
-function bangunLobi(g) {
-  g.add(kotak(5, 1.1, 1.2, "#FFFFFF", 2, 0.55, 6)); g.add(kotak(5, 0.08, 1.3, KAYU, 2, 1.12, 6));
-  const pl = plangBittybe(); pl.scale.setScalar(0.8); pl.position.set(2, 2.2, -FZ + 0.5); g.add(pl);
-  // Vault: rak buku otak kantor
-  const vt = kanvas(512, 96, (c, W, H) => { c.fillStyle = "#2A2420"; c.fillRect(0, 0, W, H); c.fillStyle = "#FFC93C"; c.font = "800 44px Plus Jakarta Sans,sans-serif"; c.textBaseline = "middle"; c.fillText("VAULT · otak kantor", 22, H / 2); });
-  const rak = new THREE.Group(); rak.position.set(-12, 0, -FZ + 0.9);
-  rak.add(kotak(8, 3, 0.8, "#B48A5E", 0, 1.5, 0));
-  const warna = ["#E8654F", "#2F7F86", "#FFC93C", "#7A5BB0", "#3F8A5A", "#D9773A", "#34466B"];
-  for (let r = 0; r < 4; r++) for (let i = 0; i < 18; i++) rak.add(kotak(0.3, 0.55, 0.5, warna[(i * 3 + r) % 7], -3.6 + i * 0.42, 0.45 + r * 0.7, 0.2));
-  const vm = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.75), new THREE.MeshBasicMaterial({ map: vt })); vm.position.set(0, 3.4, 0.41); rak.add(vm);
-  g.add(rak);
-  SPOT[1].push({ x: -13, z: -FZ + 2.4, face: Math.PI, act: "membaca catatan di Vault" }, { x: -10, z: -FZ + 2.4, face: Math.PI, act: "membaca catatan di Vault" });
-  // musala
-  const m0x = 10, m0z = 2;
-  const ms = kotak(9, 0.04, 7, "#5E8C6A", m0x + 4, 0.02, m0z + 3); ms.castShadow = false; g.add(ms);
-  for (let i = 0; i < 5; i++) { const sj = kotak(0.9, 0.03, 1.6, i % 2 ? "#B5524A" : "#C9A44A", m0x + 1 + i * 1.6, 0.05, m0z + 1.6); sj.castShadow = false; g.add(sj); SPOT[1].push({ x: m0x + 1 + i * 1.6, z: m0z + 2.0, face: Math.PI, act: "salat di musala" }); }
-  const mt = teksLantai("MUSALA", 4, 0.9, "rgba(255,255,255,.75)"); mt.position.set(m0x + 4, 0.06, m0z + 5); g.add(mt);
-  for (let i = 0; i < 5; i++) SPOT[1].push({ x: m0x + 1 + i * 1.6, z: m0z + 4.0, face: Math.PI, act: "salat di musala" });
-  // kapel: altar, salib, lilin, 3 baris bangku menghadap altar
-  const k0x = 14.5, k0z = -8;
-  const ka = kotak(9, 0.04, 8, "#4F6A8F", k0x, 0.02, k0z); ka.castShadow = false; g.add(ka);
-  g.add(kotak(4.6, 3.4, 0.14, "#EFE6D6", k0x, 1.7, k0z - 4.1));
-  g.add(kotak(0.2, 1.9, 0.12, "#C9A44A", k0x, 2.25, k0z - 3.98)); g.add(kotak(1.1, 0.2, 0.12, "#C9A44A", k0x, 2.65, k0z - 3.98));
-  g.add(kotak(3, 0.95, 0.9, "#F4EEE2", k0x, 0.48, k0z - 3.3)); g.add(kotak(3.2, 0.05, 1.0, "#FBF6EE", k0x, 0.97, k0z - 3.3)); g.add(kotak(0.6, 0.06, 1.02, "#C9A44A", k0x, 0.98, k0z - 3.3));
-  for (const dx of [-1.1, 1.1]) { g.add(silinder(0.07, 0.07, 0.35, "#FFFFFF", k0x + dx, 1.17, k0z - 3.3, 10)); const api = bola(0.07, "#FFC93C", k0x + dx, 1.4, k0z - 3.3, 8); api.castShadow = false; api.scale.y = 1.5; g.add(api); }
-  for (const bz of [-1.6, 0.4, 2.4]) for (const bx of [-2.3, 2.3]) {
-    const x = k0x + bx, z = k0z + bz;
-    g.add(kotak(3.2, 0.12, 0.6, KAYU, x, 0.48, z)); g.add(kotak(3.2, 0.6, 0.1, KAYU2, x, 0.85, z + 0.32));
-    for (const lx of [-1.4, 1.4]) g.add(kotak(0.1, 0.45, 0.5, KAYU2, x + lx, 0.22, z));
-    for (const sx of [-0.8, 0.8]) SPOT[1].push({ x: x + sx, z, face: Math.PI, duduk: true, act: "berdoa di kapel" });
-  }
-  const kt0 = teksLantai("KAPEL", 4, 0.9, "rgba(255,255,255,.75)"); kt0.position.set(k0x, 0.06, k0z + 3.3); g.add(kt0);
-  // sofa tunggu
-  g.add(kotak(4, 0.5, 1.1, "#B9CDB0", -8, 0.4, 8)); g.add(kotak(4, 0.8, 0.3, "#AFC4A6", -8, 0.9, 8.5));
-  for (const x of [-9.3, -6.7]) SPOT[1].push({ x, z: 7.8, face: Math.PI, duduk: true, sofa: true, act: "menunggu di lobi" });
-  // kios antrean
-  const kt = kanvas(256, 160, (c, W, H) => { c.fillStyle = "#6E7F8C"; c.fillRect(0, 0, W, H); c.fillStyle = "#fff"; c.font = "800 26px Plus Jakarta Sans,sans-serif"; c.fillText("Antrean", 20, 52); c.font = "600 19px Plus Jakarta Sans,sans-serif"; c.fillText("→ antrean kantor", 20, 92); c.fillText("perintah pemilik", 20, 122); });
-  const ki = new THREE.Group(); ki.position.set(-2, 0, 4);
-  ki.add(kotak(0.4, 1.2, 0.4, "#3E3530", 0, 0.6, 0));
-  const ks = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 0.08), [mat("#222"), mat("#222"), mat("#222"), mat("#222"), new THREE.MeshBasicMaterial({ map: kt }), mat("#222")]); ks.position.y = 1.6; ki.add(ks);
-  g.add(ki);
-  const t = teksLantai("LOBI", 4, 1.1); t.position.set(2, 0.04, 12); g.add(t);
-  for (const [x, z] of [[-FX + 1.4, 12], [FX - 1.4, -FZ + 1.4], [-2, -12]]) g.add(tanaman(x, z, 1.3));
-}
-function bangunKota() {
-  const tanah = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), mat("#EEE7DA")); tanah.rotation.x = -Math.PI / 2; tanah.position.y = -0.45; tanah.receiveShadow = true; scene.add(tanah);
-  const rumput = new THREE.Mesh(new THREE.PlaneGeometry(FW + 14, FD + 14), mat("#DDE7C6")); rumput.rotation.x = -Math.PI / 2; rumput.position.y = -0.43; rumput.receiveShadow = true; scene.add(rumput);
-  for (const [w, d, x, z] of [[420, 7, 0, FZ + 14], [7, 420, FX + 14, 0]]) { const j = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat("#E3DDD2")); j.rotation.x = -Math.PI / 2; j.position.set(x, -0.42, z); scene.add(j); }
-  let s = 7;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 46; i++) {
-    const a = rnd() * Math.PI * 2, r = 34 + rnd() * 50, x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r;
-    if (Math.abs(z - (FZ + 14)) < 6 || Math.abs(x - (FX + 14)) < 6) continue;
-    const t = new THREE.Group(); t.position.set(x, -0.45, z); const k = 0.8 + rnd() * 0.9; t.scale.setScalar(k);
-    t.add(silinder(0.25, 0.32, 2, "#8A6A4A", 0, 1, 0, 6));
-    const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), mat(["#9CCB7C", "#8EC06F", "#A8D488"][i % 3])); c1.position.y = 3; c1.castShadow = true; t.add(c1);
-    const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), mat("#8EC06F")); c2.position.set(0.8, 3.6, 0.3); t.add(c2);
-    scene.add(t);
-  }
-  for (let i = 0; i < 18; i++) {
-    const a = rnd() * Math.PI * 2, r = 70 + rnd() * 70, w = 10 + rnd() * 14, h = 6 + rnd() * 26;
-    scene.add(kotak(w, h, w * (0.7 + rnd() * 0.6), "#F7F3EC", Math.cos(a) * r * 1.3, h / 2 - 0.45, Math.sin(a) * r));
-  }
-}
-bangunKota();
-for (const n of [1, 2, 3, 4]) bangunLantai(n);
-bangunLobi(floorG[1]); bangunDapur(floorG[2]); bangunWorkspace(floorG[3]); bangunRooftop(floorG[4]);
-const LIFT = { x: -FX + 1.5, z: FZ - 5.4 };
+      <!-- Panel 5: AI Org & Security -->
+      <section id="panel-org" class="view-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Paperclip Workforce (18 Agen · 6 CEO)</div></div>
+            <div id="org-paperclip"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Routing Model &amp; Kuota</div></div>
+            <div id="org-model"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
+          <div id="org-agents"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-/* ===================== karakter ===================== */
-const SKIN = ["#F3D2B5", "#E7B98F", "#D59D6F", "#B57B4E", "#8D5A35"], HAIR = ["#2A1D16", "#3B2A1E", "#1E1612", "#5A3A22"];
-const orang = new Map();
-const ringSel = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), new THREE.MeshBasicMaterial({ color: "#FFC93C", side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
-ringSel.rotation.x = -Math.PI / 2; ringSel.visible = false; scene.add(ringSel);
-const geo = {
-  kaki: new THREE.CapsuleGeometry(0.12, 0.42, 4, 8), lengan: new THREE.CapsuleGeometry(0.085, 0.38, 4, 8),
-  badan: new THREE.CapsuleGeometry(0.3, 0.32, 6, 12), kepala: new THREE.SphereGeometry(0.36, 20, 16), rambut: new THREE.SphereGeometry(0.38, 16, 12),
-  ikal: new THREE.SphereGeometry(0.15, 10, 8), mata: new THREE.SphereGeometry(0.035, 8, 6), tangan: new THREE.SphereGeometry(0.08, 8, 6),
-};
-function buatOrang(p) {
-  const h = hash(p.id), z = ZONA[zonaDari(p)];
-  const mats = { baju: new THREE.MeshLambertMaterial({ color: z.warna }), celana: new THREE.MeshLambertMaterial({ color: h % 3 === 0 ? "#3D4A66" : h % 3 === 1 ? "#2E3B55" : "#4A4A56" }), kulit: new THREE.MeshLambertMaterial({ color: SKIN[h % SKIN.length] }), rambut: new THREE.MeshLambertMaterial({ color: HAIR[(h >>> 3) % HAIR.length] }), mata: new THREE.MeshBasicMaterial({ color: "#1C1410" }) };
-  if (p.id === MGR) mats.baju.color.set("#E0A000");
-  const root = new THREE.Group(), tubuh = new THREE.Group(); root.add(tubuh);
-  const pinggul = 0.62;
-  const kakiL = new THREE.Group(), kakiR = new THREE.Group();
-  for (const [kg, x] of [[kakiL, -0.14], [kakiR, 0.14]]) { kg.position.set(x, pinggul, 0); const m = new THREE.Mesh(geo.kaki, mats.celana); m.position.y = -0.3; m.castShadow = true; kg.add(m); const sp = new THREE.Mesh(geo.tangan, mats.celana); sp.scale.set(1.3, 0.8, 1.8); sp.position.set(0, -0.6, 0.06); kg.add(sp); tubuh.add(kg); }
-  const badan = new THREE.Mesh(geo.badan, mats.baju); badan.position.y = pinggul + 0.4; badan.scale.z = 0.78; badan.castShadow = true; tubuh.add(badan);
-  const lenL = new THREE.Group(), lenR = new THREE.Group();
-  for (const [lg, x] of [[lenL, -0.38], [lenR, 0.38]]) { lg.position.set(x, pinggul + 0.62, 0); const m = new THREE.Mesh(geo.lengan, mats.baju); m.position.y = -0.24; m.castShadow = true; lg.add(m); const t = new THREE.Mesh(geo.tangan, mats.kulit); t.position.y = -0.5; lg.add(t); tubuh.add(lg); }
-  const kepala = new THREE.Group(); kepala.position.y = pinggul + 1.12; tubuh.add(kepala);
-  const k = new THREE.Mesh(geo.kepala, mats.kulit); k.castShadow = true; kepala.add(k);
-  const r = new THREE.Mesh(geo.rambut, mats.rambut); r.position.set(0, 0.08, -0.05); r.scale.set(1.02, 0.92, 1); kepala.add(r);
-  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; const ik = new THREE.Mesh(geo.ikal, mats.rambut); ik.position.set(Math.cos(a) * 0.26, 0.3 + (i % 2) * 0.05, Math.sin(a) * 0.2 - 0.06); kepala.add(ik); }
-  const pony = new THREE.Mesh(geo.rambut, mats.rambut); pony.scale.set(0.8, 0.35, 0.5); pony.position.set(0.06, 0.24, 0.17); kepala.add(pony);
-  for (const x of [-0.12, 0.12]) { const m = new THREE.Mesh(geo.mata, mats.mata); m.position.set(x, 0.0, 0.34); kepala.add(m); }
-  root.traverse((o) => { if (o.isMesh) o.userData.pid = p.id; });
-  const lbl = document.createElement("button"); lbl.type = "button"; lbl.className = "lbl" + (p.id === MGR ? " mgr" : ""); lbl.innerHTML = `${esc(kode(p))}<i></i>`; lbl.setAttribute("aria-label", namaPendek(p)); lbl.onclick = () => pilih(p.id);
-  $("labels").appendChild(lbl);
-  const bub = document.createElement("div"); bub.className = "bub"; bub.hidden = true; $("labels").appendChild(bub);
-  const o = { id: p.id, root, tubuh, kakiL, kakiR, lenL, lenR, kepala, mats, lbl, bub, lantai: 3, x: 0, z: 0, rot: 0, jalur: [], tujuan: null, pose: "berdiri", t: Math.random() * 10, alpha: 1, fade: null, bubAkhir: 0, bubDots: false, meja: null, ambNext: performance.now() / 1000 + 8 + Math.random() * 20, spot: null, pulang: null, manual: null };
-  scene.add(root); orang.set(p.id, o); return o;
-}
-function setAlpha(o, a) { o.alpha = a; for (const m of Object.values(o.mats)) { m.transparent = a < 0.999; m.opacity = a; } }
-
-/* ---- penempatan ---- */
-const kursiDipakai = new Map(); // id meja -> pid
-const spotDipakai = new Map(); // key -> pid
-const spotKey = (f, s) => f + ":" + s.x.toFixed(2) + "," + s.z.toFixed(2);
-function tetapkanMeja() {
-  const perZona = {};
-  [...staff.values()].sort((a, b) => (a.id === MGR ? -1 : b.id === MGR ? 1 : (b.core ? 1 : 0) - (a.core ? 1 : 0) || a.id.localeCompare(b.id))).forEach((p) => {
-    const z = zonaDari(p); (perZona[z] ||= []).push(p);
-  });
-  for (const [z, list] of Object.entries(perZona)) list.forEach((p, i) => {
-    const o = orang.get(p.id) || buatOrang(p);
-    const d = DESK[z][i] || DESK[z][i % DESK[z].length] || null;
-    o.meja = d; if (d) kursiDipakai.set(d.id, p.id);
-  });
-}
-function lepasSpot(o) { if (o.spot) { spotDipakai.delete(o.spot); o.spot = null; } }
-function ambilSpot(o, lantai, daftar, filter) {
-  const bebas = daftar.filter((s) => (!filter || filter(s)) && !spotDipakai.has(spotKey(lantai, s)));
-  const s = bebas.length ? bebas[Math.floor(Math.random() * bebas.length)] : daftar[Math.floor(Math.random() * daftar.length)];
-  lepasSpot(o); const k = spotKey(lantai, s); spotDipakai.set(k, o.id); o.spot = k; return s;
-}
-function tujuanUntuk(o, p) {
-  if (o.manual) return o.manual; // perintah gerak dari pemilik menang sampai status asli berubah
-  const k = kunci(p);
-  if (k === "kerja") { lepasSpot(o); return o.meja ? { lantai: 3, ...o.meja, duduk: true, act: "ketik" } : null; }
-  if (k === "rapat") { const s = ambilSpot(o, 3, tempatRapat); return { lantai: 3, ...s }; }
-  if (k === "off") { const s = ambilSpot(o, 4, SPOT[4]); return { lantai: 4, ...s }; }
-  if (mode === "makan") return { lantai: 2, ...ambilSpot(o, 2, SPOT[2]) };
-  if (mode === "rooftop") return { lantai: 4, ...ambilSpot(o, 4, SPOT[4]) };
-  if (mode === "salat") return { lantai: 1, ...ambilSpot(o, 1, SPOT[1], (s) => s.act === "salat di musala") };
-  if (mode === "kapel") return { lantai: 1, ...ambilSpot(o, 1, SPOT[1], (s) => s.act === "berdoa di kapel") };
-  lepasSpot(o); return o.meja ? { lantai: 3, ...o.meja, duduk: true, act: "santai" } : { lantai: 3, ...ambilSpot(o, 3, SPOT[3]) };
-}
-const LORONG_Z = [-8.4, 2.6], PENGHUBUNG_X = [-7.8, 6.1];
-function lorongDari(z) { return z < -7.4 ? -8.4 : z > 1.6 ? 2.6 : (z < -2.6 ? -8.4 : 2.6); }
-function rute(lantai, a, b) {
-  if (lantai !== 3) return [{ x: b.x, z: b.z }];
-  const pts = [], za = lorongDari(a.z), zb = lorongDari(b.z);
-  pts.push({ x: a.x, z: za });
-  if (za !== zb) { const hx = PENGHUBUNG_X.reduce((m, x) => (Math.abs(x - (a.x + b.x) / 2) < Math.abs(m - (a.x + b.x) / 2) ? x : m)); pts.push({ x: hx, z: za }, { x: hx, z: zb }); }
-  pts.push({ x: b.x, z: zb }, { x: b.x, z: b.z });
-  return pts;
-}
-function kirim(o, tj, instan) {
-  if (!tj) return;
-  o.tujuan = tj;
-  if (instan) { o.lantai = tj.lantai; o.x = tj.x; o.z = tj.z; o.rot = tj.face; o.jalur = []; o.pose = tj.duduk ? "duduk" : "berdiri"; return; }
-  if (o.lantai !== tj.lantai) { o.fade = { fase: "keluar", tj }; o.pose = "jalan"; o.jalur = rute(o.lantai, o, LIFT).concat([{ x: LIFT.x, z: LIFT.z }]); return; }
-  o.jalur = rute(o.lantai, o, tj); o.pose = "jalan";
-}
-function rencanakan(id, instan) {
-  const p = staff.get(id); if (!p) return; const o = orang.get(id) || buatOrang(p);
-  kirim(o, tujuanUntuk(o, p), instan);
-}
-function rencanakanSemua(instan) { tetapkanMeja(); for (const id of staff.keys()) rencanakan(id, instan); }
-
-/* ---- animasi ---- */
-const SPEED = 2.4;
-function langkah(o, dt) {
-  o.t += dt;
-  // Lantai tidak terlihat: tidak ada yang menonton perjalanannya, langsung ke ujung jalur.
-  if (o.jalur.length && !floorG[o.lantai].visible) { const t = o.jalur[o.jalur.length - 1]; o.x = t.x; o.z = t.z; o.jalur = []; if (!(o.fade && o.fade.fase === "keluar") && o.tujuan) o.pose = o.tujuan.duduk ? "duduk" : "berdiri"; }
-  if (o.fade) {
-    const f = o.fade;
-    if (f.fase === "keluar" && !o.jalur.length) { setAlpha(o, Math.max(0, o.alpha - dt * 2.5)); if (o.alpha <= 0) { o.lantai = f.tj.lantai; o.x = LIFT.x; o.z = LIFT.z; f.fase = "masuk"; o.jalur = rute(o.lantai, o, f.tj); } }
-    else if (f.fase === "masuk") { setAlpha(o, Math.min(1, o.alpha + dt * 2.5)); if (o.alpha >= 1) o.fade = null; }
-  }
-  if (o.jalur.length) {
-    const t = o.jalur[0], dx = t.x - o.x, dz = t.z - o.z, d = Math.hypot(dx, dz), s = SPEED * dt;
-    if (d > 0.02) o.rot = lerpSudut(o.rot, Math.atan2(dx, dz), Math.min(1, dt * 10));
-    if (d <= s) { o.x = t.x; o.z = t.z; o.jalur.shift(); } else { o.x += dx / d * s; o.z += dz / d * s; }
-    o.pose = "jalan";
-    if (!o.jalur.length && !(o.fade && o.fade.fase === "keluar")) { const tj = o.tujuan; if (tj) { o.pose = tj.duduk ? "duduk" : "berdiri"; } }
-  } else if (o.tujuan && o.pose !== "jalan") o.rot = lerpSudut(o.rot, o.tujuan.face ?? o.rot, Math.min(1, dt * 6));
-  pose(o);
-}
-function lerpSudut(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
-function pose(o) {
-  const tj = o.tujuan || {}, w = o.t;
-  o.root.position.set(o.x, fy(o.lantai), o.z); o.root.rotation.y = o.rot;
-  let y = 0, kl = 0, kr = 0, ll = 0, lr = 0, kp = 0;
-  if (o.pose === "jalan") { const s = Math.sin(w * 9); kl = s * 0.6; kr = -s * 0.6; ll = -s * 0.5; lr = s * 0.5; y = Math.abs(Math.cos(w * 9)) * 0.05; }
-  else if (o.pose === "duduk") {
-    y = tj.rendah ? -0.32 : tj.sofa ? -0.2 : -0.1; kl = kr = -1.45;
-    if (tj.act === "ketik") { ll = -1.05 + Math.sin(w * 18) * 0.06; lr = -1.05 + Math.cos(w * 17) * 0.06; kp = 0.12; }
-    else if (tj.act === "rapat") { ll = lr = -0.5; kp = Math.sin(w * 1.3) * 0.08; }
-    else if (tj.act && /berdoa/.test(tj.act)) { ll = lr = -1.25; kp = 0.35; }
-    else { ll = lr = -0.25; kp = Math.sin(w * 0.8) * 0.05; }
-  } else {
-    const n = Math.sin(w * 1.6) * 0.015; y = n;
-    if (tj.act && /telepon/.test(tj.act)) { lr = -2.4; }
-    else if (tj.act && /kopi|teh|camilan/.test(tj.act)) { lr = -1.2 + Math.sin(w * 1.4) * 0.1; }
-    else if (tj.act && /siram/.test(tj.act)) { lr = -1.0; ll = -0.2; }
-    else if (tj.act && /salat/.test(tj.act)) { const fase = (w % 8) / 8; if (fase > 0.5 && fase < 0.75) { kp = 0.9; y = -0.2; } else if (fase >= 0.75) { kl = kr = -1.6; y = -0.45; kp = 0.4; } ll = lr = -0.3; }
-  }
-  o.tubuh.position.y = y; o.kakiL.rotation.x = kl; o.kakiR.rotation.x = kr; o.lenL.rotation.x = ll; o.lenR.rotation.x = lr; o.kepala.rotation.x = kp;
-  if (o.pose === "duduk") { o.kakiL.position.z = o.kakiR.position.z = 0.05; } else { o.kakiL.position.z = o.kakiR.position.z = 0; }
-}
-
-/* ---- gelembung ---- */
-function bicara(id, teks, detik = 5) { const o = orang.get(id); if (!o) return; o.bubTeks = teks; o.bubAkhir = performance.now() / 1000 + detik; }
-
-/* ===================== kamera ===================== */
-let az = Math.PI / 4, el = 0.62, sasaran = new THREE.Vector3(0, fy(3), 0), zoomTarget = 1;
-function aturKamera(instan) {
-  const r = 120, pos = new THREE.Vector3(sasaran.x + Math.sin(az) * Math.cos(el) * r, sasaran.y + Math.sin(el) * r, sasaran.z + Math.cos(az) * Math.cos(el) * r);
-  if (instan) { camera.position.copy(pos); controls.target.copy(sasaran); camera.zoom = zoomTarget; camera.updateProjectionMatrix(); }
-  else anim = { dari: camera.position.clone(), ke: pos, tDari: controls.target.clone(), tKe: sasaran.clone(), zDari: camera.zoom, zKe: zoomTarget, t: 0 };
-}
-let anim = null;
-function ukuran() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
-  const asp = w / h, tinggi = w < 900 ? 46 : 34;
-  camera.left = -tinggi * asp / 2; camera.right = tinggi * asp / 2; camera.top = tinggi / 2; camera.bottom = -tinggi / 2;
-  camera.updateProjectionMatrix();
-}
-addEventListener("resize", ukuran); ukuran();
-function lihatLantai(n) {
-  viewFloor = n;
-  for (const k of [1, 2, 3, 4]) {
-    floorG[k].visible = n === "semua" || k === n;
-    floorG[k].traverse((m) => { if (m.userData.atap) m.visible = n === "semua" || k < n; });
-  }
-  if (n === "semua") { sasaran.set(0, fy(2.5), 0); zoomTarget = 0.52; el = 0.55; }
-  else { sasaran.set(0.5, fy(n), -1.2); zoomTarget = 0.94; el = 0.66; }
-  aturKamera(false); renderLantai();
-}
-
-/* ===================== loop ===================== */
-const jam3 = new THREE.Clock(); const v3 = new THREE.Vector3();
-function loop() {
-  requestAnimationFrame(loop);
-  if (document.hidden) return;
-  const dtAsli = jam3.getDelta(), dt = Math.min(0.05, dtAsli), dtSim = Math.min(0.25, dtAsli); // simulasi tidak melambat di perangkat ber-fps rendah
-  if (anim) { anim.t = Math.min(1, anim.t + dt * 1.8); const e = 1 - Math.pow(1 - anim.t, 3); camera.position.lerpVectors(anim.dari, anim.ke, e); controls.target.lerpVectors(anim.tDari, anim.tKe, e); camera.zoom = anim.zDari + (anim.zKe - anim.zDari) * e; camera.updateProjectionMatrix(); if (anim.t >= 1) anim = null; }
-  controls.update();
-  if (!paused) { for (const o of orang.values()) langkah(o, REDUCE ? dtSim * 0.6 : dtSim); ambient(); }
-  const now = performance.now() / 1000;
-  if (sel && orang.get(sel)) { const o = orang.get(sel); ringSel.visible = floorG[o.lantai].visible; ringSel.position.set(o.x, fy(o.lantai) + 0.03, o.z); } else ringSel.visible = false;
-  const W = innerWidth, H = innerHeight;
-  for (const o of orang.values()) {
-    // Tampilan seluruh gedung: lantai bawah tertutup lantai di atasnya, jadi hanya label rooftop yang ditampilkan.
-    const tampak = floorG[o.lantai].visible && o.alpha > 0.2 && (viewFloor === "semua" ? o.lantai === 4 : o.lantai === viewFloor);
-    o.root.visible = floorG[o.lantai].visible;
-    if (!tampak) { o.lbl.style.display = "none"; o.bub.hidden = true; continue; }
-    v3.set(o.x, fy(o.lantai) + o.tubuh.position.y + 2.25, o.z).project(camera);
-    const sx = (v3.x + 1) / 2 * W, sy = (1 - v3.y) / 2 * H;
-    if (sx < -60 || sx > W + 60 || sy < -40 || sy > H + 40) { o.lbl.style.display = "none"; o.bub.hidden = true; continue; }
-    o.lbl.style.display = ""; o.lbl.style.transform = `translate(${sx}px,${sy}px) translate(-50%,-100%)`;
-    const p = staff.get(o.id), k = p ? kunci(p) : "free";
-    const kb = "lbl " + k + (o.id === MGR ? " mgr" : "") + (sel === o.id ? " sel" : ""); if (o.lbl.className !== kb) o.lbl.className = kb;
-    const teks = o.bubAkhir > now ? o.bubTeks : (k === "kerja" && p && Date.now() - Date.parse(p.updated_at || 0) < 20000 ? "…" : "");
-    if (teks) {
-      o.bub.hidden = false;
-      if (o.bub.dataset.t !== teks) { o.bub.dataset.t = teks; if (teks === "…") { o.bub.className = "bub dots"; o.bub.innerHTML = "<span>•</span><span>•</span><span>•</span>"; } else { o.bub.className = "bub"; o.bub.textContent = teks; } }
-      o.bub.style.transform = `translate(${sx + 34}px,${sy - 30}px) translate(-50%,-100%)`;
-    } else o.bub.hidden = true;
-  }
-  if (now > tLantai) { tLantai = now + 1.5; renderLantai(); }
-  renderer.render(scene, camera);
-}
-let tLantai = 0, jejakLantai = "";
-
-/* ---- suasana kantor (simulasi untuk pegawai free) ---- */
-let ambCek = 0;
-function ambient() {
-  const now = performance.now() / 1000;
-  for (const o of orang.values()) if (o.manual && o.manual.sampai < now) { o.manual = null; rencanakan(o.id); catatPemilik(o.id, "kembali mengikuti status aslinya (10 menit)"); } if (!rutin || mode !== "kerja" || now < ambCek) return; ambCek = now + 1.2;
-  const bebas = [...orang.values()].filter((o) => { const p = staff.get(o.id); return p && kunci(p) === "free" && !o.manual && !o.jalur.length && !o.fade && o.ambNext < now; });
-  if (!bebas.length) return;
-  const o = bebas[Math.floor(Math.random() * bebas.length)], p = staff.get(o.id);
-  o.ambNext = now + 18 + Math.random() * 30;
-  if (o.lantai === 3 && o.tujuan && o.tujuan.act !== "santai" && Math.random() < 0.55) { kirim(o, { lantai: 3, ...o.meja, duduk: true, act: "santai" }); lepasSpot(o); return; }
-  const r = Math.random();
-  if (r < 0.18) {
-    const teman = [...orang.values()].filter((x) => x !== o && x.lantai === 3 && x.tujuan && x.tujuan.act === "ketik");
-    if (teman.length) { const t = teman[Math.floor(Math.random() * teman.length)], tp = staff.get(t.id); kirim(o, { lantai: 3, x: t.x + 0.9, z: t.z + (t.tujuan.face === 0 ? -0.6 : 0.6), face: Math.atan2(-0.9, 0), act: "ngobrol" }); catatAmb(o.id, `menghampiri <b>${esc(kode(tp))}</b>`); bicara(o.id, "Ada yang bisa dibantu?", 4); return; }
-  }
-  const s = ambilSpot(o, 3, SPOT[3]); kirim(o, { lantai: 3, ...s }); catatAmb(o.id, s.act);
-}
-
-/* ===================== UI ===================== */
-const warnaZona = (p) => (p.id === MGR ? "#C98A00" : ZONA[zonaDari(p)].warna);
-const chipP = (p) => `<span class="chip" style="background:${warnaZona(p)}">${esc(kode(p))}</span>`;
-function renderLantai() {
-  const per = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  for (const o of orang.values()) { const tj = o.fade ? o.fade.tj.lantai : o.lantai; per[tj]++; }
-  const ikon = (n) => `<svg viewBox="0 0 62 44" aria-hidden="true"><path d="M4 26 31 12l27 14-27 14z" fill="#F2E8D8" stroke="#CDBFA8"/><path d="M4 26v4l27 14 27-14v-4" fill="none" stroke="#CDBFA8"/>${n === 3 ? '<g fill="#E9A27E"><rect x="18" y="20" width="6" height="4"/><rect x="28" y="24" width="6" height="4"/><rect x="38" y="20" width="6" height="4"/></g><g fill="#7FA866"><circle cx="12" cy="24" r="2.5"/><circle cx="50" cy="24" r="2.5"/></g>' : n === 4 ? '<g fill="#7FA866"><circle cx="16" cy="25" r="3"/><circle cx="46" cy="25" r="3"/></g><path d="M26 22h10" stroke="#C9A271" stroke-width="2"/>' : n === 2 ? '<g fill="#D9B88A"><rect x="20" y="22" width="22" height="3"/><rect x="20" y="28" width="22" height="3"/></g>' : '<rect x="22" y="22" width="10" height="5" fill="#fff" stroke="#CDBFA8"/><rect x="36" y="24" width="10" height="5" fill="#5E8C6A"/>'}</svg>`;
-  const jejak = JSON.stringify(per) + viewFloor; if (jejak === jejakLantai) return; jejakLantai = jejak;
-  $("flList").innerHTML = [...LANTAI].reverse().map((l) => `<button class="fl" type="button" data-n="${l.no}" aria-current="${viewFloor === l.no}"><span class="th">${ikon(l.no)}<b>${per[l.no]}</b></span><span><span class="k">${l.kode}</span><span class="n" style="display:block">${l.nama}</span><span class="d">${l.desk}</span></span></button>`).join("");
-  $("flList").querySelectorAll(".fl").forEach((b) => (b.onclick = () => lihatLantai(+b.dataset.n)));
-  $("bWhole").setAttribute("aria-pressed", String(viewFloor === "semua"));
-}
-function hitung() {
-  const c = { kerja: 0, rapat: 0, free: 0, off: 0 }; staff.forEach((p) => c[kunci(p)]++);
-  const hariIni = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-  const selesai = events.filter((e) => e.status === "idle" && /^\s*selesai/i.test(e.task || "") && new Date(e.ts).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === hariIni).length;
-  return { ...c, selesai };
-}
-function renderHeader() {
-  const c = hitung();
-  $("brandSub").textContent = `${staff.size} pegawai · 4 lantai`;
-  $("sKerja").textContent = c.kerja + c.rapat; $("sFree").textContent = c.free + c.off; $("sDone").textContent = c.selesai;
-  const ow = board.filter((b) => b.kind === "owner" && !b.done);
-  $("need").hidden = !ow.length; $("needT").textContent = ow.length === 1 ? `1 hal perlu keputusanmu · ${pendek(ow[0].title, 34)}` : `${ow.length} hal perlu keputusanmu`;
-  $("nNeed2").textContent = ow.length;
-  $("nHasil").textContent = board.filter((b) => b.kind === "hasil").length;
-  $("nTasks").textContent = board.filter((b) => b.kind === "item" && b.state !== "done").length;
-  const kerja = [...staff.values()].filter((p) => kunci(p) === "kerja" || kunci(p) === "rapat");
-  const tampil = kerja.slice(0, 4);
-  $("ava").innerHTML = tampil.map((p) => `<span class="av" style="background:${warnaZona(p)}" title="${esc(namaPendek(p))}" data-id="${esc(p.id)}">${esc(kode(p))}</span>`).join("") + (kerja.length > 4 ? `<span class="av more">+${kerja.length - 4}</span>` : "") + (!kerja.length ? '<span class="t" style="padding-left:6px">semua santai</span>' : "");
-  $("ava").querySelectorAll("[data-id]").forEach((a) => (a.onclick = () => pilih(a.dataset.id)));
-  const s = $("selP"), cur = s.value;
-  const opsi = ['<option value="">Pilih pegawai</option>'].concat(Object.keys(ZONA).map((z) => `<optgroup label="${ZONA[z].label}">${[...staff.values()].filter((p) => zonaDari(p) === z).map((p) => `<option value="${esc(p.id)}">${esc(kode(p))} · ${esc(namaPendek(p))}</option>`).join("")}</optgroup>`)).join("");
-  if (s.dataset.h !== String(hash(opsi))) { s.innerHTML = opsi; s.dataset.h = String(hash(opsi)); }
-  s.value = sel || cur || "";
-  renderLantai();
-}
-function kalimat(e) {
-  const p = staff.get(e.actor) || { id: e.actor, name: e.actor }, t = String(e.task || "").trim(), n = `<b>${esc(namaPendek(p))}</b>`;
-  if (e.status === "coding" || e.status === "riset") {
-    const d = t.match(/^Mendelegasikan ke ([^:]+):\s*(.*)$/);
-    if (d) { const tp = staff.get(d[1].trim()); return `${n} mendelegasikan ke <b>${esc(tp ? namaPendek(tp) : d[1])}</b><span class="sub">${esc(pendek(d[2], 110))}</span>`; }
-    if (/^Sesi Claude Code:/.test(t)) return `${n} menerima perintah pemilik<span class="sub">${esc(pendek(t.replace(/^Sesi Claude Code:\s*/, ""), 110))}</span>`;
-    return `${n} ${e.status === "riset" ? "meriset" : "mengerjakan"}<span class="sub">${esc(pendek(t || "tugas baru", 110))}</span>`;
-  }
-  if (e.status === "meeting" || e.status === "rapat") return `${n} masuk ruang rapat${t ? `<span class="sub">${esc(pendek(t, 110))}</span>` : ""}`;
-  if (e.status === "off") return `${n} istirahat ke rooftop`;
-  if (/^\s*selesai/i.test(t)) return `${n} selesai<span class="sub">${esc(pendek(t.replace(/^\s*selesai\s*:?\s*/i, ""), 110))}</span>`;
-  return `${n} kembali santai`;
-}
-function catat(e) { feed.unshift({ ts: e.ts || new Date().toISOString(), who: e.actor, html: kalimat(e), amb: false }); feed = feed.slice(0, 120); jadwalFeed(); }
-function catatAmb(id, aksi) { if (!life) return; feed.unshift({ ts: new Date().toISOString(), who: id, html: `${esc(kode(staff.get(id) || { id }))} ${aksi}`, amb: true }); feed = feed.slice(0, 120); jadwalFeed(); }
-let tFeed = 0; function jadwalFeed() { clearTimeout(tFeed); tFeed = setTimeout(renderFeed, 120); }
-function renderFeed() {
-  const list = feed.filter((f) => life || !f.amb);
-  $("feed").innerHTML = list.length ? list.slice(0, 80).map((f) => { const p = staff.get(f.who) || { id: f.who, name: f.who }; return `<div class="row${f.amb ? " amb" : ""}" data-id="${esc(f.who)}"><span class="tm">${jam(f.ts)}</span><span class="tx">${chipP(p)}${f.html}</span></div>`; }).join("") : '<div class="kosong">Belum ada aktivitas. Kirim perintah lewat tombol Perintah.</div>';
-  $("feed").querySelectorAll(".row").forEach((r) => (r.onclick = () => pilih(r.dataset.id)));
-}
-function masukEvent(e, anim) {
-  seenEv.add(evKey(e)); catat(e);
-  if (!anim) return;
-  const t = String(e.task || "");
-  if (e.status === "coding" || e.status === "riset") {
-    const d = t.match(/^Mendelegasikan ke ([^:]+):/);
-    if (d && e.actor === MGR) antarTugas(d[1].trim(), t);
-    else bicara(e.actor, pendek(t.replace(/^Sesi Claude Code:\s*/, ""), 46) || "…", 5);
-  } else if (/^\s*selesai/i.test(t)) bicara(e.actor, "Selesai ✓", 4);
-}
-// Alur delegasi: Manajer berjalan ke meja pegawai, menyerahkan tugas, lalu kembali.
-function antarTugas(idTujuan, teks) {
-  const m = orang.get(MGR), t = orang.get(idTujuan); if (!m || !t || !t.meja || paused) return;
-  const balik = m.tujuan;
-  bicara(MGR, "✉ " + pendek(teks.replace(/^Mendelegasikan ke [^:]+:\s*/, ""), 40), 4);
-  kirim(m, { lantai: 3, x: t.meja.x + 0.95, z: t.meja.z + (t.meja.face === 0 ? -0.7 : 0.7), face: -Math.PI / 2, act: "antar" });
-  setTimeout(() => { bicara(idTujuan, "Siap, dikerjakan!", 3); }, 3600);
-  setTimeout(() => { const p = staff.get(MGR); if (p) rencanakan(MGR); else if (balik) kirim(m, balik); }, 6500);
-}
-
-/* ---- detail pegawai ---- */
-let riwayat = [];
-async function pilih(id) {
-  if (!staff.has(id)) return;
-  sel = id; const o = orang.get(id);
-  if (o) { if (viewFloor !== "semua" && viewFloor !== o.lantai) lihatLantai(o.lantai); sasaran.set(o.x, fy(o.lantai), o.z); zoomTarget = Math.max(camera.zoom, 1.5); aturKamera(false); }
-  riwayat = events.filter((e) => e.actor === id).slice(0, 10); renderPerson();
-  if (sb && !DEMO) { const r = await sb.from("office_events").select("*").eq("actor", id).order("ts", { ascending: false }).limit(10); if (!r.error && sel === id) { riwayat = r.data || []; renderPerson(); } }
-}
-function renderPerson() {
-  const el = $("person"), p = sel && staff.get(sel);
-  document.querySelector(".floors").hidden = !!p;
-  if (p && HP.matches) { $("logPanel").hidden = true; $("bLog").setAttribute("aria-pressed", "false"); }
-  if (!p) { el.hidden = true; return; }
-  const k = kunci(p), z = ZONA[zonaDari(p)], o = orang.get(p.id);
-  el.hidden = false;
-  el.innerHTML = `<div class="h"><span class="pp" style="background:${warnaZona(p)}">${esc(kode(p))}</span><div style="min-width:0"><h3>${esc(namaPendek(p))}</h3><div class="t">${esc(z.label)}${p.core ? " · inti" : ""}</div></div><button class="x" type="button" aria-label="Tutup detail">✕</button></div>
-  <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span class="st ${k}"><i></i>${LABEL_ST[k]}</span><span class="t">${ago(p.updated_at)}</span></div>
-  <div class="task"><span class="t">${k === "kerja" ? "Sedang dikerjakan" : "Tugas terakhir"}</span>${esc(tugasRamah(p.task) || "Belum ada tugas.")}</div>
-  <div class="t" style="font-weight:700;margin-bottom:4px">Riwayat</div>
-  <ul class="hist">${riwayat.length ? riwayat.map((e) => `<li><span class="mono t">${jam(e.ts)}</span><span>${kalimat(e)}</span></li>`).join("") : '<li><span></span><span class="t">Belum ada riwayat.</span></li>'}</ul>
-  <div class="t" style="font-weight:700;margin-top:12px">Suruh ${esc(kode(p))}${o && o.manual ? ' <span class="pill dikerjakan">sedang disuruh</span>' : ""}</div>
-  <div class="suruh" role="group" aria-label="Suruh pegawai">${[["istirahat", "Istirahat"], ["makan", "Makan"], ["ibadah", "Musala"], ["kapel", "Kapel"], ["lounge", "Santai"], ["kerja", "Ke meja"], ["pindah", "Pindahkan"]].map(([j, l]) => `<button class="btn${j === "pindah" && pindahMode ? " on" : ""}" type="button" data-s="${j}">${l}</button>`).join("")}</div>
-  ${k === "kerja" ? '<p class="t" style="margin:6px 0 0">Hanya tampilan: tugas agen tetap berjalan.</p>' : ""}
-  <div class="acts"><button class="btn honey" type="button" id="pCmd">Beri perintah</button><button class="btn" type="button" id="pFol">Pusatkan</button></div>`;
-  el.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { if (b.dataset.s === "pindah") { pindahMode = !pindahMode; document.body.classList.toggle("pindah", pindahMode); if (pindahMode) toast("Klik lantai untuk memindahkan " + kode(p)); renderPerson(); } else suruh(p.id, b.dataset.s); }));
-  el.querySelector(".x").onclick = () => { sel = null; renderPerson(); $("selP").value = ""; };
-  $("pCmd").onclick = () => bukaSheet("perintah", `[Pegawai: ${p.id}] `);
-  $("pFol").onclick = () => pilih(p.id);
-}
-
-/* ---- perintah gerak ala The Sims (hanya tampilan, tercatat di log) ---- */
-let pindahMode = false;
-const SURUH = {
-  istirahat: [4, () => SPOT[4], "istirahat ke rooftop"],
-  makan: [2, () => SPOT[2], "makan di dapur"],
-  ibadah: [1, () => SPOT[1].filter((s) => s.act === "salat di musala"), "beribadah di musala"],
-  kapel: [1, () => SPOT[1].filter((s) => s.act === "berdoa di kapel"), "berdoa di kapel"],
-  lounge: [3, () => SPOT[3].filter((s) => s.sofa), "santai di lounge"],
-};
-function catatPemilik(id, teks) { const p = staff.get(id); if (!p) return; feed.unshift({ ts: new Date().toISOString(), who: id, html: `<b>Pemilik</b> · ${esc(namaPendek(p))} ${esc(teks)}`, amb: false }); feed = feed.slice(0, 120); jadwalFeed(); }
-function suruh(id, jenis, tujuan) {
-  const o = orang.get(id), p = staff.get(id); if (!o || !p) return;
-  if (jenis === "kerja") { o.manual = null; lepasSpot(o); rencanakan(id); catatPemilik(id, "disuruh kembali ke meja"); bicara(id, "Balik kerja!", 3); renderPerson(); return; }
-  let tj, ket;
-  if (tujuan) { tj = tujuan; ket = "dipindahkan ke titik pilihan"; }
-  else { const [lt, daftar, k] = SURUH[jenis]; tj = { lantai: lt, ...ambilSpot(o, lt, daftar()) }; ket = "disuruh " + k; }
-  tj.sampai = performance.now() / 1000 + 600; o.manual = tj; kirim(o, tj);
-  catatPemilik(id, ket + (kunci(p) === "kerja" ? " (tugasnya tetap berjalan)" : ""));
-  bicara(id, "Siap, bos!", 3);
-  if (sel === id && viewFloor !== "semua" && viewFloor !== tj.lantai) setTimeout(() => lihatLantai(tj.lantai), 700);
-  renderPerson();
-}
-
-/* ---- lembar tugas & perintah ---- */
-function bukaSheet(tab, isi) {
-  tabSheet = tab; $("sheet").hidden = false; renderSheet();
-  if (isi != null) { const c = $("cmdT"); if (c) { c.value = isi; c.focus(); c.setSelectionRange(isi.length, isi.length); } }
-}
-function renderSheet() {
-  if ($("sheet").hidden) return;
-  document.querySelectorAll(".tabs [data-t]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === tabSheet)));
-  const tAktif = document.querySelector(`.tabs [data-t="${tabSheet}"]`); if (tAktif) tAktif.scrollIntoView({ block: "nearest", inline: "nearest" });
-  $("shT").textContent = tabSheet === "keputusan" ? "Tugas saya" : tabSheet === "laporan" ? "Laporan untuk pemilik" : tabSheet === "papan" ? "Papan tugas" : tabSheet === "arsip" ? "Arsip artifact" : "Perintah ke kantor";
-  const B = $("shB"), lama = $("cmdT") ? $("cmdT").value : "";
-  if (tabSheet === "keputusan") {
-    // Tab "Tugas saya" (dipisah dari Laporan atas permintaan pemilik 2026-10-13): hanya yang menunggu tindakan/keputusan pemilik.
-    const ow = board.filter((b) => b.kind === "owner" && !b.done);
-    const blokHasil = `<p class="t" style="margin:0 0 10px">Hal yang menunggu keputusan atau tindakan Anda. Tekan <b>✓ Sudah</b> bila selesai; laporan hasil kerja kantor ada di tab <b>Laporan</b>.</p>`;
-    // Tugas pemilik: "Sudah" menandai selesai (RPC owner_tugas_selesai, M39); tersimpan per judul sehingga tidak tertimpa sinkron papan.
-    const sd = board.filter((b) => b.kind === "owner" && b.done);
-    const blokSudah = sd.length ? `<details class="sudah" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Sudah dikerjakan (${sd.length})</summary>${sd.map((b, i) => `<div class="kd" style="opacity:.7"><span class="tg">SELESAI</span><b>${esc(b.title)}</b><div class="acts"><button class="btn" type="button" data-u="${i}">Batalkan</button></div></div>`).join("")}</details>` : "";
-    B.innerHTML = blokHasil + (ow.length ? ow.map((b, i) => `<div class="kd"><span class="tg ${b.tag === "KEPUTUSAN" ? "c" : ""}">${b.tag === "KEPUTUSAN" ? "KEPUTUSAN" : "TINDAKAN"}</span><b>${esc(b.title)}</b>${b.detail ? `<div class="t lap">${esc(b.detail)}</div>` : ""}<div class="acts"><button class="btn honey" type="button" data-i="${i}">Jawab</button><button class="btn" type="button" data-d="${i}" aria-label="Tandai sudah dikerjakan: ${esc(b.title)}">✓ Sudah</button></div></div>`).join("") : '<div class="kosong">Tidak ada yang menunggu keputusanmu. 🎉</div>') + blokSudah;
-    B.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => bukaSheet("perintah", `Jawaban untuk "${ow[+b.dataset.i].title}": `)));
-    B.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => tandaiTugas(ow[+b.dataset.d], true, b)));
-    B.querySelectorAll("[data-u]").forEach((b) => (b.onclick = () => tandaiTugas(sd[+b.dataset.u], false, b)));
-  } else if (tabSheet === "laporan") {
-    // Hasil kerja kantor: sumber sama dengan laporan kantor (Vault/tasks/office-board.md, skills/lapor_pemilik.py).
-    const hs = board.filter((b) => b.kind === "hasil").sort((a, b) => (a.pos || 0) - (b.pos || 0));
-    B.innerHTML = `<p class="t" style="margin:0 0 10px">Laporan hasil kerja kantor, terbaru di atas. Tugas yang perlu Anda kerjakan ada di tab <b>Tugas saya</b>.</p>` +
-      (hs.length ? hs.map((b) => `<div class="kd"><span class="tg">HASIL</span><b>${esc(b.title)}</b>${b.detail ? `<div class="t lap">${esc(b.detail)}</div>` : ""}</div>`).join("") : '<div class="kosong">Belum ada laporan hasil.</div>');
-  } else if (tabSheet === "papan") {
-    const items = board.filter((b) => b.kind === "item");
-    B.innerHTML = `<div class="kan">${[["todo", "ANTRE"], ["doing", "DIKERJAKAN"], ["done", "SELESAI"]].map(([s, l]) => { const li = items.filter((b) => b.state === s); return `<div><h4><span>${l}</span><span>${li.length}</span></h4>${li.slice(0, 40).map((b) => `<div class="tk">${esc(b.title)}${b.agents || b.dept ? `<small>${esc([b.dept, b.agents].filter(Boolean).join(" · "))}</small>` : ""}</div>`).join("") || '<div class="t">Kosong</div>'}</div>`; }).join("")}</div>`;
-  } else if (tabSheet === "arsip") {
-    // Cadangan artifact (M40): metadata office_artifak + berkas di bucket privat arsip-kantor, hanya owner MFA. Sumber: Vault/arsip/artifak.
-    if (arsip === null) { B.innerHTML = '<div class="kosong">Memuat arsip…</div>'; muatArsip(); return; }
-    if (arsip.galat) { B.innerHTML = `<div class="kosong">${esc(arsip.galat)}</div>`; return; }
-    const ukur = (n) => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
-    const tgl = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
-    B.innerHTML = `<p class="t" style="margin:0 0 12px">Salinan semua artifact Bittybe. Versi asli tetap di Claude; cadangan tersimpan di server Bittybe dan di Vault, jadi tetap ada walau tautan asli hilang. Unduh lalu buka di browser (halaman) atau editor teks (dokumen).</p>` +
-      (arsip.length ? arsip.map((a, i) => `<div class="kd ars"><span class="tg">${a.jenis === "dokumen" ? "DOKUMEN" : "HALAMAN"}</span><b style="display:block">${esc(a.judul)}</b><div class="ars-meta"><span>${esc(tgl(a.tanggal))}</span><span>${ukur(a.ukuran || 0)}</span><span>dicadangkan ${ago(a.dicadangkan_pada)}</span></div>${a.deskripsi ? `<div class="t">${esc(a.deskripsi)}</div>` : ""}<div class="acts">${a.url ? `<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Buka asli ↗</a>` : ""}<button class="btn honey" type="button" data-a="${i}">Unduh cadangan</button></div></div>`).join("") : '<div class="kosong">Belum ada artifact yang diarsipkan.</div>');
-    B.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => unduhArsip(arsip[+b.dataset.a], b)));
-  } else {
-    const SL = { baru: "terkirim", antre: "antre", dikerjakan: "dikerjakan", selesai: "selesai", gagal: "gagal" };
-    B.innerHTML = `<label for="cmdT" style="font-weight:700">Tulis perintah</label><p class="t" style="margin:4px 0 8px">Masuk ke antrean kantor. Manajer (COO) membaca, mendelegasikan ke pegawai yang tepat, lalu balasannya dikirim kembali. Ctrl+Enter untuk kirim.</p>
-      <textarea class="cmd" id="cmdT" maxlength="4000" placeholder='Contoh: "cek laporan baru dan rangkum", atau "[Pegawai: engineering-sre] cek uptime 24 jam terakhir"'></textarea>
-      <div class="cmdbar"><button class="btn dark" type="button" id="cmdK">Kirim perintah →</button><span class="t" id="cmdM" role="status"></span></div>
-      <div class="t" style="font-weight:700;margin-bottom:6px">Riwayat perintah</div>
-      ${perintah.length ? perintah.map((p) => `<div class="kd"><span class="pill ${esc(p.status)}">${SL[p.status] || esc(p.status)}</span> <span class="t">${ago(p.dibuat_pada)}${p.antrean_id ? " · antrean #" + p.antrean_id : ""}</span><div style="margin-top:6px">${esc(pendek(p.teks, 300))}</div></div>`).join("") : '<div class="t">Belum ada perintah.</div>'}
-      <p class="t" style="margin-top:18px">Tampilan lain:  · <a href="/lama.html">klasik</a></p>`;
-    $("cmdT").value = lama;
-    $("cmdK").onclick = kirimPerintah;
-    $("cmdT").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) kirimPerintah(); });
-  }
-}
-async function kirimPerintah() {
-  const c = $("cmdT"), m = $("cmdM"), b = $("cmdK"), t = c.value.trim(); if (!t) return;
-  b.disabled = true; m.textContent = "Mengirim…";
-  if (DEMO) { perintah.unshift({ id: Date.now(), teks: t, status: "baru", dibuat_pada: new Date().toISOString() }); }
-  else { const { error } = await sb.from("office_perintah").insert({ teks: t }); if (error) { b.disabled = false; m.textContent = "Gagal mengirim: " + error.message; return; } }
-  b.disabled = false; c.value = ""; toast("Perintah terkirim. Manajer akan memprosesnya.");
-  bicara(MGR, "✉ Perintah baru dari pemilik", 5);
-  feed.unshift({ ts: new Date().toISOString(), who: MGR, html: `<b>Pemilik</b> mengirim perintah<span class="sub">${esc(pendek(t, 110))}</span>`, amb: false }); renderFeed();
-  if (!DEMO) muatPerintah(); else renderSheet();
-}
-async function tandaiTugas(item, selesai, tombol) {
-  if (!item) return;
-  tombol.disabled = true;
-  const ubahLokal = () => { board.filter((x) => x.kind === "owner" && x.title === item.title).forEach((x) => { x.done = selesai; x.state = selesai ? "done" : "todo"; }); renderSheet(); renderHeader(); };
-  if (DEMO) { ubahLokal(); toast(selesai ? "Ditandai sudah (mode demo)." : "Dibatalkan (mode demo)."); return; }
-  const { error } = await sb.rpc("owner_tugas_selesai", { p_judul: item.title, p_selesai: selesai });
-  if (error) { tombol.disabled = false; toast(error.code === "42501" ? "Hanya pemilik (dengan MFA) yang bisa menandai tugas." : "Gagal menyimpan. Coba lagi."); return; }
-  ubahLokal(); toast(selesai ? "Tugas ditandai sudah. Laporan kantor ikut diperbarui." : "Tugas dikembalikan ke daftar.");
-}
-let arsip = null;
-async function muatArsip() {
-  if (DEMO) { arsip = [{ id: "contoh", judul: "Business Plan 2026–2029", jenis: "dokumen", deskripsi: "Contoh data (mode demo).", url: "https://claude.ai/", tanggal: "2026-10-10", berkas: "contoh/dokumen.md", ukuran: 25982, dicadangkan_pada: new Date().toISOString() }]; renderSheet(); return; }
-  const r = await sb.from("office_artifak").select("id,judul,jenis,deskripsi,url,tanggal,berkas,ukuran,dicadangkan_pada").order("tanggal", { ascending: false }).order("judul");
-  arsip = r.error ? { galat: "Arsip gagal dimuat. Pastikan masuk sebagai pemilik dengan verifikasi dua langkah." } : r.data || [];
-  renderSheet();
-}
-async function unduhArsip(a, tombol) {
-  if (!a) return;
-  if (DEMO) { toast("Mode demo: unduhan tidak tersedia."); return; }
-  tombol.disabled = true; const label = tombol.textContent; tombol.textContent = "Mengunduh…";
-  const { data, error } = await sb.storage.from("arsip-kantor").download(a.berkas);
-  tombol.disabled = false; tombol.textContent = label;
-  if (error || !data) { toast("Gagal mengunduh cadangan. Coba lagi."); return; }
-  const ext = a.berkas.endsWith(".md") ? ".md" : ".html";
-  const blob = new Blob([data], { type: ext === ".md" ? "text/markdown" : "text/html" });
-  const u = URL.createObjectURL(blob), el = document.createElement("a");
-  el.href = u; el.download = "bittybe-" + a.id + ext; document.body.appendChild(el); el.click(); el.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 4000);
-}
-let tToast = 0; function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => (el.hidden = true), 3200); }
-
-/* ---- kontrol ---- */
-$("bWhole").onclick = () => lihatLantai("semua");
-$("selP").onchange = (e) => { if (e.target.value) pilih(e.target.value); };
-$("bLog").onclick = () => { const h = !$("logPanel").hidden; $("logPanel").hidden = h; $("bLog").setAttribute("aria-pressed", String(!h)); };
-$("bTasks").onclick = () => bukaSheet(board.some((b) => b.kind === "owner" && !b.done) ? "keputusan" : "papan");
-$("bCmd").onclick = () => bukaSheet("perintah", "");
-$("bArsip").onclick = () => bukaSheet("arsip");
-$("need").onclick = () => bukaSheet("keputusan");
-$("shX").onclick = () => ($("sheet").hidden = true);
-$("sheet").onclick = (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; };
-addEventListener("keydown", (e) => { if (e.key === "Escape") { if (!$("sheet").hidden) $("sheet").hidden = true; else if (sel) { sel = null; renderPerson(); } } });
-document.querySelectorAll(".tabs [data-t]").forEach((b) => (b.onclick = () => { tabSheet = b.dataset.t; renderSheet(); }));
-const setLife = () => { $("bLife").setAttribute("aria-pressed", String(life)); renderFeed(); };
-$("bLife").onclick = () => { life = !life; store.set("kb-life", life ? "1" : "0"); setLife(); };
-$("bPause").onclick = () => { paused = !paused; $("bPause").querySelector("span").textContent = paused ? "Lanjut" : "Jeda"; $("bPause").setAttribute("aria-pressed", String(paused)); };
-$("bRutin").onclick = () => { rutin = !rutin; $("bRutin").setAttribute("aria-pressed", String(rutin)); $("bRutin").querySelector("span").textContent = "Rutinitas: " + (rutin ? "on" : "off"); if (!rutin) for (const id of staff.keys()) if (kunci(staff.get(id)) === "free") rencanakan(id); };
-const NAMA_R = { makan: "Makan siang di FL.02", rooftop: "Pegawai free ke rooftop", salat: "Waktu salat di musala FL.01", kapel: "Waktu doa di kapel FL.01", kerja: "Kembali ke meja" };
-document.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => {
-  mode = b.dataset.r; if (mode === "kerja") for (const o of orang.values()) o.manual = null;
-  for (const id of staff.keys()) if (kunci(staff.get(id)) === "free" || mode === "kerja") rencanakan(id);
-  toast(NAMA_R[mode] + " · hanya pegawai free; yang bekerja tetap di meja");
-  const ln = { makan: 2, rooftop: 4, salat: 1, kapel: 1, kerja: 3 }[mode]; if (viewFloor !== "semua") setTimeout(() => lihatLantai(ln), 900);
-}));
-$("bIn").onclick = () => { zoomTarget = Math.min(4, camera.zoom * 1.25); aturKamera(false); };
-$("bOutZ").onclick = () => { zoomTarget = Math.max(0.35, camera.zoom / 1.25); aturKamera(false); };
-$("bRot").onclick = () => { const off = camera.position.clone().sub(controls.target); az = Math.atan2(off.x, off.z) + Math.PI / 2; sasaran.copy(controls.target); zoomTarget = camera.zoom; aturKamera(false); };
-$("bReset").onclick = () => { az = Math.PI / 4; lihatLantai(viewFloor === "semua" ? "semua" : viewFloor); };
-// klik pada karakter
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let turun = null;
-renderer.domElement.addEventListener("pointerdown", (e) => (turun = [e.clientX, e.clientY]));
-renderer.domElement.addEventListener("pointerup", (e) => {
-  if (!turun || Math.hypot(e.clientX - turun[0], e.clientY - turun[1]) > 5) return;
-  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
-  if (pindahMode && sel) {
-    const h = ray.intersectObjects(slab.filter((m) => floorG[m.userData.slab].visible), false)[0];
-    if (h) {
-      const n = h.object.userData.slab, x = Math.max(-FX + 1, Math.min(FX - 1, h.point.x)), z = Math.max(-FZ + 1, Math.min(FZ - 1, h.point.z)), o = orang.get(sel);
-      pindahMode = false; document.body.classList.remove("pindah");
-      suruh(sel, "sini", { lantai: n, x, z, face: o ? Math.atan2(x - o.x, z - o.z) : 0, act: "berdiri di sini" });
-      return;
-    }
-  }
-  const hit = ray.intersectObjects([...orang.values()].filter((o) => o.root.visible).map((o) => o.root), true)[0];
-  if (hit && hit.object.userData.pid) pilih(hit.object.userData.pid);
-});
-
-/* ---- musik lo-fi (WebAudio, dimulai dari tombol) ---- */
-let ac = null, gain = null, musikOn = false, tMusik = 0;
-function mulaiMusik() {
-  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); gain = ac.createGain(); const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; gain.connect(lp); lp.connect(ac.destination); }
-  gain.gain.value = $("vol").value / 100 * 0.25;
-  const AKOR = [[261.6, 329.6, 392, 493.9], [220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 349.2]];
-  let i = 0; const bar = 2.8;
-  const main = () => {
-    if (!musikOn) return; const t0 = ac.currentTime + 0.05, ak = AKOR[i++ % 4];
-    ak.forEach((f, j) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = j ? "triangle" : "sine"; o.frequency.value = j ? f : f / 2; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.16 / (j + 1), t0 + 0.4); g.gain.exponentialRampToValueAtTime(0.001, t0 + bar); o.connect(g); g.connect(gain); o.start(t0); o.stop(t0 + bar + 0.1); });
-    for (let k = 0; k < 4; k++) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = ak[(k * 2 + i) % 4] * 2; const ts = t0 + k * bar / 4 + 0.35; g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(0.05, ts + 0.02); g.gain.exponentialRampToValueAtTime(0.001, ts + 0.6); o.connect(g); g.connect(gain); o.start(ts); o.stop(ts + 0.7); }
-    tMusik = setTimeout(main, bar * 1000);
-  };
-  main();
-}
-$("bMusic").onclick = () => { musikOn = !musikOn; $("bMusic").setAttribute("aria-pressed", String(musikOn)); if (musikOn) { if (ac) ac.resume(); mulaiMusik(); } else { clearTimeout(tMusik); if (ac) ac.suspend(); } };
-$("vol").oninput = () => { if (gain) gain.gain.value = $("vol").value / 100 * 0.25; };
-
-/* ===================== data ===================== */
-function setLive(st) { $("live").classList.toggle("off", st !== "live" && st !== "demo"); $("liveT").textContent = st === "live" ? "Live" : st === "demo" ? "Mode demo (data contoh)" : st === "poll" ? "Polling 10 dtk" : "Menyambung…"; }
-function terapkanStaff(list, instan) {
-  const lama = new Map([...staff].map(([k, v]) => [k, kunci(v) + "|" + v.task]));
-  staff = new Map(list.map((p) => [p.id, p]));
-  for (const [id, o] of orang) if (!staff.has(id)) { scene.remove(o.root); o.lbl.remove(); o.bub.remove(); orang.delete(id); }
-  tetapkanMeja();
-  for (const p of staff.values()) {
-    const o = orang.get(p.id); const k = kunci(p) + "|" + p.task;
-    if (instan || !lama.has(p.id)) rencanakan(p.id, true);
-    else if (lama.get(p.id) !== k) {
-      if (!(o && o.manual)) rencanakan(p.id, false); // perintah pemilik tetap berlaku; titik label tetap menunjukkan status asli
-    }
-    if (o && o.meja) { const tex = monitor.get(o.meja.id); if (tex) tulisLayar(tex, kode(p), kunci(p), tugasRamah(p.task) || (kunci(p) === "free" ? "Menunggu tugas berikutnya" : "")); }
-  }
-  renderHeader(); renderPerson();
-}
-function terapkanEvents(list, anim) {
-  const baru = (list || []).filter((x) => !seenEv.has(evKey(x)));
-  events = (list || []).slice(0, 80);
-  baru.slice().reverse().forEach((x) => masukEvent(x, anim));
-}
-async function muatSemua(awal) {
-  const [s, e, bd] = await Promise.all([sb.from("office_staff").select("*"), sb.from("office_events").select("*").order("ts", { ascending: false }).limit(60), sb.from("office_board").select("*").order("pos")]);
-  if (s.error) { setLive("off"); return false; }
-  if (!bd.error) board = bd.data || [];
-  terapkanStaff(s.data || [], awal); terapkanEvents(e.data || [], !awal); tulisPapan(); renderHeader(); renderSheet();
-  return true;
-}
-async function muatPerintah() { if (!sb) return; const r = await sb.from("office_perintah").select("id,teks,status,antrean_id,dibuat_pada").order("id", { ascending: false }).limit(12); if (!r.error) { perintah = r.data || []; renderSheet(); } }
-let tStaff = 0, poll = null;
-function langganan() {
-  sb.channel("kantor3d")
-    .on("postgres_changes", { event: "*", schema: "public", table: "office_staff" }, (pl) => {
-      if (pl.eventType === "DELETE") { const id = pl.old && pl.old.id; if (id) staff.delete(id); }
-      else if (pl.new && pl.new.id) staff.set(pl.new.id, { ...(staff.get(pl.new.id) || {}), ...pl.new });
-      clearTimeout(tStaff); tStaff = setTimeout(() => terapkanStaff([...staff.values()], false), 80);
-    })
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "office_events" }, (pl) => { const e = pl.new; if (!e || seenEv.has(evKey(e))) return; events.unshift(e); events = events.slice(0, 80); masukEvent(e, true); renderHeader(); if (sel === e.actor) { riwayat.unshift(e); riwayat = riwayat.slice(0, 10); renderPerson(); } })
-    .on("postgres_changes", { event: "*", schema: "public", table: "office_board" }, async () => { const bd = await sb.from("office_board").select("*").order("pos"); if (!bd.error) { board = bd.data || []; tulisPapan(); renderHeader(); renderSheet(); } })
-    .on("postgres_changes", { event: "*", schema: "public", table: "office_perintah" }, (pl) => { if (pl.eventType === "INSERT") bicara(MGR, "✉ Perintah masuk", 4); muatPerintah(); })
-    .subscribe((st) => { if (st === "SUBSCRIBED") { setLive("live"); clearInterval(poll); poll = null; } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(st) && !poll) { setLive("poll"); poll = setInterval(() => { if (!document.hidden) muatSemua(false); }, 10000); } });
-}
-
-/* ---- mode demo: data contoh (bukan data asli) ---- */
-function demo() {
-  setLive("demo");
-  const daftar = [["executive_bittybe_coo", "COO / Orkestrator", true], ["executive_bittybe_observer", "Observer (audit kepatuhan)", true], ["finance_bittybe_cost", "Finance, Biaya & Payout", true], ["legal_bittybe_compliance", "Legal & Compliance", true], ["product_bittybe_roadmap", "Product Manager & Dokumentasi", true], ["product-manager", "Product Manager", false], ["research_bittybe_investigator", "Riset & Data (Investigator)", true], ["design_bittybe_ux", "Desain Produk & Brand (UX/UI)", true], ["marketing_bittybe_growth", "Growth, Konten & Komunitas", true], ["marketing-content-creator", "Content Creator", false], ["engineering_bittybe_fullstack", "Fullstack Developer (backend + PWA)", true], ["engineering_bittybe_realtime", "Realtime & Video Engineer", true], ["engineering_bittybe_review", "Reviewer", true], ["engineering-database-optimizer", "Database Optimizer", false], ["engineering-frontend-developer", "Frontend Developer", false], ["engineering-i18n-engineer", "Internationalization Engineer", false], ["engineering-payments-billing-engineer", "Payments & Billing Engineer", false], ["engineering-sre", "SRE (Site Reliability Engineer)", false], ["engineering-video-streaming-engineer", "Video Streaming Engineer", false], ["security_bittybe_audit", "Security Auditor", true], ["security-appsec-engineer", "Application Security Engineer", false], ["testing-test-automation-engineer", "Test Automation Engineer", false], ["operations_bittybe_devops", "DevOps & Monitoring", true], ["operations_bittybe_moderation", "Trust & Safety", true], ["operations_bittybe_qa", "QA", true], ["data-privacy-officer", "Data Privacy Officer", false], ["support-executive-summary-generator", "Executive Summary Generator", false]];
-  const TUGAS = ["Memperbaiki filter penemuan", "Menguji alur pembayaran di sandbox", "Audit izin akses tabel chat", "Menulis ringkasan harian", "Menerjemahkan teks baru ke 5 bahasa", "Optimasi indeks cari_kandidat", "Menyiapkan token panggilan video", "Review PR #65", "Konten media sosial minggu ini"];
-  const st = () => { const r = Math.random(); return r < 0.4 ? "coding" : r < 0.5 ? "riset" : r < 0.62 ? "meeting" : r < 0.95 ? "idle" : "off"; };
-  const rows = daftar.map(([id, name, core]) => { const s = st(); return { id, name, core, unit: core ? "Inti · Kepala departemen" : "", status: s, task: s === "idle" || s === "off" ? null : TUGAS[hash(id) % TUGAS.length], updated_at: new Date(Date.now() - 60000).toISOString() }; });
-  board = [{ id: 1, kind: "item", title: "Perbaiki dropdown terjemahan", state: "done", dept: "Engineering" }, { id: 2, kind: "item", title: "Kantor 3D realtime", state: "doing", dept: "Desain" }, { id: 3, kind: "item", title: "Integrasi pembayaran kode QR", state: "todo", dept: "Engineering" }, { id: 4, kind: "item", title: "Set secrets panggilan video", state: "todo", dept: "DevOps" }, { id: 5, kind: "item", title: "Uji panggilan video", state: "doing", dept: "QA" },
-    { id: 9, kind: "owner", tag: "KEPUTUSAN", title: "Aktifkan penyedia pembayaran kode QR?", detail: "Butuh persetujuan pemilik sebelum kode pembayaran ditulis." },
-    { id: 10, kind: "hasil", title: "Contoh laporan hasil", detail: "Ringkasan satu kalimat.\nApa yang dikerjakan: contoh.\nHasilnya: 10 dari 10 uji lulus.\nCara cek: buka Admin.\nYang perlu Anda lakukan: tidak ada." }];
-  terapkanStaff(rows, true); tulisPapan(); renderHeader();
-  let nid = 1;
-  const ubah = () => {
-    const ids = [...staff.keys()]; const p = { ...staff.get(ids[Math.floor(Math.random() * ids.length)]) };
-    if (p.id === MGR || Math.random() < 0.25) {
-      const t = staff.get(ids[1 + Math.floor(Math.random() * (ids.length - 1))]), tg = TUGAS[Math.floor(Math.random() * TUGAS.length)];
-      const m = { ...staff.get(MGR), status: "coding", task: `Mendelegasikan ke ${t.id}: ${tg}`, updated_at: new Date().toISOString() }; staff.set(MGR, m);
-      const e1 = { id: nid++, actor: MGR, status: "coding", task: m.task, ts: m.updated_at }; events.unshift(e1); masukEvent(e1, true);
-      setTimeout(() => { const t2 = { ...staff.get(t.id), status: "coding", task: tg, updated_at: new Date().toISOString() }; staff.set(t.id, t2); terapkanStaff([...staff.values()], false); const e2 = { id: nid++, actor: t.id, status: "coding", task: tg, ts: t2.updated_at }; events.unshift(e2); masukEvent(e2, true); }, 5200);
-    } else {
-      const lama = p.task; p.status = st(); p.task = p.status === "idle" ? (lama ? "Selesai: " + lama : null) : p.status === "off" ? null : TUGAS[Math.floor(Math.random() * TUGAS.length)]; p.updated_at = new Date().toISOString(); staff.set(p.id, p);
-      const e = { id: nid++, actor: p.id, status: p.status, task: p.task, ts: p.updated_at }; events.unshift(e); masukEvent(e, true);
-    }
-    terapkanStaff([...staff.values()], false);
-    setTimeout(ubah, 3500 + Math.random() * 3500);
-  };
-  setTimeout(ubah, 1500);
-}
-
-/* ===================== mulai ===================== */
-if (DEMO) window.__kb = { orang, staff, get viewFloor() { return viewFloor; } }; // hanya mode demo: untuk uji otomatis
-lihatLantai(3); aturKamera(true); setLife(); requestAnimationFrame(loop);
-const HP = matchMedia("(max-width: 900px)");
-if (HP.matches) { $("logPanel").hidden = true; $("bLog").setAttribute("aria-pressed", "false"); }
-async function mulai() {
-  if (DEMO) { $("app").hidden = false; demo(); const q = new URLSearchParams(location.search); if (q.get("lantai")) lihatLantai(q.get("lantai") === "semua" ? "semua" : +q.get("lantai")); if (q.get("sel")) setTimeout(() => pilih(q.get("sel")), 600); if (q.get("tab")) setTimeout(() => bukaSheet(q.get("tab")), 600); return; }
-  return;
-  const { data } = await sb.auth.getSession();
-  if (!data.session) { $("login").hidden = false; $("stage").style.filter = "blur(3px)"; return; }
-  // MFA: akun dengan Google Authenticator wajib memasukkan kode dulu (basis data menolak data kantor tanpa aal2).
-  if (await mintaMfa()) return;
-  $("app").hidden = false;
-  if (await muatSemua(true)) { langganan(); muatPerintah(); setInterval(() => { if (!document.hidden) muatSemua(false); }, 120000); }
-  else { setLive("poll"); poll = setInterval(() => muatSemua(false), 10000); }
-}
-let faktorMfa = null;
-async function mintaMfa() {
-  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (!data || data.nextLevel !== "aal2" || data.currentLevel === "aal2") return false;
-  const f = await sb.auth.mfa.listFactors(); faktorMfa = (f.data?.totp || []).find((x) => x.status === "verified");
-  if (!faktorMfa) return false;
-  $("login").hidden = false; $("stage").style.filter = "blur(3px)";
-  for (const id of ["em", "pw", "go"]) { $(id).hidden = true; const l = document.querySelector(`label[for="${id}"]`); if (l) l.hidden = true; }
-  $("mfaBox").hidden = false; $("kodeMfa").focus(); return true;
-}
-async function verifMfa() {
-  const k = $("kodeMfa").value.replace(/\s+/g, ""); $("lerr").textContent = "";
-  if (!/^\d{6}$/.test(k)) { $("lerr").textContent = "Masukkan 6 digit kode."; return; }
-  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: faktorMfa.id, code: k });
-  if (error) { $("lerr").textContent = "Kode salah atau kedaluwarsa."; $("kodeMfa").value = ""; return; }
-  location.reload();
-}
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tulisPapan(); for (const p of staff.values()) { const o = orang.get(p.id); if (o && o.meja) tulisLayar(monitor.get(o.meja.id), kode(p), kunci(p), p.task || (kunci(p) === "free" ? "Menunggu tugas berikutnya" : "")); } });
-mulai();
-</script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="assets/hq-v2.js" defer></script>
 </body>
 </html>

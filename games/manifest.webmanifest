@@ -1,0 +1,11 @@
+{
+  "id": "/?app=hub",
+  "name": "CBA Game Studio Hub",
+  "short_name": "CBA Hub",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1D4ED8",
+  "lang": "id"
+}

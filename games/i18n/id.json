@@ -1,0 +1,14 @@
+{
+  "appTitle": "CBA Game Studio — Hub",
+  "subtitle": "Empat game PWA dengan satu akun aman & pemulihan progres lintas perangkat.",
+  "loginTitle": "Masuk dengan Email (OTP)",
+  "emailPlaceholder": "nama@email.com",
+  "sendOtp": "Kirim Kode OTP",
+  "verifyOtp": "Masuk",
+  "logout": "Keluar",
+  "continueBtn": "Lanjutkan",
+  "playGuestBtn": "Main sebagai Tamu",
+  "privacyLink": "Kebijakan Privasi",
+  "slotsTitle": "Slot Tersimpan di Akun",
+  "noSlots": "Belum ada checkpoint tersimpan. Pilih game di bawah untuk mulai bermain."
+}

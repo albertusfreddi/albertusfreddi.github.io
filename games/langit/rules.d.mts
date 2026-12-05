@@ -1,0 +1,22 @@
+export const TURN_MS: number;
+export const rigs: ReadonlyArray<{ name: string; job: string; tint: number; hp: number; move: number; delay: number; shots: string[] }>;
+export const arenas: ReadonlyArray<{ name: string; sky: number; land: number; trim: number; wind: number; wave: number; crest: number; bot: number }>;
+export const GEAR: ReadonlyArray<{ name: string; effect: string; move: number; delay: number; color: number }>;
+export type Action = { turn: number; pass?: boolean; angle?: number; power?: number; move?: number; ammo?: number; item?: number };
+export type Loadout = { hp: number; attack: number; defense: number; mobility: number; gear: Array<string | null> };
+type Pilot = { name: string; rig: number; x: number; hp: number; maxHp: number; moveRange: number; readyAt: number; shots: number; hits: number; damage: number; items: number[]; shield: boolean; charge: number };
+type Impact = { path: Array<[number, number]>; x: number; y: number; impact: boolean; bounces: number };
+export type Match = {
+  arena: number; terrain: number[]; seed: number; turn: number; active: number; wind: number; winner: number | null;
+  players: Pilot[];
+  crates: Array<{ id: number; x: number; gear: number; born: number }>;
+  last: { actor: number; shots: Impact[]; damage: number; passed: boolean; taken?: number[]; falls?: number[] } | null;
+};
+export function ground(terrain: number[], x: number): number;
+export function moveBudget(player: Pilot, gear: number): number;
+export function resolveMove(state: Match, actor: number, move: number, gear: number): number;
+export function launchGuide(state: Match, angle: number, power: number, x: number, gear: number, ammo: number): Array<Array<[number, number]>>;
+export function newMatch(arena: number, rigIds: number[], seed: number, names?: string[], loadouts?: Array<Loadout | null>): Match;
+export function validAction(state: Match, actor: number, action: Action): boolean;
+export function playTurn(state: Match, actor: number, action: Action): boolean;
+export function botAction(state: Match): Action;

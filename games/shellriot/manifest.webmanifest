@@ -1,0 +1,11 @@
+{
+  "id": "/shellriot/?app=shellriot",
+  "name": "Shellriot TD",
+  "short_name": "Shellriot",
+  "start_url": "/shellriot/",
+  "scope": "/shellriot/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#B45309",
+  "lang": "id"
+}

@@ -1,0 +1,76 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="cba-api-base" content="https://opponents-looksmart-villas-mechanism.trycloudflare.com" />
+  <meta name="cba-login-url" content="/games/akun/" />
+  <meta name="cba-require-login" content="true" />
+  <title>Last Ferry Diner 3D — Dapur Kapal Malam</title>
+  <link rel="manifest" href="/games/ferry/manifest.webmanifest" />
+  <link rel="stylesheet" href="/games/ferry/style.css" />
+  <script src="/games/akun/api-config.js"></script>
+</head>
+<body>
+  <canvas id="viewport" aria-label="Last Ferry Diner 3D"></canvas>
+  <div id="fxLayer"></div>
+
+  <header class="hud-top">
+    <div class="pill"><a href="/">← Hub</a></div>
+    <div class="pill gold" id="hudTips">$120</div>
+    <div class="pill" id="hudServed">0/6 Tamu</div>
+    <div class="pill combo" id="hudCombo">Rantai 0</div>
+    <button id="hudVoyageBtn" class="pill btn-pill" type="button">⛴ Malam 1</button>
+    <button id="soundBtn" class="pill btn-pill" type="button">🔊</button>
+    <button id="saveBtn" class="pill btn-pill" type="button">💾</button>
+    <div id="syncBadge" class="pill hide-mobile" style="font-size:.74rem">Tersimpan</div>
+  </header>
+
+  <div id="ticketRow" class="ticket-row" aria-label="Pesanan Tamu"></div>
+
+  <section class="kitchen-dock">
+    <div class="k-panel ing-panel">
+      <div class="k-title"><span>1. Pilih 2 Bahan</span><span style="color:#CBD5E1">Otomatis Masak!</span></div>
+      <div id="ingGrid" class="ing-grid"></div>
+    </div>
+    <div id="stoveCard0" class="k-panel stove-card active-stove">
+      <div class="k-title"><span>Tungku #1</span><span style="color:#4ADE80">Aktif</span></div>
+      <div id="stoveTxt0" class="stove-txt">Kosong</div>
+      <div class="stove-prog"><div id="stoveFill0" class="stove-fill"></div></div>
+      <div class="btn-row">
+        <button id="serveBtn0" class="btn serve" type="button" disabled>Sajikan</button>
+        <button id="trashBtn0" class="btn trash" type="button">✕</button>
+      </div>
+    </div>
+    <div id="stoveCard1" class="k-panel stove-card">
+      <div class="k-title"><span>Tungku #2</span><span style="color:#7DD3FC">Pilih</span></div>
+      <div id="stoveTxt1" class="stove-txt">Kosong</div>
+      <div class="stove-prog"><div id="stoveFill1" class="stove-fill"></div></div>
+      <div class="btn-row">
+        <button id="serveBtn1" class="btn serve" type="button" disabled>Sajikan</button>
+        <button id="trashBtn1" class="btn trash" type="button">✕</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-Night Voyage Journey & Galley Upgrade Shop -->
+  <div id="voyageOverlay" class="voyage-overlay" role="dialog" aria-label="Pelayaran & Upgrade Dapur">
+    <div class="voyage-card">
+      <div class="voy-hdr">
+        <h2 style="color:#FEF08A;font-size:clamp(.95rem,3.4vw,1.28rem)">⛴ PELAYARAN &amp; UPGRADE DAPUR</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <strong style="color:#FDE047;font-size:1rem" id="voyTips">$120</strong>
+          <button id="closeVoyBtn" class="btn close-voy" type="button">✕ Tutup</button>
+        </div>
+      </div>
+      <div id="voyageSummary" style="display:none;padding:9px 12px;border-radius:11px;background:rgba(22,163,74,.28);border:2px solid #4ADE80;font-weight:900;font-size:.82rem"></div>
+      <div class="v-grid">
+        <div><h3 style="color:#FEF08A;margin-bottom:7px;font-size:.92rem">🗺 5 Rute Pelayaran Malam</h3><div id="voyageList"></div></div>
+        <div><h3 style="color:#7DD3FC;margin-bottom:7px;font-size:.92rem">🔧 Upgrade Dapur Kapal</h3><div id="galleyUpgrades"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/games/ferry/game.js"></script>
+</body>
+</html>

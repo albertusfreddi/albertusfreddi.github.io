@@ -1,0 +1,11 @@
+{
+  "id": "/vote/?app=vote",
+  "name": "By One Vote",
+  "short_name": "By One Vote",
+  "start_url": "/vote/",
+  "scope": "/vote/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1D4ED8",
+  "lang": "id"
+}
