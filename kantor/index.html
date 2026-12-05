@@ -1,12 +1,12 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta name="description" content="PT CONNECT BASE ASIA — Executive Headquarters, Infografis Lini Bisnis, & Orkestrasi Agen Otonom">
+  <meta name="description" content="PT CONNECT BASE ASIA — Executive Command Center, Lini Bisnis, YouTube Katolik Lumen Fidei, Sosmed & Clipping">
   <meta name="cba-api-base" content="https://shepherd-cheaper-highways-probe.trycloudflare.com">
-  <title>PT CONNECT BASE ASIA — Executive HQ</title>
+  <title>PT CONNECT BASE ASIA — Executive Command Center</title>
   <link rel="icon" type="image/png" href="assets/favicon-cba.png">
   <link rel="apple-touch-icon" href="assets/logo-cba.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
         <img src="assets/logo-cba.png" alt="Logo PT Connect Base Asia">
         <div>
           <h1 id="auth-title">PT CONNECT BASE ASIA</h1>
-          <p>Zero-Trust Executive Headquarters</p>
+          <p>Zero-Trust Executive Command Center</p>
         </div>
       </div>
       <div id="auth-alert" class="auth-alert"></div>
@@ -37,7 +37,7 @@
             <label for="auth-password">Kata Sandi</label>
             <input id="auth-password" class="input" type="password" autocomplete="current-password" required>
           </div>
-          <button id="btn-login" class="btn btn-primary" style="width:100%" type="submit">Verifikasi &amp; Minta OTP</button>
+          <button id="btn-login" class="btn btn-primary btn-block" type="submit">Verifikasi &amp; Minta OTP</button>
         </div>
       </form>
 
@@ -47,179 +47,301 @@
             <label for="auth-otp">Kode OTP 6-Digit (Telegram / Authenticator)</label>
             <input id="auth-otp" class="input mono" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required>
           </div>
-          <button id="btn-otp" class="btn btn-primary" style="width:100%" type="submit">Buka Dasbor Eksekutif</button>
+          <button id="btn-otp" class="btn btn-primary btn-block" type="submit">Buka Command Center</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- App Shell -->
+  <!-- App Shell: Sidebar + Main Workspace -->
   <div class="app-shell">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <img src="assets/logo-cba.png" alt="Logo PT CBA">
-          <div>
-            <div class="brand-title">PT CONNECT BASE ASIA</div>
-            <div class="brand-sub">Holding Digital &amp; AI Operations · Kadu, Banten 15810</div>
-          </div>
-        </div>
-        <div class="topbar-actions">
-          <span id="office-status-badge" class="badge badge-muted">Memuat...</span>
-          <span id="user-pill" class="badge badge-primary">CEO</span>
-          <button id="btn-refresh" class="btn" type="button">Segarkan</button>
-          <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus</button>
-          <button id="btn-toggle-office" class="btn" type="button">Jeda / Lanjut</button>
-          <button id="btn-theme" class="btn" type="button">Tema</button>
-          <button id="btn-logout" class="btn btn-rose" type="button">Keluar</button>
+    <aside class="sidebar" aria-label="Navigasi Kantor">
+      <div class="sidebar-brand">
+        <img src="assets/logo-cba.png" alt="Logo PT CBA">
+        <div>
+          <div class="brand-title">PT CONNECT BASE ASIA</div>
+          <div class="brand-sub">Executive HQ · Kadu, Banten</div>
         </div>
       </div>
-      <nav class="nav-bar" aria-label="Navigasi Utama">
-        <button class="nav-btn active" data-tab="overview" type="button">Dashboard &amp; Infografis</button>
-        <button class="nav-btn" data-tab="board" type="button">Keputusan &amp; Antrean</button>
-        <button class="nav-btn" data-tab="business" type="button">Lini Bisnis &amp; Anggaran</button>
-        <button class="nav-btn" data-tab="media" type="button">Media, Sosmed &amp; Blog</button>
-        <button class="nav-btn" data-tab="org" type="button">Organisasi AI &amp; Keamanan</button>
+
+      <div class="sidebar-status">
+        <span id="office-status-badge" class="badge badge-muted">Memuat...</span>
+        <span id="clock-wib" class="mono muted-xs">--:-- WIB</span>
+      </div>
+
+      <nav class="nav-rail" aria-label="Menu Utama">
+        <button class="nav-btn active" data-tab="overview" type="button">
+          <span class="nav-dot"></span>
+          <span>Ringkasan Eksekutif</span>
+        </button>
+        <button class="nav-btn" data-tab="board" type="button">
+          <span class="nav-dot"></span>
+          <span>Keputusan &amp; Antrean</span>
+        </button>
+        <button class="nav-btn" data-tab="business" type="button">
+          <span class="nav-dot"></span>
+          <span>Lini Bisnis &amp; Anggaran</span>
+        </button>
+        <button class="nav-btn" data-tab="media" type="button">
+          <span class="nav-dot"></span>
+          <span>YouTube Katolik, Sosmed &amp; Clipping</span>
+        </button>
+        <button class="nav-btn" data-tab="org" type="button">
+          <span class="nav-dot"></span>
+          <span>Organisasi AI &amp; Model</span>
+        </button>
       </nav>
-    </header>
 
-    <main class="container">
-      <!-- Panel 1: Dashboard & Infographics -->
-      <section id="panel-overview" class="view-panel active">
-        <div id="kpi-strip" class="kpi-grid"></div>
+      <div class="sidebar-foot">
+        <div class="user-card">
+          <span class="muted-xs">Masuk sebagai</span>
+          <strong id="user-pill">CEO</strong>
+        </div>
+        <div class="sidebar-actions">
+          <button id="btn-theme" class="btn btn-sm" type="button">Tema Gelap/Terang</button>
+          <button id="btn-logout" class="btn btn-sm btn-rose" type="button">Keluar</button>
+        </div>
+      </div>
+    </aside>
 
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Perintah Cepat ke Kantor</div>
-              <div class="card-sub">Kirim instruksi langsung ke antrean eksekusi HQ</div>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 id="page-title" class="page-title">Ringkasan Eksekutif</h2>
+          <p id="page-subtitle" class="page-subtitle">Pantauan real-time seluruh lini usaha, media Katolik, sosmed, dan agen AI PT CBA</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-refresh" class="btn" type="button">Segarkan Data</button>
+          <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus Kantor</button>
+          <button id="btn-toggle-office" class="btn" type="button">Jeda / Lanjut</button>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- Panel 1: Ringkasan Eksekutif -->
+        <section id="panel-overview" class="view-panel active">
+          <div id="kpi-strip" class="kpi-grid"></div>
+
+          <div class="card cmd-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Perintah Cepat ke Kantor</div>
+                <div class="card-sub">Kirim instruksi langsung ke antrean eksekusi HQ atau delegasikan ke CEO lini</div>
+              </div>
+            </div>
+            <form id="form-command" class="cmd-bar">
+              <input id="cmd-input" class="input" type="text" placeholder="Contoh: Siapkan naskah Lumen Fidei S1E2 atau cek jadwal bedah.berita...">
+              <button class="btn btn-primary" type="submit">Kirim Perintah</button>
+            </form>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Infografis Portofolio &amp; Skala Lini</div>
+                  <div class="card-sub">Distribusi metrik aktif lintas unit usaha PT CBA</div>
+                </div>
+              </div>
+              <div id="infographic-portfolio"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Kesehatan Layanan &amp; Tugas Terjadwal</div>
+                  <div class="card-sub">Status real-time proses latar belakang &amp; otomasi</div>
+                </div>
+              </div>
+              <div id="infographic-tasks"></div>
             </div>
           </div>
-          <form id="form-command" class="cmd-bar">
-            <input id="cmd-input" class="input" type="text" placeholder="Contoh: Verifikasi jadwal sosmed Izzistack minggu ini...">
-            <button class="btn btn-primary" type="submit">Kirim Perintah</button>
-          </form>
-        </div>
 
-        <div class="grid-2">
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Infografis Portofolio &amp; Skala Lini</div>
-                <div class="card-sub">Distribusi metrik aktif lintas unit usaha PT CBA</div>
+                <div class="card-title">Ringkasan Ekosistem Media (YouTube Katolik, Sosmed &amp; Clipping)</div>
+                <div class="card-sub">Klik tab <strong>YouTube Katolik, Sosmed &amp; Clipping</strong> untuk detail episode, karakter, dan filter jadwal</div>
               </div>
             </div>
-            <div id="infographic-portfolio"></div>
+            <div id="overview-media-strip" class="media-mini-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Aktivitas Kantor Terbaru</div>
+            </div>
+            <div id="recent-actions-list"></div>
+          </div>
+        </section>
+
+        <!-- Panel 2: Keputusan & Antrean -->
+        <section id="panel-board" class="view-panel">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Menunggu Persetujuan Pemilik (Approval Gates)</div>
+                <div class="card-sub">Keputusan strategis, deploy produksi, dan kredensial</div>
+              </div>
+            </div>
+            <div id="gates-list"></div>
           </div>
 
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Kesehatan Layanan &amp; Tugas Terjadwal</div>
-                <div class="card-sub">Status real-time dari data/metrik.json</div>
+                <div class="card-title">Papan Antrean Kerja per Lini</div>
+                <div class="card-sub">Tugas aktif dan selesai dari papan kantor</div>
+              </div>
+              <div class="btn-group">
+                <button id="filter-queue-open" class="btn btn-sm active" type="button">Hanya Terbuka</button>
+                <button id="filter-queue-all" class="btn btn-sm" type="button">Semua</button>
               </div>
             </div>
-            <div id="infographic-tasks"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Aktivitas Kantor Terbaru</div>
-          </div>
-          <div id="recent-actions-list"></div>
-        </div>
-      </section>
-
-      <!-- Panel 2: Board & Queue -->
-      <section id="panel-board" class="view-panel">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Menunggu Persetujuan Pemilik (Approval Gates)</div>
-              <div class="card-sub">Keputusan strategis, deploy produksi, dan kredensial</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Status</th><th>Lini</th><th>Tugas</th></tr></thead>
+                <tbody id="board-queue-body"></tbody>
+              </table>
             </div>
           </div>
-          <div id="gates-list"></div>
-        </div>
 
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Papan Antrean Kerja per Lini</div>
-            <div style="display:flex;gap:8px">
-              <button id="filter-queue-open" class="btn" type="button">Hanya Terbuka</button>
-              <button id="filter-queue-all" class="btn" type="button">Semua</button>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Antrean Perintah Langsung (/api/queue)</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Status</th><th>Perintah</th></tr></thead>
+                <tbody id="cmd-queue-body"></tbody>
+              </table>
             </div>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Status</th><th>Lini</th><th>Tugas</th></tr></thead>
-              <tbody id="board-queue-body"></tbody>
-            </table>
-          </div>
-        </div>
+        </section>
 
-        <div class="card">
-          <div class="card-head"><div class="card-title">Antrean Perintah Langsung (/api/queue)</div></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>ID</th><th>Status</th><th>Perintah</th></tr></thead>
-              <tbody id="cmd-queue-body"></tbody>
-            </table>
+        <!-- Panel 3: Lini Bisnis & Anggaran -->
+        <section id="panel-business" class="view-panel">
+          <div id="business-cards" class="grid-2"></div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Anggaran &amp; Pengeluaran (/api/anggaran)</div>
+                <div class="card-sub">Zero Paid API Policy — 100% perkakas lokal gratis</div>
+              </div>
+            </div>
+            <div id="budget-summary"></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Panel 3: Business Units & Budget -->
-      <section id="panel-business" class="view-panel">
-        <div id="business-cards" class="grid-2"></div>
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Anggaran &amp; Pengeluaran (/api/anggaran)</div>
-              <div class="card-sub">Zero Paid API Policy — 100% perkakas lokal gratis</div>
+        <!-- Panel 4: YouTube Katolik, Sosmed & Clipping -->
+        <section id="panel-media" class="view-panel">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">YouTube Katolik — Lumen Fidei: Kisah Iman Katolik</div>
+                <div class="card-sub" id="yt-katolik-sub">Memuat data seri Katolik...</div>
+              </div>
+              <span id="yt-katolik-badge" class="badge badge-primary">3 Musim</span>
+            </div>
+            <div id="media-youtube-katolik"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Galeri Karakter &amp; Alur Produksi Lumen Fidei</div>
+                <div class="card-sub">Referensi karakter 3D konsisten untuk Google Flow + Veo</div>
+              </div>
+            </div>
+            <div id="media-youtube-karakter"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Akun Media Sosial &amp; Kanal Clipping (ID + EN)</div>
+                <div class="card-sub">Status koneksi, PIC, serta kandidat akun lemah untuk dialihkan ke Clipping</div>
+              </div>
+            </div>
+            <div id="media-accounts-grid" class="accounts-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Jadwal &amp; Antrean Konten Media Sosial</div>
+                <div class="card-sub" id="sosmed-count-sub">Memuat jadwal...</div>
+              </div>
+              <div class="filter-bar">
+                <select id="filter-sosmed-akun" class="input input-sm" aria-label="Filter Akun">
+                  <option value="">Semua Akun</option>
+                </select>
+                <select id="filter-sosmed-platform" class="input input-sm" aria-label="Filter Platform">
+                  <option value="">Semua Platform</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="threads">Threads</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="linkedin">LinkedIn</option>
+                </select>
+              </div>
+            </div>
+            <div id="media-sosmed"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Pipeline Clipping Gratis (Lokal) &amp; Arsip YouTube</div>
+                  <div class="card-sub">Alat clipping gratis lokal + catatan kanal lama (The Lost Ledger)</div>
+                </div>
+              </div>
+              <div id="media-youtube-arsip"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Artikel &amp; SEO Blog</div>
+                  <div class="card-sub">Daftar artikel terbit &amp; draf per merek</div>
+                </div>
+              </div>
+              <div id="media-blog"></div>
             </div>
           </div>
-          <div id="budget-summary"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Panel 4: Media, Sosmed & Blog -->
-      <section id="panel-media" class="view-panel">
-        <div class="card">
-          <div class="card-head"><div class="card-title">Jadwal &amp; Konten Media Sosial</div></div>
-          <div id="media-sosmed"></div>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><div class="card-title">Produksi YouTube</div></div>
-            <div id="media-youtube"></div>
+        <!-- Panel 5: Organisasi AI & Keamanan -->
+        <section id="panel-org" class="view-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div></div>
+              <div id="org-paperclip"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="card-title">Routing Model &amp; Kuota Lokal</div></div>
+              <div id="org-model"></div>
+            </div>
           </div>
           <div class="card">
-            <div class="card-head"><div class="card-title">Artikel &amp; SEO Blog</div></div>
-            <div id="media-blog"></div>
+            <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
+            <div id="org-agents"></div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
+    </div>
+  </div>
 
-      <!-- Panel 5: AI Org & Security -->
-      <section id="panel-org" class="view-panel">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><div class="card-title">Paperclip Workforce (18 Agen · 6 CEO)</div></div>
-            <div id="org-paperclip"></div>
-          </div>
-          <div class="card">
-            <div class="card-head"><div class="card-title">Routing Model &amp; Kuota</div></div>
-            <div id="org-model"></div>
-          </div>
+  <!-- Modal Detail Episode YouTube Katolik -->
+  <div id="episode-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ep-modal-title" style="display:none">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="ep-modal-title">Detail Episode</h3>
+          <p id="ep-modal-sub" class="card-sub"></p>
         </div>
-        <div class="card">
-          <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
-          <div id="org-agents"></div>
-        </div>
-      </section>
-    </main>
+        <button id="btn-close-ep-modal" class="btn btn-sm" type="button">Tutup</button>
+      </div>
+      <div id="ep-modal-body" class="modal-body"></div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
