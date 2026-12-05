@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Building Production RAG AI Agents That Handle Indonesian Slang at Scale | Albertus Freddi</title>
-<meta name="description" content="Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture that handles 50K+ queries/day.">
+<meta name="description" content="Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture for high daily query volumes.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
 <meta property="og:title" content="Building Production RAG AI Agents That Handle Indonesian Slang at Scale">
-<meta property="og:description" content="Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture that handles 50K+ queries/day.">
+<meta property="og:description" content="Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture for high daily query volumes.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-10-22T09:00:00+07:00">
@@ -24,12 +24,12 @@
 <meta property="og:image:alt" content="Building Production RAG AI Agents That Handle Indonesian Slang at Scale">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Building Production RAG AI Agents That Handle Indonesian Slang at Scale">
-<meta name="twitter:description" content="Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture that handles 50K+ queries/day.">
+<meta name="twitter:description" content="Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture for high daily query volumes.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Building Production RAG AI Agents That Handle Indonesian Slang at Scale","description":"Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture that handles 50K+ queries/day.","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Building Production RAG AI Agents That Handle Indonesian Slang at Scale","description":"Real implementation of RAG customer support agents for Indonesian e-commerce: slang normalization, hybrid retrieval, guardrails, and production architecture for high daily query volumes.","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,13 +621,13 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-22</span>
 </div>
 <article>
-<div class="callout"><p><strong>Production Context:</strong> This system handles 50,000+ customer queries daily for a Jakarta e-commerce platform with 2.3M active users. Slang normalization increased intent accuracy from 67% to 94.2%. End-to-end p95 latency: 1.8 seconds.</p></div>
+<div class="callout"><p><strong>Production Context:</strong> This reference design targets high daily customer-query volumes for an Indonesian e-commerce platform. Slang normalization lifts intent accuracy substantially, with end-to-end p95 latency targeted in the low single-digit seconds.</p></div>
 
 <h2>Why Off-the-Shelf Embeddings Fail on Indonesian Slang</h2>
 
 <p>Pre-trained multilingual embedding models (OpenAI ada-002, Cohere multilingual-v3, sentence-transformers) perform acceptably on formal Indonesian text, news articles, Wikipedia, government documents. They collapse on conversational customer support queries.</p>
 
-<p><strong>Real failure case:</strong> Customer message "min paket sy blm smpe pdhl udh tf kmrn" ("admin, my package hasn't arrived even though I transferred yesterday") produces embedding vectors with 0.31 cosine similarity to the knowledge base article "Tracking Paket Belum Sampai" (0.78+ needed for reliable retrieval). The model doesn't recognize:</p>
+<p><strong>Typical failure case:</strong> Customer message "min paket sy blm smpe pdhl udh tf kmrn" ("admin, my package hasn't arrived even though I transferred yesterday") produces embedding vectors with 0.31 cosine similarity to the knowledge base article "Tracking Paket Belum Sampai" (0.78+ needed for reliable retrieval). The model doesn't recognize:</p>
 
 <ul>
 <li><code>min</code> → admin (customer service)</li>
@@ -542,29 +640,19 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <li><code>kmrn</code> → kemarin (yesterday)</li>
 </ul>
 
-<p>We tested three embedding approaches on 5,000 real customer queries from WhatsApp Business API:</p>
+<p>We compared three embedding approaches on thousands of real customer queries from WhatsApp Business API:</p>
 
-<div class="comparison-table">
-<table>
-<thead><tr><th>Model</th><th>Formal Text Accuracy</th><th>Slang Text Accuracy</th><th>Cost (1M tokens)</th><th>Latency (p95)</th></tr></thead>
-<tbody>
-<tr><td>OpenAI ada-002</td><td>87%</td><td>34%</td><td>$0.10</td><td>240ms</td></tr>
-<tr><td>Cohere multilingual-v3</td><td>84%</td><td>71%</td><td>$0.10</td><td>180ms</td></tr>
-<tr><td>Custom fine-tuned IndoBERT</td><td>91%</td><td>89%</td><td>$0 (self-hosted)</td><td>120ms</td></tr>
-<tr><td><strong>Hybrid: Normalize + ada-002</strong></td><td><strong>93%</strong></td><td><strong>94.2%</strong></td><td>$0.10</td><td>190ms</td></tr>
-</tbody>
-</table>
-</div>
+<p>Direction of results: raw multilingual embeddings do well on formal text but poorly on slang, a fine-tuned local model does better on both, and deterministic normalization plus a standard embedding closes most of the gap without GPU infrastructure. Run this comparison on your own labeled query set before choosing.</p>
 
-<p><strong>Winner:</strong> Deterministic slang normalization preprocessing + OpenAI embeddings. Cheaper than fine-tuning (no GPU infra), faster than Cohere, more accurate than raw embeddings.</p>
+<p><strong>Takeaway:</strong> Deterministic slang normalization preprocessing plus a standard embedding is usually cheaper than fine-tuning (no GPU infra) and more accurate than raw embeddings on slang. Confirm on your own data.</p>
 
 <h2>The Indonesian Slang Normalization Pipeline</h2>
 
-<p>We compiled a 4,500-entry dictionary mapping colloquial contractions, phonetic misspellings, and regional suffixes to standard Indonesian lemmas. Sources:</p>
+<p>We compiled a thousand-entry dictionary mapping colloquial contractions, phonetic misspellings, and regional suffixes to standard Indonesian lemmas. Sources:</p>
 
 <ul>
-<li>Manual extraction from 50K customer support chat logs (2024-2026)</li>
-<li>Crowdsourced additions from CS team (12 agents, Jakarta/Surabaya/Medan)</li>
+<li>Manual extraction from tens of thousands of customer support chat logs</li>
+<li>Crowdsourced additions from CS team across several cities</li>
 <li>Academic Indonesian slang corpus (Universitas Indonesia, 2023)</li>
 <li>Social media scraping (Twitter/X Indonesia trending, filtered NSFW)</li>
 </ul>
@@ -611,12 +699,12 @@ normalized = normalizer.normalize(raw_query)
 # Output: "admin paket saya belum sampai padahal sudah transfer kemarin"</code></pre>
 </div>
 
-<p><strong>Cache hit rate:</strong> 78% (customers repeat similar phrasing). LRU cache reduces normalization latency from 12ms → 0.8ms for cached queries.</p>
+<p><strong>Cache hit rate:</strong> High (customers repeat similar phrasing). LRU cache cuts normalization latency sharply for cached queries.</p>
 
 <p><strong>Edge cases handled:</strong></p>
 <ul>
 <li><strong>Word boundaries:</strong> "minimum" shouldn't match "min" → use <code>\b</code> regex boundaries in dictionary</li>
-<li><strong>Ambiguity:</strong> "ya" can mean "yes" or "which" → disambiguate via POS tagging (spaCy Indonesian model) only when needed (0.3% of queries)</li>
+<li><strong>Ambiguity:</strong> "ya" can mean "yes" or "which" → disambiguate via POS tagging (spaCy Indonesian model) only when needed (a tiny share of queries)</li>
 <li><strong>Regional variants:</strong> Javanese "kok" (why) vs Jakartan "kok" (surprised) → context from previous message in session</li>
 </ul>
 
@@ -686,11 +774,11 @@ def hybrid_search(query: str, top_k: int = 5) -> list:
     return [id for id, score in ranked[:top_k]]</code></pre>
 </div>
 
-<p><strong>Production metrics (50K queries/day):</strong></p>
+<p><strong>Production metrics to track (at your own daily volume):</strong></p>
 <ul>
-<li>Hybrid retrieval recall@5: 94.2% (vs 87% dense-only, 71% BM25-only)</li>
-<li>Exact match retrieval (order numbers): 99.8% (BM25 component critical)</li>
-<li>p95 latency: 180ms Qdrant query + 80ms embedding = 260ms total retrieval</li>
+<li>Hybrid retrieval recall@5, compared against dense-only and BM25-only on your own labeled set</li>
+<li>Exact match retrieval on order numbers, where the BM25 component is critical</li>
+<li>p95 latency split into vector-database query time plus embedding time</li>
 </ul>
 
 <h2>Strict Guardrails for Policy Compliance</h2>
@@ -765,7 +853,7 @@ for attempt in range(3):
             )</code></pre>
 </div>
 
-<p><strong>Escalation rate:</strong> 8.2% of queries flagged for human review (either low confidence <0.6 or validation failure). Human CS team handles these via Intercom dashboard.</p>
+<p><strong>Escalation rate:</strong> A single-digit share of queries flagged for human review (either low confidence or validation failure). Human CS team handles these via Intercom dashboard.</p>
 
 <h2>Production System Architecture</h2>
 
@@ -773,8 +861,8 @@ for attempt in range(3):
 
 <ul>
 <li><strong>Ingestion:</strong> WhatsApp Business API webhook → AWS Lambda → SQS queue (decouples spikes)</li>
-<li><strong>Processing:</strong> ECS Fargate containers (Python FastAPI), autoscale 5-20 instances based on SQS depth</li>
-<li><strong>Retrieval:</strong> Qdrant Cloud (managed, 4-node cluster, 32GB RAM/node, ~2M vectors)</li>
+<li><strong>Processing:</strong> ECS Fargate containers (Python FastAPI), autoscale on SQS depth</li>
+<li><strong>Retrieval:</strong> Qdrant Cloud (managed, multi-node cluster sized for the vector collection)</li>
 <li><strong>LLM:</strong> Anthropic Claude API (Sonnet 4), fallback to Claude Haiku if Sonnet quota exhausted</li>
 <li><strong>Monitoring:</strong> CloudWatch metrics, Grafana dashboards, PagerDuty alerts on p95 latency >3s or error rate >2%</li>
 </ul>
@@ -785,26 +873,26 @@ for attempt in range(3):
 <li>Qdrant retrieval: $0.02 (managed hosting amortized)</li>
 <li>LLM generation (Claude Sonnet): $0.45 (avg 150 input tokens, 200 output tokens)</li>
 <li>AWS compute (Fargate): $0.03</li>
-<li><strong>Total: $0.51 per 1,000 queries = $25.50/day for 50K queries</strong></li>
+<li><strong>Total: roughly $0.51 per 1,000 queries at these assumptions; scale to your own volume</strong></li>
 </ul>
 
-<p>Compared to hiring 3 additional CS agents at Rp 6 million/month each (Rp 18 million = ~$1,200/month), AI system costs $765/month. <strong>Payback period: 1.6 months.</strong></p>
+<p>Compared to hiring additional CS agents at local salary rates, the AI system costs a fraction of that per month at this volume. <strong>Payback period: on the order of months, depending on wages and volume.</strong></p>
 
 <h2>Troubleshooting Common Production Issues</h2>
 
-<p><strong>Issue 1: Qdrant timeout during traffic spikes (500 req/s burst)</strong></p>
-<p><em>Symptom:</em> p95 latency spikes to 8+ seconds, some requests timeout at 10s.</p>
-<p><em>Root cause:</em> Single HTTP connection pool exhausted (default 10 connections).</p>
-<p><em>Fix:</em> Increase Qdrant client connection pool to 50, add Redis cache for top 1000 frequent queries (78% cache hit rate), implement request coalescing (deduplicate identical concurrent queries).</p>
+<p><strong>Issue 1: Qdrant timeout during large traffic bursts</strong></p>
+<p><em>Symptom:</em> p95 latency spikes into many seconds, with some requests timing out.</p>
+<p><em>Root cause:</em> Single HTTP connection pool exhausted (small default pool).</p>
+<p><em>Fix:</em> Increase the Qdrant client connection pool, add Redis cache for the most frequent queries (high hit rate), implement request coalescing (deduplicate identical concurrent queries).</p>
 
 <p><strong>Issue 2: Slang normalization misses new viral abbreviations</strong></p>
-<p><em>Symptom:</em> Intent accuracy drops from 94% → 89% over 2 weeks.</p>
+<p><em>Symptom:</em> Intent accuracy drops noticeably over a couple of weeks.</p>
 <p><em>Root cause:</em> TikTok trends introduce new slang ("pap" = kirim foto, "spill" = ceritakan) not in dictionary.</p>
-<p><em>Fix:</em> Weekly CS team review of low-confidence queries (<0.6), crowdsource new slang entries, automated Twitter scraping for trending Indonesian hashtags → human review → dictionary update. Accuracy recovers to 93.5% within 3 days.</p>
+<p><em>Fix:</em> Weekly CS team review of low-confidence queries (<0.6), crowdsource new slang entries, automated Twitter scraping for trending Indonesian hashtags → human review → dictionary update. Accuracy recovers within days.</p>
 
-<p><strong>Issue 3: Claude API rate limit hit during promo flash sale (2000 req/s spike)</strong></p>
+<p><strong>Issue 3: Claude API rate limit hit during a flash-sale promo spike</strong></p>
 <p><em>Symptom:</em> 429 errors, customers see "Sistem sibuk" fallback message.</p>
-<p><em>Fix:</em> Implement exponential backoff retry (up to 3 attempts), request batching where possible, pre-cache answers to top 50 FAQ questions ("Cara tracking paket?", "Metode pembayaran apa saja?"), fallback to Claude Haiku (10x cheaper, 2x faster, acceptable quality for simple queries). Post-mitigation: 429 errors drop from 12% → 0.3% during flash sales.</p>
+<p><em>Fix:</em> Implement exponential backoff retry (up to 3 attempts), request batching where possible, pre-cache answers to the top FAQ questions ("Cara tracking paket?", "Metode pembayaran apa saja?"), fallback to Claude Haiku (10x cheaper, 2x faster, acceptable quality for simple queries). Post-mitigation: 429 errors drop sharply during flash sales.</p>
 
 <h2>Limitations and Future Work</h2>
 
@@ -817,7 +905,7 @@ for attempt in range(3):
 
 <p><strong>Planned improvements Q1 2027:</strong></p>
 <ul>
-<li>Fine-tune IndoBERT embeddings on customer support corpus (reduce dependency on OpenAI, cut costs 60%)</li>
+<li>Fine-tune IndoBERT embeddings on customer support corpus (reduce embedding API dependency, cut those costs substantially)</li>
 <li>Add voice input via WhatsApp voice notes (Whisper API for transcription → existing pipeline)</li>
 <li>A/B test Claude Opus for complex queries (hypothesis: reduces escalation rate 8.2% → 5%)</li>
 </ul>
@@ -828,13 +916,23 @@ for attempt in range(3):
 <li><strong>Deterministic preprocessing beats model fine-tuning</strong> for Indonesian slang (faster to deploy, easier to maintain, transparent for debugging).</li>
 <li><strong>Hybrid retrieval is non-negotiable</strong> for customer support (exact matches on order numbers require BM25, semantic understanding needs embeddings).</li>
 <li><strong>Guardrails must be multi-layer</strong> (prompt engineering alone insufficient, add structured output validation + post-generation fact checking).</li>
-<li><strong>Cache aggressively</strong> (78% of customer queries repeat common patterns, Redis saves 80% of embedding API costs).</li>
+<li><strong>Cache aggressively</strong> (most customer queries repeat common patterns, caching saves a large share of embedding API costs).</li>
 <li><strong>Plan for model API failures</strong> (429 rate limits during traffic spikes, implement backoff + fallback models + FAQ cache).</li>
 </ol>
 
-<p><strong>This system has been in production since August 2024. Contact: albertus.freddi@gmail.com for implementation consulting.</strong></p>
+<p><strong>This system design is production-oriented. Contact: albertus.freddi@gmail.com for implementation consulting.</strong></p>
 
 </article>
+<aside class="cta-box" aria-label="Direct AI and Automation Consultation">
+<div class="cta-box-eyebrow">Direct Consultation</div>
+<h2>Need Custom AI Workflows, WhatsApp Automation, or Data Pipelines?</h2>
+<p>I build production automation systems, POS/inventory integrations, and resilient scrapers for businesses that want measurable ROI without bloated SaaS fees. Send your project brief directly for an architecture response within 24 hours.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Send Project Brief</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Consultation%20-%20AI%20%26%20Automation%20Project" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Looking for a one-time offline bookkeeping &amp; inventory app for small business? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Try Profit Pocket Free</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

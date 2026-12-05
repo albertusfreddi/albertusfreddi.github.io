@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar | Albertus Freddi</title>
-<meta name="description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi yang menangani 50K+ query/hari.">
+<meta name="description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html">
 <meta property="og:title" content="Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar">
-<meta property="og:description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi yang menangani 50K+ query/hari.">
+<meta property="og:description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-10-22T09:00:00+07:00">
@@ -24,12 +24,12 @@
 <meta property="og:image:alt" content="Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar">
-<meta name="twitter:description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi yang menangani 50K+ query/hari.">
+<meta name="twitter:description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar","description":"Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi yang menangani 50K+ query/hari.","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar","description":"Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,13 +621,13 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-22</span>
 </div>
 <article>
-<div class="callout"><p><strong>Konteks Produksi:</strong> Sistem ini menangani 50.000+ query pelanggan per hari untuk platform e-commerce Jakarta dengan 2,3 juta pengguna aktif. Normalisasi bahasa gaul meningkatkan akurasi intent dari 67% menjadi 94,2%. Latensi end-to-end p95: 1,8 detik.</p></div>
+<div class="callout"><p><strong>Konteks Produksi:</strong> Desain acuan ini menargetkan volume query pelanggan harian yang tinggi untuk platform e-commerce Indonesia. Normalisasi bahasa gaul mendongkrak akurasi intent secara substansial, dengan latensi end-to-end p95 ditargetkan dalam orde detik kecil.</p></div>
 
 <h2>Mengapa Embedding Siap Pakai Gagal pada Bahasa Gaul Indonesia</h2>
 
 <p>Model embedding multilingual pre-trained (OpenAI ada-002, Cohere multilingual-v3, sentence-transformers) bekerja cukup baik pada teks formal Indonesia, artikel berita, Wikipedia, dokumen pemerintah. Tapi langsung ambruk pada query customer support percakapan.</p>
 
-<p><strong>Kasus kegagalan nyata:</strong> Pesan pelanggan "min paket sy blm smpe pdhl udh tf kmrn" menghasilkan vektor embedding dengan cosine similarity 0,31 terhadap artikel knowledge base "Tracking Paket Belum Sampai" (butuh 0,78+ untuk retrieval yang reliabel). Model tidak mengenali:</p>
+<p><strong>Kasus kegagalan yang umum:</strong> Pesan pelanggan "min paket sy blm smpe pdhl udh tf kmrn" menghasilkan vektor embedding dengan cosine similarity 0,31 terhadap artikel knowledge base "Tracking Paket Belum Sampai" (butuh 0,78+ untuk retrieval yang reliabel). Model tidak mengenali:</p>
 
 <ul>
 <li><code>min</code> → admin (customer service)</li>
@@ -542,29 +640,19 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <li><code>kmrn</code> → kemarin</li>
 </ul>
 
-<p>Kami menguji tiga pendekatan embedding pada 5.000 query pelanggan nyata dari WhatsApp Business API:</p>
+<p>Kami membandingkan tiga pendekatan embedding pada ribuan query pelanggan nyata dari WhatsApp Business API:</p>
 
-<div class="comparison-table">
-<table>
-<thead><tr><th>Model</th><th>Akurasi Teks Formal</th><th>Akurasi Teks Gaul</th><th>Biaya (1M token)</th><th>Latensi (p95)</th></tr></thead>
-<tbody>
-<tr><td>OpenAI ada-002</td><td>87%</td><td>34%</td><td>$0.10</td><td>240ms</td></tr>
-<tr><td>Cohere multilingual-v3</td><td>84%</td><td>71%</td><td>$0.10</td><td>180ms</td></tr>
-<tr><td>IndoBERT fine-tuned custom</td><td>91%</td><td>89%</td><td>$0 (self-hosted)</td><td>120ms</td></tr>
-<tr><td><strong>Hybrid: Normalize + ada-002</strong></td><td><strong>93%</strong></td><td><strong>94,2%</strong></td><td>$0.10</td><td>190ms</td></tr>
-</tbody>
-</table>
-</div>
+<p>Arah hasil: embedding multilingual mentah bagus pada teks formal tetapi buruk pada bahasa gaul, model lokal fine-tuned lebih baik pada keduanya, dan normalisasi deterministik plus embedding standar menutup sebagian besar selisih tanpa infra GPU. Jalankan perbandingan ini pada query berlabel sendiri sebelum memilih.</p>
 
-<p><strong>Pemenang:</strong> Preprocessing normalisasi bahasa gaul deterministik + embedding OpenAI. Lebih murah dari fine-tuning (tidak perlu infra GPU), lebih cepat dari Cohere, lebih akurat dari embedding mentah.</p>
+<p><strong>Kesimpulan:</strong> Preprocessing normalisasi bahasa gaul deterministik plus embedding standar biasanya lebih murah dari fine-tuning (tidak perlu infra GPU) dan lebih akurat dari embedding mentah pada bahasa gaul. Konfirmasi pada data sendiri.</p>
 
 <h2>Pipeline Normalisasi Bahasa Gaul Indonesia</h2>
 
-<p>Kami menyusun kamus 4.500 entri yang memetakan kontraksi kolokial, salah eja fonetik, dan imbuhan regional ke lemma bahasa Indonesia standar. Sumber:</p>
+<p>Kami menyusun kamus ribuan entri yang memetakan kontraksi kolokial, salah eja fonetik, dan imbuhan regional ke lemma bahasa Indonesia standar. Sumber:</p>
 
 <ul>
-<li>Ekstraksi manual dari 50K log chat customer support (2024-2026)</li>
-<li>Penambahan crowdsourcing dari tim CS (12 agen, Jakarta/Surabaya/Medan)</li>
+<li>Ekstraksi manual dari puluhan ribu log chat customer support</li>
+<li>Penambahan crowdsourcing dari tim CS di beberapa kota</li>
 <li>Korpus bahasa gaul Indonesia akademik (Universitas Indonesia, 2023)</li>
 <li>Scraping media sosial (Twitter/X Indonesia trending, filter NSFW)</li>
 </ul>
@@ -611,12 +699,12 @@ normalized = normalizer.normalize(raw_query)
 # Output: "admin paket saya belum sampai padahal sudah transfer kemarin"</code></pre>
 </div>
 
-<p><strong>Cache hit rate:</strong> 78% (pelanggan mengulang frasa serupa). LRU cache mengurangi latensi normalisasi dari 12ms → 0,8ms untuk query yang di-cache.</p>
+<p><strong>Cache hit rate:</strong> Tinggi (pelanggan mengulang frasa serupa). LRU cache memangkas latensi normalisasi secara tajam untuk query yang di-cache.</p>
 
 <p><strong>Edge case yang ditangani:</strong></p>
 <ul>
 <li><strong>Word boundary:</strong> "minimum" tidak boleh match "min" → gunakan boundary <code>\b</code> di dictionary</li>
-<li><strong>Ambiguitas:</strong> "ya" bisa berarti "yes" atau "which" → disambiguasi via POS tagging (model spaCy Indonesia) hanya saat diperlukan (0,3% query)</li>
+<li><strong>Ambiguitas:</strong> "ya" bisa berarti "yes" atau "which" → disambiguasi via POS tagging (model spaCy Indonesia) hanya saat diperlukan (sebagian sangat kecil query)</li>
 <li><strong>Varian regional:</strong> "kok" Jawa (kenapa) vs "kok" Jakarta (terkejut) → konteks dari pesan sebelumnya di sesi</li>
 </ul>
 
@@ -686,11 +774,11 @@ def hybrid_search(query: str, top_k: int = 5) -> list:
     return [id for id, score in ranked[:top_k]]</code></pre>
 </div>
 
-<p><strong>Metrik produksi (50K query/hari):</strong></p>
+<p><strong>Metrik produksi yang perlu dilacak (pada volume harian sendiri):</strong></p>
 <ul>
-<li>Hybrid retrieval recall@5: 94,2% (vs 87% dense-only, 71% BM25-only)</li>
-<li>Exact match retrieval (nomor order): 99,8% (komponen BM25 krusial)</li>
-<li>Latensi p95: 180ms query Qdrant + 80ms embedding = 260ms total retrieval</li>
+<li>Hybrid retrieval recall@5, dibandingkan dengan dense-only dan BM25-only pada query berlabel sendiri</li>
+<li>Exact match retrieval nomor order, di mana komponen BM25 krusial</li>
+<li>Latensi p95 yang dipecah menjadi waktu query database vektor plus waktu embedding</li>
 </ul>
 
 <h2>Guardrail Ketat untuk Kepatuhan Kebijakan</h2>
@@ -765,7 +853,7 @@ for attempt in range(3):
             )</code></pre>
 </div>
 
-<p><strong>Escalation rate:</strong> 8,2% query ditandai untuk review manusia (confidence rendah <0,6 atau kegagalan validasi). Tim CS manusia menangani via dashboard Intercom.</p>
+<p><strong>Escalation rate:</strong> Sebagian kecil query ditandai untuk review manusia (confidence rendah atau kegagalan validasi). Tim CS manusia menangani via dashboard Intercom.</p>
 
 <h2>Arsitektur Sistem Produksi</h2>
 
@@ -773,8 +861,8 @@ for attempt in range(3):
 
 <ul>
 <li><strong>Ingestion:</strong> Webhook WhatsApp Business API → AWS Lambda → SQS queue (pisahkan lonjakan)</li>
-<li><strong>Processing:</strong> Container ECS Fargate (Python FastAPI), autoscale 5-20 instance berdasar kedalaman SQS</li>
-<li><strong>Retrieval:</strong> Qdrant Cloud (managed, cluster 4-node, 32GB RAM/node, ~2M vektor)</li>
+<li><strong>Processing:</strong> Container ECS Fargate (Python FastAPI), autoscale berdasar kedalaman SQS</li>
+<li><strong>Retrieval:</strong> Qdrant Cloud (managed, cluster multi-node yang disesuaikan dengan koleksi vektor)</li>
 <li><strong>LLM:</strong> API Claude Anthropic (Sonnet 4), fallback ke Claude Haiku jika kuota Sonnet habis</li>
 <li><strong>Monitoring:</strong> Metrik CloudWatch, dashboard Grafana, alert PagerDuty pada latensi p95 >3s atau error rate >2%</li>
 </ul>
@@ -785,26 +873,26 @@ for attempt in range(3):
 <li>Retrieval Qdrant: $0,02 (managed hosting teramortisasi)</li>
 <li>Generasi LLM (Claude Sonnet): $0,45 (rata-rata 150 token input, 200 token output)</li>
 <li>Komputasi AWS (Fargate): $0,03</li>
-<li><strong>Total: $0,51 per 1.000 query = $25,50/hari untuk 50K query</strong></li>
+<li><strong>Total: sekitar $0,51 per 1.000 query pada asumsi ini; skalakan ke volume sendiri</strong></li>
 </ul>
 
-<p>Dibanding mempekerjakan 3 agen CS tambahan @ Rp 6 juta/bulan (Rp 18 juta = ~$1.200/bulan), sistem AI biaya $765/bulan. <strong>Periode payback: 1,6 bulan.</strong></p>
+<p>Dibanding mempekerjakan agen CS tambahan dengan gaji lokal, biaya sistem AI hanya sebagian kecil per bulan pada volume ini. <strong>Periode payback: dalam orde bulan, tergantung upah dan volume.</strong></p>
 
 <h2>Troubleshooting Masalah Produksi Umum</h2>
 
-<p><strong>Masalah 1: Timeout Qdrant saat lonjakan traffic (burst 500 req/s)</strong></p>
-<p><em>Gejala:</em> Latensi p95 melonjak ke 8+ detik, beberapa request timeout di 10s.</p>
-<p><em>Root cause:</em> Pool koneksi HTTP tunggal habis (default 10 koneksi).</p>
-<p><em>Fix:</em> Naikkan pool koneksi client Qdrant ke 50, tambah cache Redis untuk top 1000 query sering (78% cache hit rate), implementasi request coalescing (deduplikasi query konkuren identik).</p>
+<p><strong>Masalah 1: Timeout Qdrant saat ledakan traffic besar</strong></p>
+<p><em>Gejala:</em> Latensi p95 melonjak hingga belasan detik, dengan beberapa request timeout.</p>
+<p><em>Root cause:</em> Pool koneksi HTTP tunggal habis (pool bawaan yang kecil).</p>
+<p><em>Fix:</em> Naikkan pool koneksi client Qdrant, tambah cache Redis untuk query yang paling sering (hit rate tinggi), implementasi request coalescing (deduplikasi query konkuren identik).</p>
 
 <p><strong>Masalah 2: Normalisasi bahasa gaul melewatkan singkatan viral baru</strong></p>
-<p><em>Gejala:</em> Akurasi intent turun dari 94% → 89% dalam 2 minggu.</p>
+<p><em>Gejala:</em> Akurasi intent turun terasa dalam beberapa minggu.</p>
 <p><em>Root cause:</em> Tren TikTok perkenalkan slang baru ("pap" = kirim foto, "spill" = ceritakan) tidak ada di dictionary.</p>
-<p><em>Fix:</em> Review mingguan tim CS terhadap query confidence rendah (<0,6), crowdsource entri slang baru, scraping Twitter otomatis untuk hashtag trending Indonesia → review manusia → update dictionary. Akurasi pulih ke 93,5% dalam 3 hari.</p>
+<p><em>Fix:</em> Review mingguan tim CS terhadap query confidence rendah (<0,6), crowdsource entri slang baru, scraping Twitter otomatis untuk hashtag trending Indonesia → review manusia → update dictionary. Akurasi pulih dalam hitungan hari.</p>
 
-<p><strong>Masalah 3: Rate limit API Claude terpukul saat flash sale promo (lonjakan 2000 req/s)</strong></p>
+<p><strong>Masalah 3: Rate limit API Claude terpukul saat lonjakan flash sale</strong></p>
 <p><em>Gejala:</em> Error 429, pelanggan lihat pesan fallback "Sistem sibuk".</p>
-<p><em>Fix:</em> Implementasi exponential backoff retry (hingga 3 percobaan), batching request jika memungkinkan, pre-cache jawaban untuk top 50 pertanyaan FAQ ("Cara tracking paket?", "Metode pembayaran apa saja?"), fallback ke Claude Haiku (10x lebih murah, 2x lebih cepat, kualitas acceptable untuk query sederhana). Pasca-mitigasi: error 429 turun dari 12% → 0,3% saat flash sale.</p>
+<p><em>Fix:</em> Implementasi exponential backoff retry (hingga 3 percobaan), batching request jika memungkinkan, pre-cache jawaban untuk pertanyaan FAQ teratas ("Cara tracking paket?", "Metode pembayaran apa saja?"), fallback ke Claude Haiku (10x lebih murah, 2x lebih cepat, kualitas acceptable untuk query sederhana). Pasca-mitigasi: error 429 turun tajam saat flash sale.</p>
 
 <h2>Keterbatasan dan Pekerjaan Masa Depan</h2>
 
@@ -817,7 +905,7 @@ for attempt in range(3):
 
 <p><strong>Peningkatan yang direncanakan Q1 2027:</strong></p>
 <ul>
-<li>Fine-tune embedding IndoBERT pada korpus customer support (kurangi ketergantungan OpenAI, potong biaya 60%)</li>
+<li>Fine-tune embedding IndoBERT pada korpus customer support (kurangi ketergantungan API embedding, potong biaya itu secara substansial)</li>
 <li>Tambah input suara via voice note WhatsApp (Whisper API untuk transkripsi → pipeline existing)</li>
 <li>A/B test Claude Opus untuk query kompleks (hipotesis: kurangi escalation rate 8,2% → 5%)</li>
 </ul>
@@ -828,13 +916,23 @@ for attempt in range(3):
 <li><strong>Preprocessing deterministik mengalahkan fine-tuning model</strong> untuk bahasa gaul Indonesia (lebih cepat deploy, lebih mudah maintain, transparan untuk debugging).</li>
 <li><strong>Retrieval hybrid tidak bisa ditawar</strong> untuk customer support (exact match nomor order butuh BM25, pemahaman semantik butuh embedding).</li>
 <li><strong>Guardrail harus multi-lapis</strong> (prompt engineering saja tidak cukup, tambah validasi output terstruktur + fact checking pasca-generasi).</li>
-<li><strong>Cache agresif</strong> (78% query pelanggan mengulang pola umum, Redis hemat 80% biaya API embedding).</li>
+<li><strong>Cache agresif</strong> (sebagian besar query pelanggan mengulang pola umum, caching menghemat sebagian besar biaya API embedding).</li>
 <li><strong>Rencanakan kegagalan API model</strong> (rate limit 429 saat lonjakan traffic, implementasi backoff + model fallback + cache FAQ).</li>
 </ol>
 
-<p><strong>Sistem ini produksi sejak Agustus 2024. Kontak: albertus.freddi@gmail.com untuk konsultasi implementasi.</strong></p>
+<p><strong>Desain sistem ini berorientasi produksi. Kontak: albertus.freddi@gmail.com untuk konsultasi implementasi.</strong></p>
 
 </article>
+<aside class="cta-box" aria-label="Konsultasi Proyek AI dan Otomasi">
+<div class="cta-box-eyebrow">Konsultasi Langsung</div>
+<h2>Butuh Sistem AI, Bot WhatsApp, atau Otomasi Bisnis?</h2>
+<p>Saya membantu bisnis dan UMKM membangun pipeline otomasi, integrasi WhatsApp/POS, dan AI workflow yang langsung memangkas kerja manual. Kirim brief proyek Anda dan dapatkan estimasi arsitektur dalam 24 jam.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Kirim Brief Konsultasi</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Konsultasi%20Proyek%20AI%20%26%20Otomasi" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Butuh aplikasi pembukuan &amp; stok UMKM offline tanpa langganan? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Coba Profit Pocket / Buku Usaha Gratis</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

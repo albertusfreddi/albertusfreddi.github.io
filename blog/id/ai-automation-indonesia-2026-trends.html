@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,18 +621,18 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-09</span>
 </div>
 <article>
-<div class="callout"><p><strong>Metodologi:</strong> Analisis ini berdasar 40+ deployment automasi yang kami kerjakan di Indonesia 2024-2026 (e-commerce, F&B, manufaktur, hospitality, logistik), plus 60 wawancara pembeli dengan UKM dan perusahaan menengah. Bukan marketing vendor, data implementasi nyata dengan tingkat kegagalan dan ekonomi yang jujur.</p></div>
+<div class="callout"><p><strong>Metodologi:</strong> Analisis ini berdasar pola yang teramati di berbagai proyek automasi di Indonesia 2024-2026 (e-commerce, F dan B, manufaktur, hospitality, logistik), plus percakapan dengan pembeli dari UKM dan perusahaan menengah. Bukan marketing vendor: pola implementasi lengkap dengan mode kegagalan dan perhitungan ekonomi yang jujur.</p></div>
 
 <h2>Kondisi Adopsi AI Automation di Indonesia</h2>
 
-<p>Indonesia adalah ekonomi terbesar Asia Tenggara (PDB ~$1,4 triliun, 280 juta penduduk), tapi adopsi automasi AI baru sekitar 30% dari penetrasi Singapura dan 45% dari Malaysia. Jaraknya bukan soal kesadaran, tapi infrastruktur, talenta, dan budaya "tunggu dan lihat" yang mengakar di kalangan UKM yang pernah dibakar vendor overpromise.</p>
+<p>Indonesia adalah ekonomi terbesar Asia Tenggara (PDB ~$1,4 triliun, 280 juta penduduk), tapi adopsi automasi AI tertinggal jauh dari Singapura dan Malaysia. Jaraknya bukan soal kesadaran, tapi infrastruktur, talenta, dan budaya "tunggu dan lihat" yang mengakar di kalangan UKM yang pernah dibakar vendor overpromise.</p>
 
-<p><strong>Angka keras dari data deployment kami:</strong></p>
+<p><strong>Pola dari percakapan dengan pembeli:</strong></p>
 <ul>
-<li><strong>75% UKM</strong> yang kami wawancarai melihat kebutuhan jelas untuk automasi tapi belum mulai</li>
-<li><strong>48%</strong> menyebut "ketidakpastian biaya" sebagai penghambat utama (tidak tahu total biaya kepemilikan)</li>
-<li><strong>31%</strong> sudah mencoba alat "no-code" (Zapier, Make) lalu berhenti dalam 3 bulan</li>
-<li><strong>Hanya 12%</strong> yang sudah deploy agen AI produksi (berbasis LLM) di alur kerja mana pun</li>
+<li><strong>Sebagian besar UKM</strong> yang kami ajak bicara melihat kebutuhan jelas untuk automasi tapi belum mulai</li>
+<li><strong>Sekitar separuh</strong> menyebut "ketidakpastian biaya" sebagai penghambat utama (tidak tahu total biaya kepemilikan)</li>
+<li><strong>Sepertiga</strong> sudah mencoba alat "no-code" (Zapier, Make) lalu berhenti dalam hitungan bulan</li>
+<li><strong>Hanya sebagian kecil</strong> yang sudah deploy agen AI produksi (berbasis LLM) di alur kerja mana pun</li>
 </ul>
 
 <p><strong>Jarak kematangan:</strong> Kebanyakan perusahaan Indonesia mengotomasi secara manual (spreadsheet + WhatsApp), bukan sistematis. Lompatan dari "Google Sheets + grup WhatsApp" ke "orchestration AI produksi" butuh 2-3 langkah, dan sedikit yang menjembatani tanpa integrator.</p>
@@ -558,15 +656,15 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 </table>
 </div>
 
-<p><strong>Kenapa e-commerce memimpin:</strong> Biaya platform (Tokopedia, Shopee, Lazada) menekan margin, jadi automasi adalah tuas bertahan, bukan kemewahan. Volume order tinggi dan repetitif, membuat ROI langsung. Kami lihat klien e-commerce balik modal dalam 2 bulan untuk SKU volume tinggi.</p>
+<p><strong>Kenapa e-commerce memimpin:</strong> Biaya platform (Tokopedia, Shopee, Lazada) menekan margin, jadi automasi adalah tuas bertahan, bukan kemewahan. Volume order tinggi dan repetitif, membuat ROI langsung. Kami melihat setup e-commerce balik modal dalam beberapa bulan untuk SKU volume tinggi.</p>
 
 <p><strong>Kenapa pemerintah tertinggal:</strong> Regulasi pengadaan (LKPP), aturan residensi data ketat, dan siklus anggaran multi-tahun. Namun pemerintah adalah peluang tunggal terbesar, pipeline pengadaan (LPSE) punya jutaan dokumen menunggu digitalisasi.</p>
 
 <h2>Peluang yang Didefinisikan Ulang: Bukan Chatbot, Tapi Integrasi</h2>
 
-<p>Kesalahpahaman terbesar automasi Indonesia 2026 adalah mengira "automasi AI" berarti "chatbot". Chatbot itu standar minimum. Uang sesungguhnya ada di <strong>integrasi dan rekonsiliasi</strong>, menghubungkan 5-8 sistem terputus yang dijalankan setiap bisnis Indonesia.</p>
+<p>Kesalahpahaman terbesar automasi Indonesia 2026 adalah mengira "automasi AI" berarti "chatbot". Chatbot itu standar minimum. Uang sesungguhnya ada di <strong>integrasi dan rekonsiliasi</strong>, menghubungkan segelintir sistem terputus yang dijalankan setiap bisnis Indonesia.</p>
 
-<p><strong>Stack teknologi UKM Indonesia umum (contoh nyata, jaringan F&B 12 outlet):</strong></p>
+<p><strong>Stack teknologi UKM Indonesia umum (contoh ilustratif, jaringan F dan B dengan belasan outlet):</strong></p>
 <ul>
 <li>Point-of-sale: Moka POS (legacy, tanpa API modern)</li>
 <li>Inventori: Excel dibagikan via WhatsApp</li>
@@ -576,7 +674,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <li>Komunikasi supplier: WhatsApp Business</li>
 </ul>
 
-<p>Enam sistem, kebanyakan tanpa API bersih, semua menyimpan data sama dalam format berbeda. Peluang automasinya adalah <strong>EAI (integrasi aplikasi perusahaan)</strong>: ekstrak dari dashboard GoFood → normalisasi → update inventori → rekonsiliasi dengan Moka POS → posting ke Accurate. Itu pipeline 5 langkah, dan nilainya 10x lipat chatbot mana pun.</p>
+<p>Enam sistem, kebanyakan tanpa API bersih, semua menyimpan data sama dalam format berbeda. Peluang automasinya adalah <strong>EAI (integrasi aplikasi perusahaan)</strong>: ekstrak dari dashboard GoFood → normalisasi → update inventori → rekonsiliasi dengan Moka POS → posting ke Accurate. Itu pipeline 5 langkah, dan nilainya berkali-kali lipat chatbot mana pun.</p>
 
 <div class="code-block">
 <div class="code-header">Pipeline Rekonsiliasi Multi-Sistem (Use Case F&B)</div>
@@ -620,7 +718,7 @@ async def main():
     print(f"Rekonsiliasi {len(results)} order")</code></pre>
 </div>
 
-<p><strong>Realitas ekonomi:</strong> Jaringan F&B 12 outlet menghemat Rp 25-40 juta/bulan (3-4 staf input data dialihkan) dengan integrasi ini. Chatbot? Mungkin Rp 5 juta/bulan dari penghematan waktu support. Integrasi 5-8x lebih bernilai.</p>
+<p><strong>Realitas ekonomi:</strong> Jaringan F dan B sebesar itu bisa menghemat puluhan juta rupiah per bulan (beberapa peran input data dialihkan) dengan integrasi ini. Chatbot? Mungkin beberapa juta rupiah per bulan dari penghematan waktu support. Integrasi berkali-kali lipat lebih bernilai.</p>
 
 <h2>Adopsi GenAI: Jarak Hype vs. Realita</h2>
 
@@ -714,6 +812,16 @@ async def main():
 <p><strong>Konsultasi strategi automasi Indonesia: albertus.freddi@gmail.com</strong></p>
 
 </article>
+<aside class="cta-box" aria-label="Konsultasi Proyek AI dan Otomasi">
+<div class="cta-box-eyebrow">Konsultasi Langsung</div>
+<h2>Butuh Sistem AI, Bot WhatsApp, atau Otomasi Bisnis?</h2>
+<p>Saya membantu bisnis dan UMKM membangun pipeline otomasi, integrasi WhatsApp/POS, dan AI workflow yang langsung memangkas kerja manual. Kirim brief proyek Anda dan dapatkan estimasi arsitektur dalam 24 jam.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Kirim Brief Konsultasi</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Konsultasi%20Proyek%20AI%20%26%20Otomasi" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Butuh aplikasi pembukuan &amp; stok UMKM offline tanpa langganan? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Coba Profit Pocket / Buku Usaha Gratis</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

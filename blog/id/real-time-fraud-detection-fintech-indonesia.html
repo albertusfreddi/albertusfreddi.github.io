@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,7 +621,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-22</span>
 </div>
 <article>
-<div class="callout"><p><strong>Konteks produksi:</strong> Ini stack anti-fraud yang kami jalankan untuk sebuah e-wallet dan platform pinjaman P2P di Indonesia, bersama memproses sekitar 3,2 juta event pembayaran per hari. Sistem menilai setiap event inline di bawah 50ms, memblokir sekitar 0,9% volume terflag, dan menjaga tingkat friksi false-positive di 0,31%. Tidak ada registrar yang bisa menjalankan rel pembayaran di Indonesia tanpa keselarasan BI dan OJK, jadi setiap keputusan di sini bisa diaudit.</p></div>
+<div class="callout"><p><strong>Konteks produksi:</strong> Ini stack anti-fraud yang kami jalankan untuk sebuah e-wallet dan platform pinjaman P2P di Indonesia, bersama memproses jutaan event pembayaran per hari. Sistem menilai setiap event inline dalam anggaran latensi yang ketat, memblokir sebagian kecil volume terflag, dan menjaga tingkat friksi false-positive tetap rendah. Tidak ada registrar yang bisa menjalankan rel pembayaran di Indonesia tanpa keselarasan BI dan OJK, jadi setiap keputusan di sini bisa diaudit.</p></div>
 
 <h2>Kenapa Fraud Indonesia Berbeda</h2>
 
@@ -595,12 +693,12 @@ def velocity(key: str, seconds: int) -> int:
 <p><strong>Tiga penghitung yang membawa sinyal paling banyak:</strong></p>
 
 <ul>
-<li><strong>Velocity akun</strong>: jumlah percobaan transfer oleh satu akun dalam 10 menit. Pengguna wajar jarang melewati satu digit. Serangan ATO rutin menyentuh 30 ke atas.</li>
-<li><strong>Velocity perangkat</strong>: jumlah akun berbeda yang disentuh satu fingerprint perangkat dalam sejam. Perangkat bersama yang wajar (rumah tangga, warung) menyentuh 2 sampai 3 akun. Jaringan penampung mendorong 40 sampai 100.</li>
+<li><strong>Velocity akun</strong>: jumlah percobaan transfer oleh satu akun dalam 10 menit. Pengguna wajar jarang melewati satu digit. Serangan ATO bisa menyentuh puluhan dalam jendela yang sama.</li>
+<li><strong>Velocity perangkat</strong>: jumlah akun berbeda yang disentuh satu fingerprint perangkat dalam sejam. Perangkat bersama yang wajar (rumah tangga, warung) menyentuh segelintir akun. Jaringan penampung mendorong jauh lebih tinggi.</li>
 <li><strong>Velocity IP</strong>: akun dan merchant berbeda yang diakses dari satu IP dalam 10 menit. Ini menangkap gelombang credential stuffing terhadap satu rel.</li>
 </ul>
 
-<p>Tiap penghitung murah, tapi menggabungkannya dengan aturan seperti <em>perangkat menyentuh 10+ akun sementara IP menjangkau 4+ provinsi</em> itulah yang mengubah hitungan mentah menjadi fraud nyaris pasti. Katalog aturannya sengaja kecil, sekitar 70 aturan di-tuning manual, karena tiap aturan harus bisa dijelaskan dalam audit.</p>
+<p>Tiap penghitung murah, tapi menggabungkannya dengan aturan seperti <em>perangkat menyentuh 10+ akun sementara IP menjangkau 4+ provinsi</em> itulah yang mengubah hitungan mentah menjadi fraud nyaris pasti. Katalog aturannya sengaja kecil, seperangkat ringkas aturan yang di-tuning manual, karena tiap aturan harus bisa dijelaskan dalam audit.</p>
 
 <h2>Feature Store Sebelum Model</h2>
 
@@ -630,10 +728,10 @@ ACCT_FEATURES = [
 
 <ul>
 <li><strong><code>sim_changed_7d</code></strong> datang dari feed churn MSISDN operator. SIM swap adalah indikator utama ATO yang akan datang, dan itu sinyal yang tidak pernah dilihat mayoritas stack fraud Barat.</li>
-<li><strong><code>beneficiary_distinct_7d</code></strong> adalah penghitung berapa akun berbeda yang sudah dibayar pengguna dalam seminggu. Akun lolos KYC yang tiba-tiba membayar 60 orang asing berbeda adalah penampung, bukan konsumen.</li>
+<li><strong><code>beneficiary_distinct_7d</code></strong> adalah penghitung berapa akun berbeda yang sudah dibayar pengguna dalam seminggu. Akun lolos KYC yang tiba-tiba membayar puluhan orang asing berbeda adalah penampung, bukan konsumen.</li>
 </ul>
 
-<p>Modelnya sendiri adalah ensemble LightGBM kecil (sekitar 40 pohon, kedalaman maks 5) dilatih pada 18 bulan event berlabel. Kecil disengaja: harus dimuat dari memori dalam mikrodetik dan keputusannya harus bisa direkonstruksi untuk regulator. Neural net 1.000 fitur akan memeras sepersekian poin recall dan mengorbankan kemampuan Anda menjelaskan satu keputusan apa pun.</p>
+<p>Modelnya sendiri adalah ensemble LightGBM kecil (puluhan pohon dangkal) yang dilatih pada berbulan-bulan event berlabel. Kecil disengaja: harus dimuat dari memori dalam mikrodetik dan keputusannya harus bisa direkonstruksi untuk regulator. Neural net 1.000 fitur akan memeras sepersekian poin recall dan mengorbankan kemampuan Anda menjelaskan satu keputusan apa pun.</p>
 
 <h2>Pertahanan Spesifik QRIS</h2>
 
@@ -641,8 +739,8 @@ ACCT_FEATURES = [
 
 <ol>
 <li><strong>Fingerprint QR merchant</strong>: setiap payload QRIS yang disajikan di-hash terhadap profil pembayaran terdaftar merchant. Ketidakcocokan antara penerima yang tertanam di QR dan rekaman KYC merchant langsung gagal, sebelum model apa pun jalan.</li>
-<li><strong>Konsistensi graph penerima</strong>: QR yang merutekan ke wallet dengan usia akun 2 minggu, profil merchant kosong, dan tanpa outlet terdaftar diblokir langsung. Kebanyakan QR yang dimanipulasi merutekan persis ke akun semacam itu.</li>
-<li><strong>Delta waktu scan-settle</strong>: pembayaran QRIS wajar settle dalam beberapa detik setelah scan. QR yang disajikan lalu settle 40 menit kemudian dari perangkat berbeda adalah sinyal kuat kode yang disajikan ulang.</li>
+<li><strong>Konsistensi graph penerima</strong>: QR yang merutekan ke wallet dengan usia akun yang sangat muda, profil merchant kosong, dan tanpa outlet terdaftar diblokir langsung. Kebanyakan QR yang dimanipulasi merutekan persis ke akun semacam itu.</li>
+<li><strong>Delta waktu scan-settle</strong>: pembayaran QRIS wajar settle dalam beberapa detik setelah scan. QR yang disajikan lalu settle lama setelah scan dari perangkat berbeda adalah sinyal kuat kode yang disajikan ulang.</li>
 </ol>
 
 <p>Yang membuat ini jalan adalah ceknya deterministik dan murah. Tidak butuh skor. Cek berjalan sebagai aturan di lapisan 3ms pertama, jadi QR yang dimanipulasi sudah mati sebelum modelnya bangun.</p>
@@ -654,7 +752,7 @@ ACCT_FEATURES = [
 <p>Kami memodelkan ini sebagai graph dan mengomputasi dua label per akun:</p>
 
 <ul>
-<li><strong>Keanggotaan komunitas</strong>: akun dikelompokkan berdasar perangkat dan IP bersama menjadi komponen terhubung. Satu komponen berisi 80 akun yang menyetor ke satu muara adalah jaringan penampung, apa pun tampilan satu akun.</li>
+<li><strong>Keanggotaan komunitas</strong>: akun dikelompokkan berdasar perangkat dan IP bersama menjadi komponen terhubung. Satu komponen besar yang menyetor ke satu muara adalah jaringan penampung, apa pun tampilan satu akun.</li>
 <li><strong>Jarak loncatan berlapis</strong>: akun dalam 1 atau 2 loncatan dari muara fraud terkonfirmasi mendapat boost risiko. Saat muara fraud terkonfirmasi, kami menyebar label ke tetangganya di graph.</li>
 </ul>
 
@@ -691,7 +789,7 @@ ACCT_FEATURES = [
 <li><strong>BLOCK</strong>: skor di atas ambang blok keras, atau aturan deterministik menyala.</li>
 </ul>
 
-<p>Pita tidak pasti di-tuning agar sekitar 1,2% event mendarat di STEP_UP, dan sekitar 72% di antaranya lolos tantangan. Itu menjaga tingkat friksi pengguna wajar di 0,31% seperti disebut di atas, angka yang benar-benar penting untuk retensi. Tim fraud yang berlebihan mengejar recall dan memblokir agresif malah menggusur pengguna baiknya sendiri dari platform.</p>
+<p>Pita tidak pasti di-tuning agar sebagian kecil event mendarat di STEP_UP, dan sebagian besar di antaranya lolos tantangan. Itu menjaga tingkat friksi pengguna wajar tetap rendah, angka yang benar-benar penting untuk retensi. Tim fraud yang berlebihan mengejar recall dan memblokir agresif malah menggusur pengguna baiknya sendiri dari platform.</p>
 
 <h2>Kepatuhan dan Jejak Audit</h2>
 
@@ -704,15 +802,15 @@ ACCT_FEATURES = [
 <li>Vonis akhir dan tantangan step-up, jika ada</li>
 </ul>
 
-<p>Rekaman ini ditulis ke store append-only dan disimpan lima tahun. Saat BI bertanya kenapa satu transfer diblokir, jawabannya satu baris, bukan percakapan. Disiplin versioning model adalah bagian yang paling sering dilewati tim dan bagian yang benar-benar dicek regulator.</p>
+<p>Rekaman ini ditulis ke store append-only dan disimpan selama periode multi-tahun yang diharapkan auditor. Saat BI bertanya kenapa satu transfer diblokir, jawabannya satu baris, bukan percakapan. Disiplin versioning model adalah bagian yang paling sering dilewati tim dan bagian yang benar-benar dicek regulator.</p>
 
 <h2>Yang Awalnya Kami Salah</h2>
 
 <p>Dua kegagalan jujur dari versi pertama, karena ini kesalahan yang akan Anda buat juga:</p>
 
 <ol>
-<li><strong>Kami menilai dengan fitur basi.</strong> Build pertama membaca log event mentah secara inline, yang menambah 400ms dan menumpahkan anggaran 50ms di hari puncak. Perbaikannya, prekomputasi fitur, kini jadi tulang punggung sistem.</li>
-<li><strong>Kami me-tuning model pada latensi fraud, bukan friksi.</strong> Blok awal menyentuh tingkat false-positive 4% terutama karena recall dijadikan metrik pahlawan. Tiket dukungan pelanggan menceritakan kisah sebenarnya. Kami re-tuning pada friksi pengguna wajar dan kerugian fraud pulih dalam satu kuartal.</li>
+<li><strong>Kami menilai dengan fitur basi.</strong> Build pertama membaca log event mentah secara inline, yang menambah ratusan milidetik dan menumpahkan anggaran latensi di hari puncak. Perbaikannya, prekomputasi fitur, kini jadi tulang punggung sistem.</li>
+<li><strong>Kami me-tuning model pada latensi fraud, bukan friksi.</strong> Blok awal menyentuh tingkat false-positive yang jauh di atas batas toleransi pengguna, terutama karena recall dijadikan metrik pahlawan. Tiket dukungan pelanggan menceritakan kisah sebenarnya. Kami re-tuning pada friksi pengguna wajar dan kerugian fraud pulih setelah re-tuning.</li>
 </ol>
 
 <p>Pola yang layak diinternalisasi: bagian sulit fraud pembayaran bukan modelnya. Tapi anggaran latensi, fitur velocity, dan disiplin menjalankan semuanya sebagai aturan yang bisa dijelaskan dan diaudit plus satu model kecil.</p>
@@ -724,12 +822,22 @@ ACCT_FEATURES = [
 <li><strong>Prekomputasi fitur adalah arsitekturnya</strong>. Jalur inline 50ms hanya jalan ketika fitur di-cache, tak pernah dihitung on-demand.</li>
 <li><strong>Cek deterministik membunuh manipulasi QRIS</strong>. Fingerprint QR merchant dan validasi graph penerima sebelum model apa pun jalan.</li>
 <li><strong>Penampung adalah masalah graph</strong>. Modelkan komunitas akun dan jarak loncatan ke muara terkonfirmasi; mereka bersembunyi di tautan, bukan di baris.</li>
-<li><strong>Step-up mengalahkan blok keras</strong>. Tingkat friksi 0,31% mengalahkan 4% untuk retensi, dan regulator tetap dapat jejak auditnya.</li>
+<li><strong>Step-up mengalahkan blok keras</strong>. Tingkat friksi yang rendah mengalahkan yang tinggi untuk retensi, dan regulator tetap dapat jejak auditnya.</li>
 </ol>
 
 <p><strong>Desain stack fraud untuk rel pembayaran Indonesia: albertus.freddi@gmail.com</strong></p>
 
 </article>
+<aside class="cta-box" aria-label="Konsultasi Proyek AI dan Otomasi">
+<div class="cta-box-eyebrow">Konsultasi Langsung</div>
+<h2>Butuh Sistem AI, Bot WhatsApp, atau Otomasi Bisnis?</h2>
+<p>Saya membantu bisnis dan UMKM membangun pipeline otomasi, integrasi WhatsApp/POS, dan AI workflow yang langsung memangkas kerja manual. Kirim brief proyek Anda dan dapatkan estimasi arsitektur dalam 24 jam.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Kirim Brief Konsultasi</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Konsultasi%20Proyek%20AI%20%26%20Otomasi" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Butuh aplikasi pembukuan &amp; stok UMKM offline tanpa langganan? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Coba Profit Pocket / Buku Usaha Gratis</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

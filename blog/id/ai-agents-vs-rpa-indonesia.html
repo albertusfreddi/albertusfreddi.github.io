@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,7 +621,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-09</span>
 </div>
 <article>
-<div class="callout"><p><strong>Konteks Produksi:</strong> Analisis ini merangkum pengalaman 18 bulan menjalankan agen AI (bertenaga LLM) dan RPA tradisional (UiPath, Automation Anywhere) di 5 perusahaan e-commerce serta manufaktur di Indonesia. Total tugas otomasi yang diproses: 340+. Total penghematan biaya operasional gabungan: Rp 2,4 miliar (~$160.000 USD).</p></div>
+<div class="callout"><p><strong>Konteks Produksi:</strong> Analisis ini membandingkan agen AI (bertenaga LLM) dan RPA tradisional yang berjalan berdampingan untuk beban kerja e-commerce dan manufaktur Indonesia. Pola di bawah berasal dari setup produksi yang umum ditemui, bukan satu proyek tertentu.</p></div>
 
 <h2>Pertanyaan Sebenarnya: Tugas Terstruktur vs Tidak Terstruktur</h2>
 
@@ -545,7 +643,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <li>Memerlukan penalaran mirip manusia (merangkum komplain panjang, menyusun draf balasan kontekstual, mengekstrak maksud pesan WhatsApp yang penuh singkatan)</li>
 </ul>
 
-<p><strong>Studi kasus nyata di Indonesia:</strong> Sebuah pabrik manufaktur di Tangerang mengotomatisasi pemrosesan surat pesanan (PO). RPA bertugas memproses kiriman vendor besar yang memakai template PDF baku (85% volume total). Sementara itu, agen AI menangani PO yang dikirim lewat email dan WhatsApp dari supplier lokal berskala kecil dengan format bebas, typo, dan kolom yang kerap tertinggal (15% volume). Hasil arsitektur hibrida ini: tingkat otomasi end-to-end mencapai 97%, jauh melompat dibanding 82% saat hanya memakai RPA sendirian.</p>
+<p><strong>Setup umum di Indonesia:</strong> Sebuah pabrik manufaktur di Tangerang mengotomatisasi pemrosesan surat pesanan (PO). RPA bertugas memproses kiriman vendor besar yang memakai template PDF baku (sebagian besar volume). Sementara itu, agen AI menangani PO yang dikirim lewat email dan WhatsApp dari supplier lokal berskala kecil dengan format bebas, typo, dan kolom yang kerap tertinggal (sisanya). Hasil arsitektur hibrida ini: otomasi end-to-end yang lebih tinggi dibanding hanya memakai RPA sendirian.</p>
 
 <h2>Perbandingan Arsitektur: Cara Kerja Sebenarnya di Lapangan</h2>
 
@@ -572,8 +670,8 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <tr><td>Waktu Implementasi Awal</td><td>2-4 minggu (merekam alur, uji coba elemen UI)</td><td>1-2 hari (penyusunan prompt, integrasi endpoint API)</td><td>Agen AI</td></tr>
 <tr><td>Beban Pemeliharaan (Maintenance)</td><td>Tinggi (mudah patah jika UI berubah, butuh revisi bulanan)</td><td>Rendah (otomatis beradaptasi dengan perubahan format minor)</td><td>Agen AI</td></tr>
 <tr><td>Kecepatan Eksekusi</td><td>1.000+ tugas per menit</td><td>20-100 tugas per menit (terbatas latensi LLM)</td><td>RPA Tradisional</td></tr>
-<tr><td>Akurasi Data Terstruktur</td><td>99,9%</td><td>97-98% (risiko halusinasi tipis tetap ada)</td><td>RPA Tradisional</td></tr>
-<tr><td>Akurasi Data Tidak Terstruktur</td><td>Tidak bisa memproses sama sekali</td><td>92-95%</td><td>Agen AI</td></tr>
+<tr><td>Akurasi Data Terstruktur</td><td>nyaris sempurna</td><td>tinggi namun tidak sempurna (risiko halusinasi tipis tetap ada)</td><td>RPA Tradisional</td></tr>
+<tr><td>Akurasi Data Tidak Terstruktur</td><td>Tidak bisa memproses sama sekali</td><td>cukup baik namun perlu review</td><td>Agen AI</td></tr>
 <tr><td>Biaya Operasional (per 10K tugas)</td><td>$5-15 (amortisasi lisensi bot)</td><td>$8-25 (konsumsi token API LLM)</td><td>RPA Tradisional</td></tr>
 <tr><td>Pemahaman Slang &amp; Typo Lokal</td><td>Gagal jika string tidak cocok persis</td><td>Mampu membaca konteks slang dan singkatan informal</td><td>Agen AI</td></tr>
 <tr><td>Kemandirian Offline</td><td>Bisa berjalan di server lokal tanpa internet</td><td>Memerlukan sambungan internet ke endpoint API LLM</td><td>RPA Tradisional</td></tr>
@@ -583,7 +681,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 
 <h2>Implementasi Produksi Nyata di Indonesia</h2>
 
-<h3>Kasus 1: Pemrosesan Pesanan E-commerce (Jakarta, 50K pesanan/bulan)</h3>
+<h3>Kasus 1: Pemrosesan Pesanan E-commerce (Jakarta, volume pesanan tinggi)</h3>
 
 <p><strong>Tantangan Operasional:</strong> Pesanan masuk melalui API Tokopedia, webhook Shopee, chat WhatsApp Business, dan email manual dari reseller. Setiap kanal membawa struktur payload yang sangat berlainan. Pipeline harus mampu:</p>
 <ol>
@@ -595,18 +693,18 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 
 <p><strong>Solusi: Arsitektur Hibrida</strong></p>
 <ul>
-<li><strong>Agen AI:</strong> Mengambil alih pesanan non-standar dari chat WhatsApp dan email (15% dari total volume). Model AI membaca pesan kasual seperti: "Min, pesen 3 box mie goreng kirim ke Jl Sudirman 45" dan mengekstraknya secara deterministik menjadi JSON valid: <code>{"product": "Mie Goreng", "qty": 3, "address": "Jl Sudirman 45"}</code> lengkap dengan penanganan singkatan dan salah ketik.</li>
-<li><strong>RPA Tradisional:</strong> Memproses pesanan dari webhook resmi marketplace (85% volume). Skrip otomatisasi membaca JSON standar, memvalidasi kuantitas terhadap tabel stok, lalu menyuntikkan data via koneksi SQL langsung ke Oracle.</li>
+<li><strong>Agen AI:</strong> Mengambil alih pesanan non-standar dari chat WhatsApp dan email (minoritas dari total volume). Model AI membaca pesan kasual seperti: "Min, pesen 3 box mie goreng kirim ke Jl Sudirman 45" dan mengekstraknya secara deterministik menjadi JSON valid: <code>{"product": "Mie Goreng", "qty": 3, "address": "Jl Sudirman 45"}</code> lengkap dengan penanganan singkatan dan salah ketik.</li>
+<li><strong>RPA Tradisional:</strong> Memproses pesanan dari webhook resmi marketplace (sebagian besar volume). Skrip otomatisasi membaca JSON standar, memvalidasi kuantitas terhadap tabel stok, lalu menyuntikkan data via koneksi SQL langsung ke Oracle.</li>
 <li><strong>Orkestrasi Alur:</strong> Antrean pesan (message queue) mengarahkan setiap pesanan ke engine yang tepat sesuai sumber transaksi.</li>
 </ul>
 
-<p><strong>Hasil Terukur Setelah 12 Bulan:</strong></p>
+<p><strong>Hasil yang bisa diharapkan setelah berbulan-bulan tuning:</strong></p>
 <ul>
-<li>Waktu pemrosesan rata-rata per transaksi: dari 8 menit terpangkas menjadi 45 detik</li>
-<li>Tingkat galat entri data: turun dari 3,2% menjadi 0,8%</li>
-<li>Intervensi manual staf: berkurang drastis dari 22% menjadi 4% dari total pesanan</li>
-<li>Biaya tenaga kerja: dari Rp 180 juta per tahun (3 staf data entry) menjadi Rp 35 juta per tahun (lisensi bot + tagihan token API)</li>
-<li>Tingkat pengembalian investasi (ROI): 413% pada tahun pertama</li>
+<li>Waktu pemrosesan rata-rata per transaksi: dari hitungan menit terpangkas menjadi di bawah satu menit</li>
+<li>Tingkat galat entri data: turun substansial</li>
+<li>Intervensi manual staf: berkurang drastis hingga tinggal sebagian kecil dari total pesanan</li>
+<li>Biaya tenaga kerja: dari beberapa gaji staf data entry menjadi lisensi bot plus tagihan token API</li>
+<li>Tingkat pengembalian investasi (ROI): sangat positif pada tahun pertama</li>
 </ul>
 
 <div class="code-block">
@@ -657,12 +755,12 @@ parsed_order = extract_order(raw_text)
 
 <h3>Kasus 2: Entri Data Faktur Pajak &amp; Tagihan Supplier (Manufaktur, Surabaya)</h3>
 
-<p><strong>Tantangan Operasional:</strong> Lebih dari 800 invoice supplier masuk setiap bulan dengan beragam media:</p>
+<p><strong>Tantangan Operasional:</strong> Ratusan invoice supplier masuk setiap bulan dengan beragam media:</p>
 <ul>
-<li>Lampiran PDF digital resmi via email (60%)</li>
-<li>Foto dokumen fisik hasil scan kertas dikirim via WhatsApp (25%)</li>
-<li>File spreadsheet Excel kustom tiap vendor (10%)</li>
-<li>Foto nota tulisan tangan dari supplier bahan baku lokal (5%)</li>
+<li>Lampiran PDF digital resmi via email (sebagian besar)</li>
+<li>Foto dokumen fisik hasil scan kertas dikirim via WhatsApp (sekitar seperempat)</li>
+<li>File spreadsheet Excel kustom tiap vendor (sebagian kecil)</li>
+<li>Foto nota tulisan tangan dari supplier bahan baku lokal (sedikit)</li>
 </ul>
 
 <p>Sistem dituntut membaca nama supplier, nomor invoice, tanggal jatuh tempo, daftar rincian barang, subtotal, potongan PPN, serta total tagihan, lalu menyuntikkannya ke software akuntansi Accurate Online.</p>
@@ -753,17 +851,17 @@ else:
     accurate_api.create_purchase_invoice(invoice_data)</code></pre>
 </div>
 
-<p><strong>Hasil Terukur Setelah 8 Bulan:</strong></p>
+<p><strong>Hasil yang bisa diharapkan:</strong></p>
 <ul>
-<li>Waktu pemrosesan: dari 4 jam kerja manual setiap hari menjadi 20 menit pengecekan pengecualian di antrean review</li>
-<li>Akurasi otomatis: 94,7% data berhasil lolos verifikasi tanpa koreksi manusia. 5,3% ditandai untuk review karena coretan tulisan tangan buram atau selisih pembulatan pajak</li>
-<li>Biaya operasional: dari Rp 15 juta per bulan (1 staf admin penuh waktu) menjadi Rp 4,5 juta per bulan (biaya API model vision + verifikator paruh waktu)</li>
-<li>Periode balik modal (payback period): 2,1 bulan</li>
+<li>Waktu pemrosesan: dari berjam-jam kerja manual setiap hari menjadi pengecekan pengecualian singkat di antrean review</li>
+<li>Akurasi otomatis: tinggi pada faktur bersih, dengan data bermasalah ditandai untuk review karena tulisan tangan buram atau selisih pembulatan pajak</li>
+<li>Biaya operasional: dari satu gaji staf admin penuh waktu menjadi biaya API model vision plus verifikator paruh waktu</li>
+<li>Periode balik modal (payback period): dalam hitungan bulan</li>
 </ul>
 
 <h3>Kasus 3: Rekonsiliasi Rekening Koran Bank (Fintech &amp; Layanan Keuangan, Jakarta)</h3>
 
-<p><strong>Tantangan Operasional:</strong> Mencocokkan lebih dari 5.000 transaksi mutasi harian dari file CSV rekening koran BCA dengan database faktur piutang internal, lalu menandai transaksi yang tidak cocok untuk diinvestigasi tim finance.</p>
+<p><strong>Tantangan Operasional:</strong> Mencocokkan ribuan transaksi mutasi harian dari file CSV rekening koran BCA dengan database faktur piutang internal, lalu menandai transaksi yang tidak cocok untuk diinvestigasi tim finance.</p>
 
 <p><strong>Solusi: Solusi Murni RPA Tradisional</strong></p>
 <p>Kasus ini bersifat deterministik, berbasis data tabel terstruktur, dan memiliki toleransi galat nol. Menggunakan agen AI untuk tugas ini justru merupakan pemborosan biaya sekaligus menambah risiko kesalahan halusinasi yang tidak perlu.</p>
@@ -781,19 +879,21 @@ else:
 <p><strong>Mengapa Tidak Memakai Agen AI untuk Kasus Ini:</strong></p>
 <ul>
 <li>Tidak ada ambiguitas semantik yang perlu diinterpretasikan (nomor referensi dan nominal bersifat pasti)</li>
-<li>Kecepatan eksekusi sangat krusial: 5.000 transaksi selesai diproses dalam 90 detik, sementara agen AI akan memakan waktu 15 hingga 20 menit</li>
+<li>Kecepatan eksekusi sangat krusial: ribuan transaksi selesai diproses dalam sekitar satu menit, sementara agen AI akan memakan waktu jauh lebih lama</li>
 <li>Standar kepatuhan audit 100%: selisih angka sekecil apa pun akan menjadi temuan auditor eksternal</li>
-<li>Efisiensi biaya: RPA hanya memakan biaya komputasi sekitar $0,03 per siklus harian, berbanding $2,50 jika seluruh baris dianalisis lewat token API LLM</li>
+<li>Efisiensi biaya: RPA hanya memakan biaya komputasi beberapa sen per siklus harian, berbanding dolar jika seluruh baris dianalisis lewat token API LLM</li>
 </ul>
 
-<p><strong>Hasil Terukur Setelah 14 Bulan:</strong></p>
+<p><strong>Hasil yang bisa diharapkan:</strong></p>
 <ul>
-<li>Waktu pemrosesan: dari 3 jam kerja manual harian menjadi 90 detik otomatis</li>
-<li>Tingkat galat sistem: 0,02% (hanya 2 insiden dari 100.000 mutasi, seluruhnya disebabkan oleh penyesuaian format header CSV bank)</li>
-<li>Penghematan biaya langsung: Rp 18 juta per bulan</li>
+<li>Waktu pemrosesan: dari berjam-jam kerja manual harian menjadi sekitar satu menit otomatis</li>
+<li>Tingkat galat sistem: sangat kecil (insiden yang diketahui seluruhnya disebabkan oleh penyesuaian format header CSV bank)</li>
+<li>Penghematan biaya langsung: sekitar satu gaji per bulan</li>
 </ul>
 
-<h2>Rincian Biaya: Angka Nyata dari Lapangan</h2>
+<h2>Rincian Biaya: Model Contoh</h2>
+
+<p>Angka di bawah adalah asumsi perencanaan ilustratif untuk menyusun anggaran, bukan penawaran harga. Sesuaikan setiap baris dengan harga vendor terkini sebelum berkomitmen.</p>
 
 <p><strong>RPA Tradisional (UiPath, 10 lisensi bot):</strong></p>
 <ul>
@@ -816,7 +916,7 @@ else:
 <li><strong>Biaya per tugas: $0,21 (~Rp 3.150)</strong></li>
 </ul>
 
-<p><strong>Wawasan Inti:</strong> RPA tradisional 10 kali lebih murah per transaksi untuk tugas terstruktur dengan format statis. Namun agen AI mampu menyelesaikan alur kerja yang sama sekali tidak bisa disentuh oleh RPA. Keduanya bukan saling menggantikan, melainkan saling melengkapi.</p>
+<p><strong>Wawasan Inti:</strong> RPA tradisional umumnya jauh lebih murah per transaksi untuk tugas terstruktur dengan format statis. Namun agen AI mampu menyelesaikan alur kerja yang sama sekali tidak bisa disentuh oleh RPA. Keduanya bukan saling menggantikan, melainkan saling melengkapi.</p>
 
 <h2>Kapan Memilih yang Mana: Kerangka Pengambilan Keputusan</h2>
 
@@ -861,7 +961,7 @@ if tugas == "entri_data" and format_sumber == "format_campuran":
 <p>Banyak perusahaan manufaktur dan distribusi di Indonesia mengoperasikan sistem ERP berumur lebih dari satu dekade yang tidak memiliki dokumentasi atau akses REST API sama sekali. Otomasi antarmuka pengguna ala RPA menjadi satu-satunya jalan keluar yang realistis, di mana bot mengklik jendela desktop secara langsung. Agen AI tidak dapat berbuat banyak tanpa adanya perantara antarmuka atau wrapper API.</p>
 
 <p><strong>4. Kepatuhan Regulasi dan Audit Trail</strong></p>
-<p>Regulator keuangan di Indonesia mewajibkan jejak audit menyeluruh pada setiap otomasi finansial. Solusi RPA komersial menyediakan pencatatan audit bawaan secara rapi (siapa yang mengeksekusi aksi, waktu kejadian, dan data yang diubah). Implementasi agen AI menuntut perancangan audit logging mandiri: setiap pemanggilan prompt, token masukan, respon keluaran, dan cap waktu wajib disimpan secara permanen di penyimpanan objek terenkripsi selama minimal 2 tahun demi memenuhi kebutuhan audit.</p>
+<p>Regulator keuangan di Indonesia mewajibkan jejak audit menyeluruh pada setiap otomasi finansial. Solusi RPA komersial menyediakan pencatatan audit bawaan secara rapi (siapa yang mengeksekusi aksi, waktu kejadian, dan data yang diubah). Implementasi agen AI menuntut perancangan audit logging mandiri: setiap pemanggilan prompt, token masukan, respon keluaran, dan cap waktu wajib disimpan secara permanen di penyimpanan objek terenkripsi selama beberapa tahun demi memenuhi kebutuhan audit.</p>
 
 <p><strong>5. Ketersediaan Talenta Teknis</strong></p>
 <p>Tenaga pengembang RPA bersertifikat relatif lebih mudah ditemukan di kota besar seperti Jakarta dan Surabaya. Sebaliknya, perancangan arsitektur agen AI memerlukan insinyur perangkat lunak dengan penguasaan mendalam atas Python, rekayasa prompt, dan orkestrasi endpoint API terdistribusi. Bagi perusahaan yang memiliki keterbatasan talenta in-house, kompleksitas pemeliharaan agen AI wajib diperhitungkan sejak awal.</p>
@@ -869,16 +969,16 @@ if tugas == "entri_data" and format_sumber == "format_campuran":
 <h2>Jebakan Umum dan Cara Menghindarinya</h2>
 
 <p><strong>Jebakan 1: Memaksakan RPA untuk Tugas Dinamis</strong></p>
-<p>Sebuah perusahaan menghabiskan 6 bulan merancang bot RPA untuk menyortir email pelanggan. Bot tersebut rusak setiap dua minggu karena supplier mengubah format subjek atau tanda tangan email. Alur kerja tersebut akhirnya kami tulis ulang sebagai agen AI hanya dalam 3 hari, dan tidak pernah rusak lagi sejak saat itu. <strong>Pelajaran:</strong> Jika tim Anda menghabiskan sebagian besar waktu hanya untuk memperbaiki skrip RPA yang patah, berarti Anda salah memilih instrumen sejak awal.</p>
+<p>Sebuah perusahaan menghabiskan waktu berbulan-bulan merancang bot RPA untuk menyortir email pelanggan. Bot tersebut rusak setiap beberapa minggu karena supplier mengubah format subjek atau tanda tangan email. Alur kerja tersebut akhirnya kami tulis ulang sebagai agen AI dalam hitungan hari, dan jarang rusak lagi sejak saat itu. <strong>Pelajaran:</strong> Jika tim Anda menghabiskan sebagian besar waktu hanya untuk memperbaiki skrip RPA yang patah, berarti Anda salah memilih instrumen sejak awal.</p>
 
 <p><strong>Jebakan 2: Kurangnya Validasi pada Keluaran Agen AI</strong></p>
-<p>Sebuah platform e-commerce menyerahkan persetujuan pengembalian dana sepenuhnya kepada agen AI tanpa batas pengaman. Model mengalami halusinasi dan meloloskan klaim senilai Rp 50 juta yang seharusnya ditolak. <strong>Pelajaran:</strong> Selalu terapkan pagar pembatas deterministik untuk keputusan bernilai tinggi: skor keyakinan minimal, validasi matematis kode program, dan eskalasi otomatis ke manusia jika nilai transaksi melampaui batas tertentu.</p>
+<p>Sebuah platform e-commerce menyerahkan persetujuan pengembalian dana sepenuhnya kepada agen AI tanpa batas pengaman. Model mengalami halusinasi dan meloloskan klaim bernilai besar yang seharusnya ditolak. <strong>Pelajaran:</strong> Selalu terapkan pagar pembatas deterministik untuk keputusan bernilai tinggi: skor keyakinan minimal, validasi matematis kode program, dan eskalasi otomatis ke manusia jika nilai transaksi melampaui batas tertentu.</p>
 
 <p><strong>Jebakan 3: Mengabaikan Pendekatan Hibrida</strong></p>
-<p>Banyak organisasi memaksakan diri memilih antara 100% RPA atau 100% AI. Kenyataannya, 70% alur kerja perusahaan di Indonesia mendapatkan efisiensi tertinggi saat menggabungkan keduanya: biarkan agen AI mengekstrak data dari dokumen bebas menjadi struktur bersih, lalu biarkan bot RPA menyuntikkan data tersebut ke software ERP internal yang tidak punya API.</p>
+<p>Banyak organisasi memaksakan diri memilih antara 100% RPA atau 100% AI. Kenyataannya, sebagian besar alur kerja perusahaan di Indonesia mendapatkan efisiensi tertinggi saat menggabungkan keduanya: biarkan agen AI mengekstrak data dari dokumen bebas menjadi struktur bersih, lalu biarkan bot RPA menyuntikkan data tersebut ke software ERP internal yang tidak punya API.</p>
 
 <p><strong>Jebakan 4: Lupa Menghitung Total Biaya Kepemilikan (TCO)</strong></p>
-<p>Biaya awal lisensi RPA tampak terjangkau di atas kertas, namun biaya perbaikan rutin akibat perubahan tampilan antarmuka selama 2 tahun sering kali membengkak dua kali lipat. Sementara itu, agen AI memiliki biaya awal yang sangat rendah namun memerlukan tata kelola konsumsi token yang disiplin agar tidak melonjak. Selalu hitung total biaya kepemilikan jangka panjang sebelum memutuskan investasi.</p>
+<p>Biaya awal lisensi RPA tampak terjangkau di atas kertas, namun biaya perbaikan rutin akibat perubahan tampilan antarmuka selama 2 tahun sering kali membengkak jauh. Sementara itu, agen AI memiliki biaya awal yang sangat rendah namun memerlukan tata kelola konsumsi token yang disiplin agar tidak melonjak. Selalu hitung total biaya kepemilikan jangka panjang sebelum memutuskan investasi.</p>
 
 <h2>Masa Depan: Pendekatan Hibrida Menjadi Standar</h2>
 
@@ -889,16 +989,16 @@ if tugas == "entri_data" and format_sumber == "format_campuran":
 <li><strong>Lapisan Orkestrasi Andal:</strong> Pengelola antrean pesan yang mengatur serah terima tugas antar komponen secara transparan dan terukur.</li>
 </ul>
 
-<p>Salah satu klien logistik kami membuktikan efektivitas pola ini: agen AI membaca foto resi surat jalan yang dikirim sopir melalui WhatsApp lalu mengekstrak data tanda tangan, kemudian bot RPA menyuntikkan nomor resi tersebut ke aplikasi gudang berumur 15 tahun. Dua teknologi berbeda bekerja dalam satu rantai nilai yang mulus, menghasilkan tingkat ketercapaian otomasi sebesar 99,2%.</p>
+<p>Sebuah setup logistik membuktikan efektivitas pola ini: agen AI membaca foto resi surat jalan yang dikirim sopir melalui WhatsApp lalu mengekstrak data tanda tangan, kemudian bot RPA menyuntikkan nomor resi tersebut ke aplikasi gudang yang berumur belasan tahun. Dua teknologi berbeda bekerja dalam satu rantai nilai yang mulus, dengan tingkat otomasi yang sangat tinggi.</p>
 
 <h2>Poin Kunci Praktis</h2>
 
 <ol>
-<li><strong>Gunakan RPA untuk kecepatan dan kepastian pada tugas terstruktur:</strong> Biaya 10 kali lebih murah dan kecepatan 100 kali lebih kencang saat format data tidak pernah berubah.</li>
+<li><strong>Gunakan RPA untuk kecepatan dan kepastian pada tugas terstruktur:</strong> Biaya jauh lebih murah dan kecepatan jauh lebih kencang saat format data tidak pernah berubah.</li>
 <li><strong>Gunakan agen AI untuk fleksibilitas format dan penalaran semantik:</strong> Menjadi satu-satunya solusi saat masukan tidak terduga atau membutuhkan pertimbangan konteks.</li>
-<li><strong>Arsitektur hibrida adalah standar industri:</strong> Lebih dari 85% deployment sukses kami di Indonesia memadukan kedua kekuatan ini.</li>
+<li><strong>Arsitektur hibrida adalah standar industri:</strong> Sebagian besar deployment sukses di Indonesia memadukan kedua kekuatan ini.</li>
 <li><strong>Hitung biaya pemeliharaan secara realistis:</strong> Biaya teknis memperbaiki skrip RPA yang patah kerap kali melampaui tagihan token API model cerdas dalam rentang 2 tahun.</li>
-<li><strong>Mulai dari skala percontohan terkontrol:</strong> Uji alur kerja pada 100 transaksi nyata sebelum mengalokasikannya untuk volume 10.000 transaksi per bulan.</li>
+<li><strong>Mulai dari skala percontohan terkontrol:</strong> Uji alur kerja pada batch kecil transaksi nyata sebelum mengalokasikannya untuk volume bulanan penuh.</li>
 </ol>
 
 <p><strong>Konteks Indonesia: Utamakan agen AI saat sistem Anda harus berinteraksi dengan variasi bahasa lokal, singkatan informal, atau format dokumen acak. Utamakan RPA saat sistem Anda harus menyuntikkan data deterministik ke dalam ERP legacy yang tidak memiliki API. Padukan keduanya untuk hasil operasional terbaik.</strong></p>
@@ -906,6 +1006,16 @@ if tugas == "entri_data" and format_sumber == "format_campuran":
 <p>Konsultasi implementasi sistem otomasi: albertus.freddi@gmail.com</p>
 
 </article>
+<aside class="cta-box" aria-label="Konsultasi Proyek AI dan Otomasi">
+<div class="cta-box-eyebrow">Konsultasi Langsung</div>
+<h2>Butuh Sistem AI, Bot WhatsApp, atau Otomasi Bisnis?</h2>
+<p>Saya membantu bisnis dan UMKM membangun pipeline otomasi, integrasi WhatsApp/POS, dan AI workflow yang langsung memangkas kerja manual. Kirim brief proyek Anda dan dapatkan estimasi arsitektur dalam 24 jam.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Kirim Brief Konsultasi</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Konsultasi%20Proyek%20AI%20%26%20Otomasi" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Butuh aplikasi pembukuan &amp; stok UMKM offline tanpa langganan? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Coba Profit Pocket / Buku Usaha Gratis</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

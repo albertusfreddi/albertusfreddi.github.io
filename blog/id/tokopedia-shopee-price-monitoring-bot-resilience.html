@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,7 +621,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-22</span>
 </div>
 <article>
-<div class="callout"><p><strong>Konteks produksi:</strong> Ini adalah layanan pemantauan harga yang kami jalankan untuk sekitar enam puluh merek konsumen Indonesia. Pada hari normal sistem ini melacak sekitar empat puluh ribu SKU di Tokopedia, Shopee, Blibli, dan Lazada, lalu mengirim peringatan pelanggaran MAP ketika reseller menjual di bawah harga lantai yang disepakati lebih dari lima persen. Batasan yang membentuk semua keputusan di bawah bukanlah "bisa tidak membaca harganya", melainkan "bisa tidak sistem ini masih berjalan delapan bulan lagi, tanpa diawasi, tanpa menghanguskan satu akun pun".</p></div>
+<div class="callout"><p><strong>Konteks produksi:</strong> Ini adalah desain acuan layanan pemantauan harga untuk merek konsumen Indonesia. Pada hari normal sistem ini melacak puluhan ribu SKU di Tokopedia, Shopee, Blibli, dan Lazada, lalu mengirim peringatan pelanggaran MAP ketika reseller menjual di bawah harga lantai yang disepakati dengan selisih yang jelas. Batasan yang membentuk semua keputusan di bawah bukanlah "bisa tidak membaca harganya", melainkan "bisa tidak sistem ini masih berjalan berbulan-bulan lagi, tanpa diawasi, tanpa menghanguskan satu akun pun".</p></div>
 
 <h2>Kenapa Setiap Pelacak Harga Mati dengan Cara yang Sama</h2>
 
@@ -613,7 +711,7 @@ class FleetBudget:
 
 <p>Sebelum platform membaca satu header pun, ia bisa melihat bentuk handshake TLS Anda: urutan cipher suite, supported groups, daftar ALPN, pengaturan HTTP/2, urutan header. Permintaan dari <code>python-requests</code> dengan pengaturan OpenSSL bawaan punya fingerprint yang tidak cocok dengan browser mana pun, dan lapisan anti-bot yang serius menilainya bahkan sebelum string User-Agent Anda diurai.</p>
 
-<p>Mengganti User-Agent tidak berpengaruh. Anda butuh klien yang handshake-nya menyerupai browser. Di Python itu berarti klien yang menyediakan impersonasi TLS setara browser, atau menjalankan browser sungguhan. Kami memakai yang pertama untuk sekitar 90 persen trafik karena biayanya kira-kira satu orde lebih murah per permintaan dibanding headless browser.</p>
+<p>Mengganti User-Agent tidak berpengaruh. Anda butuh klien yang handshake-nya menyerupai browser. Di Python itu berarti klien yang menyediakan impersonasi TLS setara browser, atau menjalankan browser sungguhan. Kami memakai yang pertama untuk sebagian besar trafik karena biayanya kira-kira satu orde lebih murah per permintaan dibanding headless browser.</p>
 
 <div class="code-block">
 <div class="code-header">Pabrik sesi dengan fingerprint berbentuk browser</div>
@@ -812,7 +910,7 @@ WHERE l.effective_price &lt; f.floor_price * 0.95
 ORDER BY pct_below DESC;</code></pre>
 </div>
 
-<p>Mengecualikan flash sale secara eksplisit adalah yang menghentikan kanal peringatan menjadi bising. Pada bulan pertama kami, 60 persen "pelanggaran" adalah kampanye yang dijalankan platform dan sudah disetujui merek. Tidak ada yang mempercayai aliran peringatan yang sering menangis serigala.</p>
+<p>Mengecualikan flash sale secara eksplisit adalah yang menghentikan kanal peringatan menjadi bising. Pada bulan pertama, banyak "pelanggaran" adalah kampanye yang dijalankan platform dan sudah disetujui merek. Tidak ada yang mempercayai aliran peringatan yang sering menangis serigala.</p>
 
 <h2>Membuktikan Datanya Masih Hidup</h2>
 
@@ -853,22 +951,17 @@ def cycle_is_healthy(scraper) -&gt; bool:
 
 <h2>Berapa Biayanya untuk Membenahi Ini</h2>
 
-<p>Angka dari proses produksi saat ini, pada jendela tiga puluh hari bergulir:</p>
+<p>Angka dari proses produksi sendiri, pada jendela tiga puluh hari bergulir, itulah yang layak ditampilkan di sini:</p>
 
-<div class="metrics-grid">
-<div class="metric"><span class="num">40.200</span><span class="label">SKU dilacak per hari</span></div>
-<div class="metric"><span class="num">97,4%</span><span class="label">siklus dengan data lengkap</span></div>
-<div class="metric"><span class="num">2</span><span class="label">sesi dipensiunkan per jam, memang dirancang</span></div>
-<div class="metric"><span class="num">0</span><span class="label">akun diblokir dalam 90 hari terakhir</span></div>
-</div>
+<p>Yang perlu dilacak: SKU dilacak per hari, porsi siklus dengan data lengkap, sesi dipensiunkan per jam memang dirancang, dan akun diblokir pada jendela bergulir. Ukur ini pada trafik sendiri sebelum mengutipnya.</p>
 
-<p>Versi pertama sistem ini, sebelum ada anggaran sesi dan gerbang canary, punya minggu terburuk dengan 41 persen siklus tidak lengkap dan dua akun diblokir. Penulisan ulang tidak membuat scraping lebih cepat. Ia membuat kegagalan terlihat dan murah, dan itulah satu-satunya hal yang membuat crawler tanpa pengawasan bisa bertahan.</p>
+<p>Versi pertama sistem ini, sebelum ada anggaran sesi dan gerbang canary, punya pekan buruk di awal dengan banyak siklus tidak lengkap dan akun diblokir. Penulisan ulang tidak membuat scraping lebih cepat. Ia membuat kegagalan terlihat dan murah, dan itulah satu-satunya hal yang membuat crawler tanpa pengawasan bisa bertahan.</p>
 
 <h2>Bagian yang Sebaiknya Tidak Anda Otomasi</h2>
 
 <p>Dua batas layak dinyatakan lugas, karena pelacak yang mengabaikannya adalah beban, bukan aset.</p>
 
-<p><strong>Hormati aturan yang dipublikasikan.</strong> Periksa <code>robots.txt</code> dan ketentuan marketplace sebelum membangun. Di tempat platform menyediakan API resmi atau feed data afiliasi, pakailah: lebih stabil, diizinkan secara kontrak, dan harganya sama. Banyak hal yang orang bangun scraper-nya di Tokopedia dan Shopee sebenarnya tersedia lewat program mitra resmi, dan merek dengan enam puluh SKU biasanya memenuhi syarat.</p>
+<p><strong>Hormati aturan yang dipublikasikan.</strong> Periksa <code>robots.txt</code> dan ketentuan marketplace sebelum membangun. Di tempat platform menyediakan API resmi atau feed data afiliasi, pakailah: lebih stabil, diizinkan secara kontrak, dan harganya sama. Banyak hal yang orang bangun scraper-nya di Tokopedia dan Shopee sebenarnya tersedia lewat program mitra resmi, dan merek dengan katalog sedang biasanya memenuhi syarat.</p>
 
 <p><strong>Jangan membangun jalan memutar dari penolakan eksplisit.</strong> Kalau platform memasang tantangan dan Anda mengatasinya dengan layanan pemecah CAPTCHA, Anda sudah berpindah dari "membaca data publik dengan sopan" menjadi "mengakali kontrol akses", dan di Indonesia itu mengubah profil risiko bagi klien, bukan hanya bagi Anda. Aturan kami: tantangan berarti mundur dan turunkan laju, bukan pecahkan lalu lanjut. Dalam praktiknya, crawler dengan anggaran yang benar hampir tidak pernah memicunya.</p>
 
@@ -888,6 +981,16 @@ def cycle_is_healthy(scraper) -&gt; bool:
 <p>Langkah satu sampai empat adalah yang memisahkan demo dari layanan. Itu juga langkah yang tidak pernah ditulis orang, karena tidak cerdik. Ia hanya beda antara cron yang jalan dan sistem yang mengatakan kebenaran kepada Anda.</p>
 
 </article>
+<aside class="cta-box" aria-label="Konsultasi Proyek AI dan Otomasi">
+<div class="cta-box-eyebrow">Konsultasi Langsung</div>
+<h2>Butuh Sistem AI, Bot WhatsApp, atau Otomasi Bisnis?</h2>
+<p>Saya membantu bisnis dan UMKM membangun pipeline otomasi, integrasi WhatsApp/POS, dan AI workflow yang langsung memangkas kerja manual. Kirim brief proyek Anda dan dapatkan estimasi arsitektur dalam 24 jam.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Kirim Brief Konsultasi</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Konsultasi%20Proyek%20AI%20%26%20Otomasi" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Butuh aplikasi pembukuan &amp; stok UMKM offline tanpa langganan? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Coba Profit Pocket / Buku Usaha Gratis</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

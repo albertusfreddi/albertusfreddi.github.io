@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Mengapa Kami Memilih Supabase Edge Functions Dibanding AWS Lambda untuk Dashboard Real-Time | Albertus Freddi</title>
-<meta name="description" content="Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, memangkas latensi API dari 450ms ke 42ms.">
+<meta name="description" content="Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, dan apa yang sebenarnya menentukan latensi API dashboard.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <meta property="og:title" content="Mengapa Kami Memilih Supabase Edge Functions Dibanding AWS Lambda untuk Dashboard Real-Time">
-<meta property="og:description" content="Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, memangkas latensi API dari 450ms ke 42ms.">
+<meta property="og:description" content="Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, dan apa yang sebenarnya menentukan latensi API dashboard.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-09-26T09:00:00+07:00">
@@ -24,12 +24,12 @@
 <meta property="og:image:alt" content="Mengapa Kami Memilih Supabase Edge Functions Dibanding AWS Lambda untuk Dashboard Real-Time">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mengapa Kami Memilih Supabase Edge Functions Dibanding AWS Lambda untuk Dashboard Real-Time">
-<meta name="twitter:description" content="Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, memangkas latensi API dari 450ms ke 42ms.">
+<meta name="twitter:description" content="Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, dan apa yang sebenarnya menentukan latensi API dashboard.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Mengapa Kami Memilih Supabase Edge Functions Dibanding AWS Lambda untuk Dashboard Real-Time","description":"Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, memangkas latensi API dari 450ms ke 42ms.","datePublished":"2026-09-26T09:00:00+07:00","dateModified":"2026-09-26T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/supabase-edge-functions-vs-aws-lambda-dashboards.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Mengapa Kami Memilih Supabase Edge Functions Dibanding AWS Lambda untuk Dashboard Real-Time","description":"Arsitektur tanpa cold-start berbasis Deno di node edge terdekat dengan pengguna Jakarta, dan apa yang sebenarnya menentukan latensi API dashboard.","datePublished":"2026-09-26T09:00:00+07:00","dateModified":"2026-09-26T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/supabase-edge-functions-vs-aws-lambda-dashboards.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,7 +621,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-09-26</span>
 </div>
 <article>
-<div class="callout"><p><strong>Konteks produksi:</strong> Ini adalah jalur baca di balik dashboard eksekutif untuk sebuah perusahaan distribusi Indonesia. Lima belas layar memanggil satu API untuk status pengiriman last-mile, throughput gudang, dan total invoice terbuka, yang disegarkan beberapa kali dalam satu jam oleh tim sales operations. Stack lama adalah Node.js di AWS Lambda di belakang API Gateway, dengan database di dalam VPC. Rata-rata butuh 450ms per permintaan dari Jakarta, kadang lebih dari satu detik ketika cold start menumpuk di atas reconnect database. Kami memindahkan jalur bacanya ke Supabase Edge Functions, dan layar yang sama sekarang kembali dalam 42ms pada p95. Ini perbandingan engineering yang jujur dari keduanya, bagian yang benar-benar menentukan latensi, dan satu hal di masing-masing sisi yang akan membuat kami pindah balik.</p></div>
+<div class="callout"><p><strong>Konteks produksi:</strong> Ini adalah jalur baca di balik dashboard eksekutif untuk sebuah perusahaan distribusi Indonesia. Lima belas layar memanggil satu API untuk status pengiriman last-mile, throughput gudang, dan total invoice terbuka, yang disegarkan beberapa kali dalam satu jam oleh tim sales operations. Stack lama adalah Node.js di AWS Lambda di belakang API Gateway, dengan database di dalam VPC. Sering merespons lambat dari Jakarta, kadang jauh lebih buruk ketika cold start menumpuk di atas reconnect database. Kami memindahkan jalur bacanya ke Supabase Edge Functions, dan layar yang sama sekarang kembali terasa lebih cepat pada p95. Ini perbandingan engineering yang jujur dari keduanya, bagian yang benar-benar menentukan latensi, dan satu hal di masing-masing sisi yang akan membuat kami pindah balik.</p></div>
 
 <h2>Perbedaan Cold Start Itu Nyata, tapi Itu Baru Separuh Cerita</h2>
 
@@ -537,14 +635,14 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 
 <p>Ketika permintaan tiba di Lambda, platform bisa menyimpan instance hangat, atau ia harus menempatkan permintaan di yang baru. Instance baru berarti microVM yang menyalakan kernel, memulai runtime, membaca handler-mu, dan baru menjalankannya. Angka tipikal untuk Node.js Lambda di luar VPC adalah ratusan milidetik; di dalam VPC sering lebih dari satu detik karena antarmuka jaringan elastis harus terpasang sebelum apa pun terjadi.</p>
 
-<p>Isolate edge function tidak menyalakan kernel dan tidak memasang antarmuka jaringan saat permintaan datang. Mereka irisan dari proses yang sedang berjalan. Efek terukur yang kami lihat adalah variabilitas antar permintaan runtuh. Di mana stack lama punya lantai menyenangkan 120ms dan lonjakan sesekali 1,4 detik, edge function duduk di pita sempit antara 30ms dan 60ms. Untuk dashboard yang dilirik orang belasan kali sehari, lonjakan itulah yang mengikis kepercayaan jauh lebih banyak daripada rata-rata, karena rata-rata menyembunyikan momen persis saat pengguna sedang menunggu.</p>
+<p>Isolate edge function tidak menyalakan kernel dan tidak memasang antarmuka jaringan saat permintaan datang. Mereka irisan dari proses yang sedang berjalan. Efek terukur yang kami lihat adalah variabilitas antar permintaan runtuh. Di mana stack lama punya lantai yang nyaman saat hangat dan lonjakan dingin sesekali, edge function duduk di pita yang jauh lebih sempit. Untuk dashboard yang dilirik orang belasan kali sehari, lonjakan itulah yang mengikis kepercayaan jauh lebih banyak daripada rata-rata, karena rata-rata menyembunyikan momen persis saat pengguna sedang menunggu.</p>
 
 <div class="comparison-table"><table>
 <thead><tr><th>Sinyal</th><th>Lambda + VPC</th><th>Edge function</th></tr></thead>
 <tbody>
-<tr><td>p50 hangat</td><td>~120ms</td><td>~38ms</td></tr>
-<tr><td>Cold start</td><td>0,9s sampai 1,4s</td><td>dapat diabaikan</td></tr>
-<tr><td>Connect database</td><td>per instance, ~150ms</td><td>pooled, ~5ms</td></tr>
+<tr><td>p50 hangat</td><td>sering 100ms+</td><td>sering di bawah 50ms</td></tr>
+<tr><td>Cold start</td><td>sering sekitar satu detik</td><td>dapat diabaikan</td></tr>
+<tr><td>Connect database</td><td>per instance, sering 100ms+</td><td>pooled, satu digit ms</td></tr>
 <tr><td>Unit deploy</td><td>function + layer + policy</td><td>satu file</td></tr>
 </tbody>
 </table></div>
@@ -641,14 +739,9 @@ CREATE POLICY org_read
 
 <h2>Mengukur Migrasi supaya Angkanya Berarti</h2>
 
-<p>Kami juga tidak memercayai klaim di judul. Sebelum memotong, kami merekam distribusi latensi endpoint lama selama seminggu, dan setelah cutover kami merekam yang baru selama seminggu, dan perbandingannya apa adanya alih-alih apa yang dijanjikan benchmark vendor.</p>
+<p>Jangan percaya klaim di judul. Sebelum memotong, rekam distribusi latensi endpoint lama selama seminggu, dan setelah cutover rekam yang baru selama seminggu, dan biarkan perbandingannya apa adanya alih-alih apa yang dijanjikan benchmark vendor.</p>
 
-<div class="metrics-grid">
-<div class="metric"><span class="num">450ms</span><span class="label">p95 API lama dari Jakarta</span></div>
-<div class="metric"><span class="num">42ms</span><span class="label">p95 API baru dari Jakarta</span></div>
-<div class="metric"><span class="num">~0ms</span><span class="label">cold-start isolate teramati</span></div>
-<div class="metric"><span class="num">6&rarr;1</span><span class="label">sumber daya yang harus selaras</span></div>
-</div>
+<p>Yang perlu dicatat untuk migrasimu sendiri: p95 API lama dari Jakarta, p95 API baru dari Jakarta, cold-start isolate yang teramati, dan jumlah sumber daya yang harus selaras. Angkamu akan berbeda; disiplin mengukur seluruh ekor dari tempat pengguna berada itulah yang bisa dipakai ulang.</p>
 
 <p>Disiplin pengukuran lebih penting daripada angka spesifiknya. Kami mengambil sampel bukan hanya mean tetapi seluruh ekor, karena kelambatan yang dirasakan dashboard hidup di ekor, dan kami mengukur dari probe di Jakarta terhadap URL produksi alih-alih dari shell di region yang sama. Jika kamu mau mengklaim perbaikan latensi, ukur end to end, dari tempat yang sama tempat penggunamu benar-benar duduk, dan rekam distribusinya, bukan satu tarikan yang beruntung.</p>
 
@@ -674,13 +767,23 @@ async def sample(url, n=200, token=None):
     }</code></pre>
 </div>
 
-<p>Probe-nya sengaja tumpul: permintaan HTTP nyata dengan header auth nyata, tanpa pemanasan yang memalsukan kasus terbaik. p95 yang dicetaknya adalah angka yang kami kutip, karena p95 adalah latensi tertinggi yang dialami pengguna sebelum mereka menyentuh ekor yang sial, dan itu jauh lebih berarti bagi pemilik produk daripada rata-rata yang tidak dirasakan siapa pun.</p>
+<p>Probe-nya sengaja tumpul: permintaan HTTP nyata dengan header auth nyata, tanpa pemanasan yang memalsukan kasus terbaik. p95 yang dicetaknya adalah angka yang layak dikutip, karena p95 adalah latensi tertinggi yang dialami pengguna sebelum mereka menyentuh ekor yang sial, dan itu jauh lebih berarti bagi pemilik produk daripada rata-rata yang tidak dirasakan siapa pun.</p>
 
 <h2>Apa yang Akan Kami Pakai Ulang dan yang Tidak</h2>
 
 <p>Kami akan memakai ulang tiga keputusan tanpa mengubahnya: pola handler tipis yang mendorong policy akses ke dalam database lewat row-level security, pooler mode transaksi, dan cache edge <code>s-maxage</code> yang meruntuhkan baca berulang. Tiga hal itulah yang sesungguhnya memikul angka latensi. Kami tidak akan menciptakan ulang jalur tulis dashboard di edge function, karena tulis butuh logika idempotensi dan kadang transaksi lebih panjang yang tidak dioptimalkan untuk model itu, dan kami tidak akan migrasi sekaligus; memotong satu layar baca pada satu waktu memberi kami radius ledakan kecil dan perbandingan jam ke jam alih-alih pertukaran besar sekaligus. Pelajaran tahan lamanya singkat: latensi serverless biasanya dua pajak dalam satu jas hujan, dan kamu hanya bisa menghapus pajak runtime setelah mengukur pajak database.</p>
 
 </article>
+<aside class="cta-box" aria-label="Konsultasi Proyek AI dan Otomasi">
+<div class="cta-box-eyebrow">Konsultasi Langsung</div>
+<h2>Butuh Sistem AI, Bot WhatsApp, atau Otomasi Bisnis?</h2>
+<p>Saya membantu bisnis dan UMKM membangun pipeline otomasi, integrasi WhatsApp/POS, dan AI workflow yang langsung memangkas kerja manual. Kirim brief proyek Anda dan dapatkan estimasi arsitektur dalam 24 jam.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Kirim Brief Konsultasi</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Konsultasi%20Proyek%20AI%20%26%20Otomasi" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Butuh aplikasi pembukuan &amp; stok UMKM offline tanpa langganan? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Coba Profit Pocket / Buku Usaha Gratis</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

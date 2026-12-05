@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards | Albertus Freddi</title>
-<meta name="description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, cutting API latency from 450ms to 42ms.">
+<meta name="description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <meta property="og:title" content="Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards">
-<meta property="og:description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, cutting API latency from 450ms to 42ms.">
+<meta property="og:description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-09-26T09:00:00+07:00">
@@ -24,12 +24,12 @@
 <meta property="og:image:alt" content="Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards">
-<meta name="twitter:description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, cutting API latency from 450ms to 42ms.">
+<meta name="twitter:description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards","description":"A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, cutting API latency from 450ms to 42ms.","datePublished":"2026-09-26T09:00:00+07:00","dateModified":"2026-09-26T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards","description":"A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.","datePublished":"2026-09-26T09:00:00+07:00","dateModified":"2026-09-26T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,7 +621,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-09-26</span>
 </div>
 <article>
-<div class="callout"><p><strong>Production context:</strong> This is the read path behind an executive dashboard for an Indonesian distribution firm. Fifteen screens poll a single API for last-mile shipment status, warehouse throughput, and open invoice totals, refreshed several times an hour by a sales operations team. The old stack was Node.js on AWS Lambda behind API Gateway, with the database in a VPC. It averaged 450ms per request from Jakarta, sometimes more than a second when a cold start stacked on top of a database reconnect. We moved the read path to Supabase Edge Functions, and the same screens now return in 42ms at p95. This is the honest engineering comparison of the two, the parts that actually decide the latency, and the one thing on each side that would make us switch back.</p></div>
+<div class="callout"><p><strong>Production context:</strong> This is the read path behind an executive dashboard for an Indonesian distribution firm. Fifteen screens poll a single API for last-mile shipment status, warehouse throughput, and open invoice totals, refreshed several times an hour by a sales operations team. The old stack was Node.js on AWS Lambda behind API Gateway, with the database in a VPC. It often responded slowly from Jakarta, sometimes much worse when a cold start stacked on top of a database reconnect. We moved the read path to Supabase Edge Functions, and the same screens now return noticeably faster at p95. This is the honest engineering comparison of the two, the parts that actually decide the latency, and the one thing on each side that would make us switch back.</p></div>
 
 <h2>The Cold Start Difference Is Real, but It Is Only Half the Story</h2>
 
@@ -537,14 +635,14 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 
 <p>When a request arrives at a Lambda, the platform can keep a warm instance ready, or it has to place the request on a new one. A new instance means a microVM that boots a kernel, starts the runtime, reads your handler, and only then runs it. The typical number for a Node.js Lambda outside a VPC is hundreds of milliseconds; inside a VPC it is often over a second because the elastic network interface has to attach before anything else.</p>
 
-<p>An edge function isolates do not boot a kernel and do not attach a network interface at request time. They are slices of a running process. The measurable effect we saw was that the request-to-request variability collapsed. Where the old stack had a pleasant 120ms floor and an occasional 1.4s spike, the edge function sits in a narrow band between 30ms and 60ms. For a dashboard that people glance at a dozen times a day, the spike is what erodes trust far more than the average, because the average hides the exact moment a user is waiting.</p>
+<p>An edge function isolates do not boot a kernel and do not attach a network interface at request time. They are slices of a running process. The measurable effect we saw was that the request-to-request variability collapsed. Where the old stack had a comfortable warm floor and occasional cold spikes, the edge function sits in a much narrower band. For a dashboard that people glance at a dozen times a day, the spike is what erodes trust far more than the average, because the average hides the exact moment a user is waiting.</p>
 
 <div class="comparison-table"><table>
 <thead><tr><th>Signal</th><th>Lambda + VPC</th><th>Edge function</th></tr></thead>
 <tbody>
-<tr><td>Warm p50</td><td>~120ms</td><td>~38ms</td></tr>
-<tr><td>Cold start</td><td>0.9s to 1.4s</td><td>negligible</td></tr>
-<tr><td>Database connect</td><td>per-instance, ~150ms</td><td>pooled, ~5ms</td></tr>
+<tr><td>Warm p50</td><td>often 100ms+</td><td>often under 50ms</td></tr>
+<tr><td>Cold start</td><td>often around a second</td><td>negligible</td></tr>
+<tr><td>Database connect</td><td>per-instance, often 100ms+</td><td>pooled, single-digit ms</td></tr>
 <tr><td>Deploy unit</td><td>function + layer + policy</td><td>one file</td></tr>
 </tbody>
 </table></div>
@@ -641,14 +739,9 @@ CREATE POLICY org_read
 
 <h2>Measuring the Migration So the Number Means Something</h2>
 
-<p>We did not trust the title claims either. Before cutting over, we recorded the old endpoint's latency distribution for a week, and after cutover we recorded the new one for a week, and the comparison is what it is rather than what a vendor benchmark promised.</p>
+<p>We did not trust title-level claims either. Before cutting over, record the old endpoint's latency distribution for a week, and after cutover record the new one for a week, and let the comparison be what it is rather than what a vendor benchmark promised.</p>
 
-<div class="metrics-grid">
-<div class="metric"><span class="num">450ms</span><span class="label">old API p95 from Jakarta</span></div>
-<div class="metric"><span class="num">42ms</span><span class="label">new API p95 from Jakarta</span></div>
-<div class="metric"><span class="num">~0ms</span><span class="label">observed isolate cold-start</span></div>
-<div class="metric"><span class="num">6&rarr;1</span><span class="label">resources to keep in agreement</span></div>
-</div>
+<p>What to record for your own migration: old API p95 from Jakarta, new API p95 from Jakarta, observed isolate cold-start, and the count of resources to keep in agreement. Your numbers will differ; the discipline of measuring the full tail from where your users sit is what transfers.</p>
 
 <p>The measurement discipline matters more than the specific numbers. We sampled not just the mean but the full tail, because a dashboard's perceived slowness lives in the tail, and we measured from a probe in Jakarta against the production URL rather than from a shell in the same region. If you are going to claim a latency improvement, measure end to end, from the same place your users actually sit, and record the distribution, not a single lucky pull.</p>
 
@@ -674,13 +767,23 @@ async def sample(url, n=200, token=None):
     }</code></pre>
 </div>
 
-<p>The probe is deliberately blunt: real HTTP requests with the real auth header, no warm-up that fakes a best case. The p95 it prints is the number we quote, because p95 is the highest latency a user experiences before they hit the unlucky tail, and it is far more meaningful to a product owner than an average nobody feels.</p>
+<p>The probe is deliberately blunt: real HTTP requests with the real auth header, no warm-up that fakes a best case. The p95 it prints is the number worth quoting, because p95 is the highest latency a user experiences before they hit the unlucky tail, and it is far more meaningful to a product owner than an average nobody feels.</p>
 
 <h2>What We Would Reuse and What We Would Not</h2>
 
 <p>We would reuse three decisions without changing them: the thin-handler pattern that pushes access policy into the database via row-level security, the transaction-mode pooler, and the <code>s-maxage</code> edge cache that collapses repeat reads. Those three are what actually carry the latency number. We would not have re-created the dashboard's write path on edge functions, because writes need idempotency logic and occasionally longer transactions that the model was not optimised for, and we would not have migrated all at once; keeping one read screen cut over at a time gave us a small blast radius and an hour-by-hour comparison instead of a big-bang swap. The durable lesson is short: serverless latency is usually two taxes in a trench coat, and you only get to remove the runtime tax once you have measured the database one.</p>
 
 </article>
+<aside class="cta-box" aria-label="Direct AI and Automation Consultation">
+<div class="cta-box-eyebrow">Direct Consultation</div>
+<h2>Need Custom AI Workflows, WhatsApp Automation, or Data Pipelines?</h2>
+<p>I build production automation systems, POS/inventory integrations, and resilient scrapers for businesses that want measurable ROI without bloated SaaS fees. Send your project brief directly for an architecture response within 24 hours.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Send Project Brief</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Consultation%20-%20AI%20%26%20Automation%20Project" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Looking for a one-time offline bookkeeping &amp; inventory app for small business? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Try Profit Pocket Free</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

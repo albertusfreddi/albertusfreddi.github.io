@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,7 +621,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-22</span>
 </div>
 <article>
-<div class="callout"><p><strong>Production context:</strong> This is the price-monitoring service we operate for around sixty Indonesian consumer brands. On a normal day it tracks roughly forty thousand SKUs across Tokopedia, Shopee, Blibli, and Lazada, and it raises a MAP-violation alert when a reseller lists below the agreed floor price by more than five percent. The constraint that shapes every decision below is not "can you read the price." It is "can this still be running in eight months, unattended, without burning a single account."</p></div>
+<div class="callout"><p><strong>Production context:</strong> This is the reference design for a price-monitoring service for Indonesian consumer brands. On a normal day it tracks tens of thousands of SKUs across Tokopedia, Shopee, Blibli, and Lazada, and it raises a MAP-violation alert when a reseller lists below the agreed floor price by a clear margin. The constraint that shapes every decision below is not "can you read the price." It is "can this still be running many months from now, unattended, without burning a single account."</p></div>
 
 <h2>Why Every Price Tracker Dies the Same Way</h2>
 
@@ -613,7 +711,7 @@ class FleetBudget:
 
 <p>Before the platform reads a single header, it can inspect the shape of your TLS handshake: cipher suite order, supported groups, ALPN list, HTTP/2 settings, header ordering. A request from <code>python-requests</code> with default OpenSSL settings has a fingerprint that matches no real browser, and a serious anti-bot layer scores it before your User-Agent string is even parsed.</p>
 
-<p>Changing the User-Agent does nothing. You need a client whose handshake matches a browser. In Python that means a client offering browser-grade TLS impersonation, or driving a real browser. We use the former for about 90 percent of traffic because it is roughly an order of magnitude cheaper per request than a headless browser.</p>
+<p>Changing the User-Agent does nothing. You need a client whose handshake matches a browser. In Python that means a client offering browser-grade TLS impersonation, or driving a real browser. We use the former for most traffic because it is roughly an order of magnitude cheaper per request than a headless browser.</p>
 
 <div class="code-block">
 <div class="code-header">Session factory with a browser-shaped fingerprint</div>
@@ -812,7 +910,7 @@ WHERE l.effective_price &lt; f.floor_price * 0.95
 ORDER BY pct_below DESC;</code></pre>
 </div>
 
-<p>Excluding flash sales explicitly is what stops the alert channel from becoming noise. In our first month, 60 percent of "violations" were platform-run campaigns the brand had already approved. Nobody trusts an alert stream that cries wolf that often.</p>
+<p>Excluding flash sales explicitly is what stops the alert channel from becoming noise. In the first month, many of the "violations" were platform-run campaigns the brand had already approved. Nobody trusts an alert stream that cries wolf that often.</p>
 
 <h2>Proving the Data Is Alive</h2>
 
@@ -853,22 +951,17 @@ def cycle_is_healthy(scraper) -&gt; bool:
 
 <h2>What It Cost Us to Get This Right</h2>
 
-<p>Numbers from the current production run, over a rolling thirty-day window:</p>
+<p>Numbers from your own production run, over a rolling thirty-day window, are what belong here:</p>
 
-<div class="metrics-grid">
-<div class="metric"><span class="num">40,200</span><span class="label">SKUs tracked per day</span></div>
-<div class="metric"><span class="num">97.4%</span><span class="label">cycles with complete data</span></div>
-<div class="metric"><span class="num">2</span><span class="label">sessions retired per hour by design</span></div>
-<div class="metric"><span class="num">0</span><span class="label">accounts banned in the last 90 days</span></div>
-</div>
+<p>What to track: SKUs tracked per day, share of cycles with complete data, sessions retired per hour by design, and accounts banned over a rolling window. Measure these on your own traffic before quoting them.</p>
 
-<p>The first version of this system, before the session budget and the canary gate, had a worst week of 41 percent incomplete cycles and two banned accounts. The rewrite did not make scraping faster. It made failure visible and cheap, which is the only thing that keeps an unattended crawler alive.</p>
+<p>The first version of this system, before the session budget and the canary gate, had a bad early week with many incomplete cycles and banned accounts. The rewrite did not make scraping faster. It made failure visible and cheap, which is the only thing that keeps an unattended crawler alive.</p>
 
 <h2>The Parts You Should Not Automate</h2>
 
 <p>Two boundaries are worth stating plainly, because a tracker that ignores them is a liability rather than an asset.</p>
 
-<p><strong>Respect the published rules.</strong> Check <code>robots.txt</code> and the marketplace's terms before you build. Where a platform offers an official API or an affiliate data feed, use it: it is more stable, it is contractually permitted, and the price is the same. Much of what people build scrapers for on Tokopedia and Shopee is available through official partner programs, and a brand with sixty SKUs usually qualifies.</p>
+<p><strong>Respect the published rules.</strong> Check <code>robots.txt</code> and the marketplace's terms before you build. Where a platform offers an official API or an affiliate data feed, use it: it is more stable, it is contractually permitted, and the price is the same. Much of what people build scrapers for on Tokopedia and Shopee is available through official partner programs, and a brand with a modest catalog usually qualifies.</p>
 
 <p><strong>Do not build around an explicit denial.</strong> If a platform deploys a challenge and you defeat it with a CAPTCHA-solving service, you have moved from "reading public data politely" to "circumventing an access control," and in Indonesia that changes the risk profile for the client, not just for you. Our rule is that a challenge means back off and reduce rate, not solve and continue. In practice, a properly budgeted crawler almost never triggers one.</p>
 
@@ -888,6 +981,16 @@ def cycle_is_healthy(scraper) -&gt; bool:
 <p>Steps one through four are what separate a demo from a service. They are also the steps nobody writes about, because they are not clever. They are just the difference between a cron job that runs and a system that tells you the truth.</p>
 
 </article>
+<aside class="cta-box" aria-label="Direct AI and Automation Consultation">
+<div class="cta-box-eyebrow">Direct Consultation</div>
+<h2>Need Custom AI Workflows, WhatsApp Automation, or Data Pipelines?</h2>
+<p>I build production automation systems, POS/inventory integrations, and resilient scrapers for businesses that want measurable ROI without bloated SaaS fees. Send your project brief directly for an architecture response within 24 hours.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Send Project Brief</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Consultation%20-%20AI%20%26%20Automation%20Project" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Looking for a one-time offline bookkeeping &amp; inventory app for small business? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Try Profit Pocket Free</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

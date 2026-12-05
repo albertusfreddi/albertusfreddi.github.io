@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>PostgreSQL Optimization for 10M+ Row Tables Under Flash-Sale Concurrency | Albertus Freddi</title>
-<meta name="description" content="From table bloat to index bloat: how partition strategies and advisory locks kept our database under 15% CPU during high-traffic events.">
+<meta name="description" content="From table bloat to index bloat: how partition strategies and advisory locks keep database CPU low during high-traffic events.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/postgresql-performance-tuning-high-concurrency-jakarta.html">
 <meta property="og:title" content="PostgreSQL Optimization for 10M+ Row Tables Under Flash-Sale Concurrency">
-<meta property="og:description" content="From table bloat to index bloat: how partition strategies and advisory locks kept our database under 15% CPU during high-traffic events.">
+<meta property="og:description" content="From table bloat to index bloat: how partition strategies and advisory locks keep database CPU low during high-traffic events.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/postgresql-performance-tuning-high-concurrency-jakarta.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-10-22T09:00:00+07:00">
@@ -24,12 +24,12 @@
 <meta property="og:image:alt" content="PostgreSQL Optimization for 10M+ Row Tables Under Flash-Sale Concurrency">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PostgreSQL Optimization for 10M+ Row Tables Under Flash-Sale Concurrency">
-<meta name="twitter:description" content="From table bloat to index bloat: how partition strategies and advisory locks kept our database under 15% CPU during high-traffic events.">
+<meta name="twitter:description" content="From table bloat to index bloat: how partition strategies and advisory locks keep database CPU low during high-traffic events.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/postgresql-performance-tuning-high-concurrency-jakarta.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/postgresql-performance-tuning-high-concurrency-jakarta.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/postgresql-performance-tuning-high-concurrency-jakarta.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"PostgreSQL Optimization for 10M+ Row Tables Under Flash-Sale Concurrency","description":"From table bloat to index bloat: how partition strategies and advisory locks kept our database under 15% CPU during high-traffic events.","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/postgresql-performance-tuning-high-concurrency-jakarta.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"PostgreSQL Optimization for 10M+ Row Tables Under Flash-Sale Concurrency","description":"From table bloat to index bloat: how partition strategies and advisory locks keep database CPU low during high-traffic events.","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/postgresql-performance-tuning-high-concurrency-jakarta.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -315,6 +315,104 @@ td {
   height: auto;
 }
 
+.cta-box {
+  margin: 3rem 0 1rem;
+  padding: 1.75rem;
+  border: 1px solid rgba(209, 22, 26, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(209, 22, 26, 0.08), rgba(26, 26, 26, 0.92));
+}
+
+.cta-box-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.cta-box h2 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--cream);
+  margin-bottom: 0.75rem;
+}
+
+.cta-box p {
+  font-size: 0.96875rem;
+  line-height: 1.65;
+  color: #d4cfc7;
+  margin-bottom: 1.25rem;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cta-btn-primary,
+.cta-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.cta-btn-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.cta-btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.cta-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  border: 1px solid var(--border);
+}
+
+.cta-btn-secondary:hover {
+  border-color: var(--accent);
+}
+
+.cta-sub-link {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.cta-sub-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .cta-box {
+    padding: 1.25rem;
+  }
+
+  .cta-btn-primary,
+  .cta-btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 3rem 1.5rem;
@@ -523,7 +621,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 <span>2026-10-22</span>
 </div>
 <article>
-<div class="callout"><p><strong>Production context:</strong> This is the database layer for an Indonesian e-commerce marketplace that runs a flash sale every Friday at 18:00 WIB. The order table and the payment ledger each pass ten million rows, and checkout traffic spikes from a few hundred requests a second to several thousand in the first ninety seconds. The hard targets we hold to on sale night: checkout p95 under 120ms, database CPU under 15 percent, and zero deadlocks from inventory contention.</p></div>
+<div class="callout"><p><strong>Production context:</strong> This is the database layer for an Indonesian e-commerce marketplace that runs a flash sale every Friday at 18:00 WIB. The order table and the payment ledger each hold millions of rows, and checkout traffic spikes from hundreds of requests a second to thousands in the first minute or so. The targets we hold to on sale night: low checkout p95, low database CPU, and no deadlocks from inventory contention.</p></div>
 
 <h2>The Real Bottleneck Is a Hot Row, Not a Slow Query</h2>
 
@@ -599,7 +697,7 @@ WHERE product_id = 123
 RETURNING stock;</code></pre>
 </div>
 
-<p>If the <code>UPDATE</code> returns zero rows, the seller is out of stock and you decline the order. No <code>SELECT</code>, no open transaction, no application-level lock hold. PostgreSQL guarantees the read-check-write is atomic, so two requests cannot both decrement the same unit of stock. This one change removed roughly ninety percent of the contention on <code>inventory</code> on the very next sale.</p>
+<p>If the <code>UPDATE</code> returns zero rows, the seller is out of stock and you decline the order. No <code>SELECT</code>, no open transaction, no application-level lock hold. PostgreSQL guarantees the read-check-write is atomic, so two requests cannot both decrement the same unit of stock. This one change removed most of the contention on <code>inventory</code> on the very next sale.</p>
 
 <p>Two details make this safe. First, add <code>lock_timeout</code> as a session or role default so no request waits forever; a short timeout that fails fast is far better for a flash sale than a request that hangs:</p>
 
@@ -676,7 +774,7 @@ CREATE TABLE payment_ledger_2026_11
   WITH (pages_per_range = 32);</code></pre>
 </div>
 
-<p>BRIN is fast for range scans over physically correlated data and cheap to maintain under heavy inserts. It is the right tool exactly when rows arrive roughly in order and you query by ranges of that column. Lower <code>pages_per_range</code> gives more precision at a slightly larger index; 32 is a good starting point for a monthly-partitioned ledger. The index footprint on our ledger dropped by 88 percent after the swap, and the small index stays resident in cache instead of thrashing disk.</p>
+<p>BRIN is fast for range scans over physically correlated data and cheap to maintain under heavy inserts. It is the right tool exactly when rows arrive roughly in order and you query by ranges of that column. Lower <code>pages_per_range</code> gives more precision at a slightly larger index; 32 is a good starting point for a monthly-partitioned ledger. The index footprint on our ledger dropped sharply after the swap, and the small index stays resident in cache instead of thrashing disk.</p>
 
 <h2>Rule 5: Tune Autovacuum and Memory So the Table Stops Growing</h2>
 
@@ -723,16 +821,9 @@ server_reset_query = DISCARD ALL</code></pre>
 
 <p>This works because none of the earlier fixes rely on a transaction spanning multiple statements. Once <code>DISCARD ALL</code> resets state between clients, a pooled backend is safe to reuse. Pair this with <code>max_connections</code> left at a sane number on PostgreSQL itself, and the "too many clients already" error stops appearing.</p>
 
-<h2>What We Measure in Production</h2>
+<h2>What to Measure in Production</h2>
 
-<p>After all six changes, these are the numbers that matter on a sale night, and the one query we watch to keep them there:</p>
-
-<div class="metrics-grid">
-<div class="metric"><span class="num">2.8s &rarr; 120ms</span><span class="label">checkout p95 during the sale spike</span></div>
-<div class="metric"><span class="num">15%</span><span class="label">peak database CPU on sale night</span></div>
-<div class="metric"><span class="num">88%</span><span class="label">smaller ledger index footprint with BRIN</span></div>
-<div class="metric"><span class="num">0/hr</span><span class="label">deadlocks from inventory contention</span></div>
-</div>
+<p>After all six changes, these are the signals that matter on a sale night: checkout p95 during the spike, peak database CPU, ledger index footprint with BRIN, and deadlocks from inventory contention. Record your own baseline before tuning so the comparison is honest.</p>
 
 <div class="comparison-table">
 <table>
@@ -763,6 +854,16 @@ LIMIT 10;</code></pre>
 <p>Everything above is reversible, observable, and tuned to a real workload rather than copied from a benchmark. Apply them in order: measure, remove the lock hold, claim rows without blocking, partition the ledgers, shrink the time index, and only then adjust autovacuum and memory. The database that survives a flash sale is not the one with the most aggressive settings, it is the one that never held a lock longer than it had to.</p>
 
 </article>
+<aside class="cta-box" aria-label="Direct AI and Automation Consultation">
+<div class="cta-box-eyebrow">Direct Consultation</div>
+<h2>Need Custom AI Workflows, WhatsApp Automation, or Data Pipelines?</h2>
+<p>I build production automation systems, POS/inventory integrations, and resilient scrapers for businesses that want measurable ROI without bloated SaaS fees. Send your project brief directly for an architecture response within 24 hours.</p>
+<div class="cta-actions">
+<a href="https://albertusfreddi.github.io/#contact" class="cta-btn-primary">Send Project Brief</a>
+<a href="mailto:albertus.freddi@gmail.com?subject=Consultation%20-%20AI%20%26%20Automation%20Project" class="cta-btn-secondary">Email: albertus.freddi@gmail.com</a>
+</div>
+<div class="cta-sub-link">Looking for a one-time offline bookkeeping &amp; inventory app for small business? <a href="https://albertusfreddi.gumroad.com/l/profit-pocket-free" target="_blank" rel="noopener">Try Profit Pocket Free</a></div>
+</aside>
 </main>
 <footer>
 <p>&copy; 2026 Albertus Freddi · <a href="mailto:albertus.freddi@gmail.com">albertus.freddi@gmail.com</a></p>

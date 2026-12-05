@@ -13,6 +13,48 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/"/>
   </url>
   <url>
+    <loc>https://albertusfreddi.github.io/blog/en/ai-workflow-automation-roi-indonesia.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-workflow-automation-roi-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-workflow-automation-roi-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/ai-workflow-automation-roi-indonesia.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-workflow-automation-roi-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-workflow-automation-roi-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/kasir-pos-inventory-sync-umkm-indonesia.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/kasir-pos-inventory-sync-umkm-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/kasir-pos-inventory-sync-umkm-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/kasir-pos-inventory-sync-umkm-indonesia.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/kasir-pos-inventory-sync-umkm-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/kasir-pos-inventory-sync-umkm-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/whatsapp-umkm-order-automation-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/whatsapp-umkm-order-automation-indonesia.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/whatsapp-umkm-order-automation-indonesia.html"/>
+  </url>
+  <url>
     <loc>https://albertusfreddi.github.io/blog/en/document-processing-automation-indonesia.html</loc>
     <lastmod>2026-10-24</lastmod>
     <priority>0.8</priority>
@@ -83,6 +125,160 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/tokopedia-shopee-price-monitoring-bot-resilience.html"/>
   </url>
   <url>
+    <loc>https://albertusfreddi.github.io/blog/en/selenium-playwright-indonesia-websites.html</loc>
+    <lastmod>2026-10-20</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/selenium-playwright-indonesia-websites.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/selenium-playwright-indonesia-websites.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/selenium-playwright-indonesia-websites.html</loc>
+    <lastmod>2026-10-20</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/selenium-playwright-indonesia-websites.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/selenium-playwright-indonesia-websites.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/ecommerce-price-monitoring-indonesia.html</loc>
+    <lastmod>2026-10-19</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ecommerce-price-monitoring-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ecommerce-price-monitoring-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/ecommerce-price-monitoring-indonesia.html</loc>
+    <lastmod>2026-10-19</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ecommerce-price-monitoring-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ecommerce-price-monitoring-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/scraping-public-data-indonesia.html</loc>
+    <lastmod>2026-10-18</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/scraping-public-data-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/scraping-public-data-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/scraping-public-data-indonesia.html</loc>
+    <lastmod>2026-10-18</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/scraping-public-data-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/scraping-public-data-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/python-scraping-respect-robots-txt.html</loc>
+    <lastmod>2026-10-17</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/python-scraping-respect-robots-txt.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/python-scraping-respect-robots-txt.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/python-scraping-respect-robots-txt.html</loc>
+    <lastmod>2026-10-17</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/python-scraping-respect-robots-txt.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/python-scraping-respect-robots-txt.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/web-scraping-legal-indonesia-2026.html</loc>
+    <lastmod>2026-10-16</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/web-scraping-legal-indonesia-2026.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/web-scraping-legal-indonesia-2026.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/web-scraping-legal-indonesia-2026.html</loc>
+    <lastmod>2026-10-16</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/web-scraping-legal-indonesia-2026.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/web-scraping-legal-indonesia-2026.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html</loc>
+    <lastmod>2026-10-15</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-recruitment-screening-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/ai-recruitment-screening-indonesia.html</loc>
+    <lastmod>2026-10-15</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-recruitment-screening-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/how-i-cut-hotel-checkin-time-60-percent.html</loc>
+    <lastmod>2026-10-14</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/how-i-cut-hotel-checkin-time-60-percent.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/how-i-cut-hotel-checkin-time-60-percent.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/how-i-cut-hotel-checkin-time-60-percent.html</loc>
+    <lastmod>2026-10-14</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/how-i-cut-hotel-checkin-time-60-percent.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/how-i-cut-hotel-checkin-time-60-percent.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/voice-ai-indonesian-language.html</loc>
+    <lastmod>2026-10-14</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/voice-ai-indonesian-language.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/voice-ai-indonesian-language.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/voice-ai-indonesian-language.html</loc>
+    <lastmod>2026-10-14</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/voice-ai-indonesian-language.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/voice-ai-indonesian-language.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/inventory-management-automation-indonesia.html</loc>
+    <lastmod>2026-10-13</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/inventory-management-automation-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/inventory-management-automation-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/inventory-management-automation-indonesia.html</loc>
+    <lastmod>2026-10-13</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/inventory-management-automation-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/inventory-management-automation-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/email-automation-jakarta-businesses.html</loc>
+    <lastmod>2026-10-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/email-automation-jakarta-businesses.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/email-automation-jakarta-businesses.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/email-automation-jakarta-businesses.html</loc>
+    <lastmod>2026-10-12</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/email-automation-jakarta-businesses.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/email-automation-jakarta-businesses.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/cost-roi-ai-automation-indonesia.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/cost-roi-ai-automation-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/cost-roi-ai-automation-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/cost-roi-ai-automation-indonesia.html</loc>
+    <lastmod>2026-10-11</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/cost-roi-ai-automation-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/cost-roi-ai-automation-indonesia.html"/>
+  </url>
+  <url>
     <loc>https://albertusfreddi.github.io/blog/en/ai-agents-vs-rpa-indonesia.html</loc>
     <lastmod>2026-10-09</lastmod>
     <priority>0.8</priority>
@@ -109,6 +305,20 @@
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-automation-indonesia-2026-trends.html"/>
     <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-automation-indonesia-2026-trends.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/python-automation-scripts-jakarta-startups.html</loc>
+    <lastmod>2026-10-08</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/python-automation-scripts-jakarta-startups.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/python-automation-scripts-jakarta-startups.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/python-automation-scripts-jakarta-startups.html</loc>
+    <lastmod>2026-10-08</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/python-automation-scripts-jakarta-startups.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/python-automation-scripts-jakarta-startups.html"/>
   </url>
   <url>
     <loc>https://albertusfreddi.github.io/blog/en/chatbot-whatsapp-business-indonesia.html</loc>
@@ -139,6 +349,20 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/fastapi-microservices-docker-swarm-indonesia.html"/>
   </url>
   <url>
+    <loc>https://albertusfreddi.github.io/blog/en/telegram-ops-alert-bot-serverless-python.html</loc>
+    <lastmod>2026-10-04</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/telegram-ops-alert-bot-serverless-python.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/telegram-ops-alert-bot-serverless-python.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/telegram-ops-alert-bot-serverless-python.html</loc>
+    <lastmod>2026-10-04</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/telegram-ops-alert-bot-serverless-python.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/telegram-ops-alert-bot-serverless-python.html"/>
+  </url>
+  <url>
     <loc>https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html</loc>
     <lastmod>2026-10-02</lastmod>
     <priority>0.8</priority>
@@ -151,6 +375,34 @@
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html"/>
     <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/automated-seo-content-pipeline-without-spam.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/iot-energy-monitoring-hospitality-bali-jakarta.html</loc>
+    <lastmod>2026-10-01</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/iot-energy-monitoring-hospitality-bali-jakarta.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/iot-energy-monitoring-hospitality-bali-jakarta.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/iot-energy-monitoring-hospitality-bali-jakarta.html</loc>
+    <lastmod>2026-10-01</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/iot-energy-monitoring-hospitality-bali-jakarta.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/iot-energy-monitoring-hospitality-bali-jakarta.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/en/why-whatsapp-bots-fail-indonesia.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/why-whatsapp-bots-fail-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/why-whatsapp-bots-fail-indonesia.html"/>
+  </url>
+  <url>
+    <loc>https://albertusfreddi.github.io/blog/id/why-whatsapp-bots-fail-indonesia.html</loc>
+    <lastmod>2026-09-30</lastmod>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/why-whatsapp-bots-fail-indonesia.html"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/why-whatsapp-bots-fail-indonesia.html"/>
   </url>
   <url>
     <loc>https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html</loc>
