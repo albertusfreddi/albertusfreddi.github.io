@@ -1,12 +1,12 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-  <meta name="cba-api-base" content="https://opponents-looksmart-villas-mechanism.trycloudflare.com" />
+  <meta name="cba-api-base" content="https://gained-maintaining-pending-arc.trycloudflare.com" />
   <meta name="cba-login-url" content="/games/akun/" />
   <meta name="cba-require-login" content="true" />
-  <title>By One Vote 3D — Simulasi Dewan Kota Pelabuhan</title>
+  <title>By One Vote 3D � Simulasi Dewan Kota Pelabuhan</title>
   <link rel="manifest" href="/games/vote/manifest.webmanifest" />
   <link rel="stylesheet" href="/games/vote/style.css" />
   <script src="/games/akun/api-config.js"></script>
@@ -15,13 +15,13 @@
   <canvas id="cityViewport" aria-label="Kota Pelabuhan 3D"></canvas>
 
   <header class="hud-top">
-    <div class="pill"><a href="/">← Hub</a></div>
+    <div class="pill"><a href="/">? Hub</a></div>
     <div class="pill" id="hudWeek">Pekan 1/5</div>
     <div class="pill gold" id="hudKas">Kas $110</div>
     <div class="pill seats" id="hudSeats">Kursi 2/5</div>
-    <button id="toggleDeskBtn" class="pill btn-pill desk-pill" type="button">👁 Kota 3D</button>
-    <button id="soundBtn" class="pill btn-pill" type="button">🔊</button>
-    <button id="saveBtn" class="pill btn-pill" type="button">💾</button>
+    <button id="toggleDeskBtn" class="pill btn-pill desk-pill" type="button">?? Kota 3D</button>
+    <button id="soundBtn" class="pill btn-pill" type="button">??</button>
+    <button id="saveBtn" class="pill btn-pill" type="button">??</button>
     <div id="syncBadge" class="pill hide-mobile" style="font-size:.74rem">Tersimpan</div>
   </header>
 
@@ -32,22 +32,22 @@
       <div class="d-badge"><strong>Bukit</strong><div class="d-val" id="valBukit">50%</div><div class="d-bar"><div id="barBukit" class="d-fill" style="width:50%"></div></div></div>
     </div>
 
-    <div class="council-bar" title="5 Kursi Dewan Kota — Butuh 3/5 untuk menang!">
+    <div class="council-bar" title="5 Kursi Dewan Kota � Butuh 3/5 untuk menang!">
       <span class="council-lbl">DEWAN (3/5):</span>
       <div id="councilSeats" style="display:flex;gap:5px"></div>
     </div>
   </div>
 
   <!-- Floating Reopen Bar when Mayor's Desk is minimized to inspect the 3D City! -->
-  <button id="reopenDeskBtn" class="reopen-desk-btn" type="button">▲ Buka Koran &amp; Keputusan Wali Kota</button>
+  <button id="reopenDeskBtn" class="reopen-desk-btn" type="button">? Buka Koran &amp; Keputusan Wali Kota</button>
 
   <section id="mayorDesk" class="desk">
     <div class="desk-bar">
-      <span>📋 MEJA SIDANG WALI KOTA (Geser Kota 3D untuk Memutar!)</span>
-      <button id="minDeskBtn" class="min-desk-btn" type="button">▼ Lihat Kota 3D</button>
+      <span>?? MEJA SIDANG WALI KOTA (Geser Kota 3D untuk Memutar!)</span>
+      <button id="minDeskBtn" class="min-desk-btn" type="button">? Lihat Kota 3D</button>
     </div>
     <div class="paper-card">
-      <div id="newsEdition" class="news-tag">KORAN PELABUHAN • PEKAN 1</div>
+      <div id="newsEdition" class="news-tag">KORAN PELABUHAN � PEKAN 1</div>
       <div id="newsHeadline" class="headline">Memuat berita kota...</div>
       <div class="adv-row">
         <div id="advAvatar" class="adv-avatar"></div>
@@ -63,7 +63,7 @@
       <div class="news-tag" style="color:#0369A1">KEPUTUSAN WALI KOTA</div>
       <div id="choicesCol" class="choices-col"></div>
       <div class="district-outreach">
-        <label for="outreachDistrict">Temu warga · $18 · +7 dukungan</label>
+        <label for="outreachDistrict">Temu warga � $18 � +7 dukungan</label>
         <select id="outreachDistrict">
           <option value="dermaga">Dermaga</option>
           <option value="pasar">Pasar</option>
@@ -77,8 +77,8 @@
   <div id="endModal" class="end-modal" role="dialog" aria-label="Hasil Sidang">
     <div class="end-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <a href="/" class="pill" style="text-decoration:none;height:34px">← Hub</a>
-        <button id="closeEndBtn" class="close-end-btn" type="button">✕ Tutup</button>
+        <a href="/" class="pill" style="text-decoration:none;height:34px">? Hub</a>
+        <button id="closeEndBtn" class="close-end-btn" type="button">? Tutup</button>
       </div>
       <h2 id="endTitle">Hasil Sidang</h2>
       <p id="endDesc"></p>

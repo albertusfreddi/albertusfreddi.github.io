@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101d27">
-  <meta name="cba-api-base" content="https://opponents-looksmart-villas-mechanism.trycloudflare.com">
+  <meta name="cba-api-base" content="https://gained-maintaining-pending-arc.trycloudflare.com">
   <meta name="cba-login-url" content="/games/akun/">
   <meta name="cba-require-login" content="true">
   <title>Rakit Langit</title>
@@ -17,7 +17,7 @@
   <main class="layout">
     <section class="field" aria-label="Arena 3D">
       <canvas id="arena" tabindex="0" aria-label="Arena duel. Gunakan panah untuk mengarahkan pion dan Spasi untuk mengisi daya."></canvas>
-      <div class="field-hud"><span id="location">Tambak Senja</span><div class="wind-gauge"><span>ANGIN</span><strong id="wind">Tenang</strong><span id="wind-arrow" aria-hidden="true">◆</span></div></div>
+      <div class="field-hud"><span id="location">Tambak Senja</span><div class="wind-gauge"><span>ANGIN</span><strong id="wind">Tenang</strong><span id="wind-arrow" aria-hidden="true">?</span></div></div>
       <div id="pion-labels" aria-hidden="true"><span></span><span></span></div>
       <div id="fighters" class="fighters"></div>
       <button id="focus-pion" type="button" aria-pressed="false">Fokus pion</button>
@@ -51,13 +51,13 @@
           <label class="sr-only" for="gear">Item taktis</label><select id="gear" class="sr-only" tabindex="-1"></select>
           <div id="gear-deck" aria-label="Item taktis"></div><p id="gear-info">Tanpa item taktis</p></div>
         <div class="aim-controls">
-          <label>Sudut <output id="angle-val" for="angle">46°</output><input id="angle" type="range" min="12" max="83" value="46"></label>
+          <label>Sudut <output id="angle-val" for="angle">46�</output><input id="angle" type="range" min="12" max="83" value="46"></label>
           <label>Geser <output id="move-val" for="move">0 m</output><input id="move" type="range" min="-3" max="3" step=".5" value="0"></label>
           <label class="power-control">Daya <output id="power-val" for="power">63%</output><input id="power" type="range" min="15" max="100" value="63"></label>
         </div>
         <div class="actions fire-actions"><button id="charge" type="button" class="primary">Tahan dan lepas</button><button id="fire">Lontarkan</button><button id="pass">Lewati</button></div>
       </fieldset>
-      <p class="help">Dekati peti dengan geser pion. ↑ ↓ atur sudut · ← → geser · 1–3 pilih amunisi · Spasi tahan dan lepas.</p>
+      <p class="help">Dekati peti dengan geser pion. ? ? atur sudut � ? ? geser � 1�3 pilih amunisi � Spasi tahan dan lepas.</p>
       <p id="status" role="status"></p>
     </section>
   </main>
