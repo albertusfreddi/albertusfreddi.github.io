@@ -1,0 +1,23 @@
+.career-toggle { position: fixed; right: max(.45rem, env(safe-area-inset-right)); top: 42%; z-index: 999; border: 1px solid #6dafa9; border-radius: 2rem; background: #102b2b; color: #e5fffa; padding: .55rem .65rem; font: 700 .76rem system-ui; cursor: pointer; }
+.career-panel { color-scheme: dark; box-sizing: border-box; width: min(35rem, calc(100% - 1rem)); max-height: 88dvh; border: 1px solid #5aa39b; border-radius: 1rem; padding: 1.15rem; background: #142827; color: #e4f5e9; font: .9rem/1.45 system-ui; overflow: auto; }
+.career-panel::backdrop { background: #071213bc; }
+.career-panel h2, .career-panel h3 { margin: .5rem 0; }
+.career-panel p { margin: .5rem 0; }
+.career-panel form { float: right; }
+.career-panel progress { display: block; width: 100%; accent-color: #75d6a7; }
+.career-panel input, .career-panel select, .career-panel button { color: inherit; background: #23433e; border: 1px solid #60978b; border-radius: .4rem; padding: .4rem .55rem; font: inherit; }
+.career-panel input { max-width: 100%; box-sizing: border-box; }
+.career-panel button { cursor: pointer; }
+.career-panel button:disabled { cursor: default; color: #a8bdb4; border-color: #395d53; }
+.career-panel button[aria-pressed=true] { background: #307765; }
+.career-panel button[data-tier="1"]:not(:disabled) { border-color: #cc936c; }
+.career-panel button[data-tier="2"]:not(:disabled) { border-color: #b7d4e6; }
+.career-panel button[data-tier="3"]:not(:disabled) { border-color: #e8bf60; }
+.career-panel button[data-tier="4"]:not(:disabled) { border-color: #a9a5f5; }
+.career-panel button[data-tier="5"]:not(:disabled) { border-color: #efa5cb; }
+.career-actions, .career-items { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.career-collection-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.35rem; }
+.career-items.career-item-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr)); gap:.45rem; }
+.career-item-grid button { display:grid; grid-template-rows:auto auto 1fr; gap:.25rem; text-align:left; line-height:1.25; }
+.career-item-grid button small { color:#b7d9ce; font-size:.76rem; }
+.avatar-inventory-icon { display:block; border:1px solid #856e55; border-radius:.4rem; width:100%; min-height:2.25rem; aspect-ratio:1; background:#172a36 url('/games/langit/avatar-items.webp') var(--item-col) var(--item-row)/400% 200%; }
