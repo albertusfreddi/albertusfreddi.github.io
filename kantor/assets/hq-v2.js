@@ -17,10 +17,20 @@
   const TAB_META = {
     overview: ['Beranda', ''],
     board: ['Tugas', 'Keputusan pemilik, papan antrean kerja, dan perintah langsung'],
-    chat: ['Chat Agen Paperclip', 'Percakapan & aktivitas live semua agen Codex / AGY'],
+    catatan: ['Catatan', ''],
+    screenshot: ['Screenshot', ''],
+    kalender: ['Kalender', ''],
+    chat: ['Agent · Chat Paperclip', 'Percakapan & aktivitas live semua agen Codex / AGY'],
+    buku: ['Buku', ''],
+    uang: ['Uang', ''],
+    habit: ['Habit', ''],
+    target: ['Target', ''],
+    review: ['Review mingguan', ''],
     business: ['Peta Bisnis', 'Posisi lini usaha & anggaran PT Connect Base Asia'],
     media: ['Media & Konten', 'YouTube Katolik Lumen Fidei, semua akun sosmed, & Clipping'],
     org: ['Organisasi AI', 'Status Paperclip Workforce (45 agen / 6 CEO) & routing model'],
+    sampah: ['Sampah', ''],
+    setelan: ['Setelan & backup', ''],
   };
   let paperclipChat = null;
 

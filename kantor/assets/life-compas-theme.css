@@ -462,6 +462,95 @@ body.theme-dark .exec-card {
   .lc-qb-pills { display: none; }
 }
 
+/* Life Compas Module Components (Catatan, Screenshot, Buku, Uang, Habit, Target, Review) */
+.lc-nav-badge{margin-left:auto;font-size:11px;color:var(--ink-muted);font-weight:600}
+.lc-nav-badge:empty{display:none}
+.lc-nav-sep{height:1px;background:var(--border);margin:8px 6px}
+.lc-qb-pills button{cursor:pointer;border:0;background:transparent;color:var(--ink-muted);padding:5px 9px;border-radius:999px;font:600 12px system-ui}
+.lc-qb-pills button.is-on{background:var(--bg-muted);color:var(--ink)}
+.lc-kpi-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.lc-kpi-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.lc-kpi-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;display:grid;gap:4px}
+.lc-kpi-card:hover{border-color:var(--border-strong)}
+.lc-kpi-lbl{font-size:12px;color:var(--ink-muted)}
+.lc-kpi-val{font-size:21px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.lc-kpi-sub{font-size:11.5px;color:var(--ink-dim)}
+.is-green{color:#4ade80!important}
+.lc-cnt{font-size:12px;color:var(--ink-muted);font-weight:500;margin-left:4px}
+.lc-bento-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.lc-quick-tile{display:flex;align-items:center;justify-content:space-between;padding:14px 16px!important;cursor:pointer;color:var(--ink);font:600 13.5px system-ui;text-align:left}
+.lc-quick-tile span{color:var(--ink-muted)}
+.lc-ideas-list{display:grid;gap:8px}
+.lc-idea-card{display:grid;gap:3px;text-align:left;cursor:pointer;background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.lc-idea-card strong{font-size:13px}
+.lc-idea-card span{font-size:11.5px;color:var(--ink-muted)}
+.lc-muted-empty{font-size:12.5px;color:var(--ink-muted);padding:12px 0}
+.lc-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:13px;color:var(--ink-muted);flex-wrap:wrap}
+.lc-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.lc-pill{cursor:pointer;border:1px solid var(--border);background:var(--bg-surface);color:var(--ink-muted);border-radius:999px;padding:6px 13px;font:600 12px system-ui}
+.lc-pill.is-on{background:#f4f5f7;color:#0d0e10;border-color:#f4f5f7}
+
+/* Catatan 3-Column Layout */
+.lc-notes-grid{display:grid;grid-template-columns:190px 260px minmax(0,1fr);gap:12px;min-height:520px}
+.lc-n-cats,.lc-n-list,.lc-n-editor{background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lc-n-head{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--ink-muted);padding:2px 4px 6px}
+.lc-mini-plus{cursor:pointer;border:0;background:var(--bg-muted);color:var(--ink);width:24px;height:24px;border-radius:6px;font-weight:700}
+.lc-n-cat{display:flex;align-items:center;justify-content:space-between;border:0;background:transparent;color:var(--ink-muted);padding:6px 8px;border-radius:8px;cursor:pointer;font:500 12.5px system-ui}
+.lc-n-cat span{display:inline-flex;align-items:center;gap:7px}
+.lc-n-cat i,.lc-n-tag i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.lc-n-cat.is-on{background:var(--bg-muted);color:var(--ink);font-weight:600}
+.lc-n-search{width:100%;font-size:12.5px;margin-bottom:4px;background:var(--bg-app);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+.lc-n-items{display:grid;gap:6px;overflow-y:auto}
+.lc-n-item{text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);border-radius:10px;padding:9px 10px;cursor:pointer;display:grid;gap:4px}
+.lc-n-item.is-on,.lc-n-item:hover{background:var(--bg-subtle);border-color:var(--border)}
+.lc-n-itop{display:flex;justify-content:space-between;gap:6px;font-size:12.5px}
+.lc-n-item p{font-size:11.5px;color:var(--ink-muted);margin:0}
+.lc-n-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-muted)}
+.lc-n-title-in{font-size:18px!important;font-weight:700;border:0!important;background:transparent!important;color:var(--ink)!important;padding:4px 2px!important}
+.lc-n-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.lc-n-body-in{flex:1;min-height:360px;border:0!important;background:transparent!important;color:var(--ink)!important;resize:none;font-size:13.5px;line-height:1.6}
+
+/* Screenshot Gallery */
+.lc-shot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.lc-shot-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.lc-shot-preview{padding:18px 14px;min-height:170px;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.lc-shot-preview strong{font-size:14px}
+.lc-shot-preview p{font-size:12px;opacity:.85;margin:0}
+.lc-shot-foot{padding:12px;display:grid;gap:4px}
+.lc-shot-foot h4{margin:0;font-size:13.5px}
+.lc-shot-foot small{font-size:11px;color:var(--ink-muted)}
+.lc-badge-mini{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--bg-muted);color:#93c5fd;justify-self:start}
+
+/* Buku, Uang, Target, Habit */
+.lc-target-banner{padding:16px 18px!important;margin-bottom:14px;display:grid;gap:6px}
+.lc-target-num strong{font-size:26px;color:var(--ink)}
+.lc-target-num span{font-size:14px;color:var(--ink-muted)}
+.lc-bar{height:6px;background:var(--bg-muted);border-radius:999px;overflow:hidden;margin:4px 0}
+.lc-bar i{display:block;height:100%;background:#f4f5f7;border-radius:999px}
+.lc-book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lc-book-card{padding:16px!important;display:flex;gap:14px;align-items:flex-start}
+.lc-book-cover{width:64px;height:90px;border-radius:10px;display:grid;place-items:center;font:800 18px system-ui;color:#0d0e10;flex:none}
+.lc-book-body{flex:1;min-width:0;display:grid;gap:5px}
+.lc-book-meta{font-size:11.5px;color:var(--ink-muted)}
+.lc-book-acts{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.lc-wish-card{padding:16px 18px!important;display:grid;gap:7px}
+.lc-wish-tags{display:flex;gap:6px}
+.lc-wish-tags span{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--bg-muted);color:var(--ink-muted)}
+.lc-wish-tags .is-urg{background:rgba(251,113,133,.15);color:#fda4af}
+.lc-wish-nums{font-size:13px;font-weight:600;color:var(--ink)}
+.lc-habit-box{padding:16px 18px!important;display:grid;gap:14px;margin-bottom:14px}
+.lc-h-head,.lc-h-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lc-h-row strong{display:block;font-size:13.5px}
+.lc-h-row small{font-size:11.5px;color:var(--ink-muted)}
+.lc-h-days{display:grid;grid-template-columns:repeat(7,32px);gap:6px;text-align:center;font-size:11px;color:var(--ink-muted)}
+.lc-h-cell{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--bg-subtle);color:var(--ink-muted);cursor:pointer;font:700 12px system-ui}
+.lc-h-cell.is-on{background:#34d399;border-color:#34d399;color:#052e1c}
+
+@media (max-width: 1024px) {
+  .lc-kpi-4,.lc-bento-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lc-kpi-3,.lc-book-grid,.lc-notes-grid{grid-template-columns:1fr}
+}
+
 /* Floating Bottom-Right Quick Agent FAB (Life Compas signature) */
 .lc-fab {
   position: fixed;
