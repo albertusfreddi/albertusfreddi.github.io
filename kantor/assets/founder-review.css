@@ -97,3 +97,8 @@
 .desk-command section,.desk-command form:not([hidden]){display:grid;justify-items:start;gap:8px;padding:10px 0;border-top:1px solid var(--border);margin-top:8px}
 .desk-command [data-command] label,.desk-command textarea{width:100%}.desk-command textarea,.desk-command input{display:block;padding:8px;background:var(--bg-surface);color:var(--ink);border:1px solid var(--border-strong);font:inherit}
 .desk-command li{overflow-wrap:anywhere}.desk-command ul{padding-left:18px}.desk-advice h4:not(:first-child){margin-top:10px}.desk-command [data-reply]{font-weight:650}
+[data-discussion] select{display:block;max-width:100%;width:100%;padding:8px;font:inherit}
+[data-thread]{padding-left:1.4em;max-height:28rem;overflow:auto;margin:10px 0}
+[data-thread] li{padding:8px;border-bottom:1px solid var(--border)}
+[data-thread] p,[data-instructions] p{white-space:pre-wrap;overflow-wrap:anywhere}
+.task-evidence{margin:8px 0;padding:8px 0;border-top:1px solid #e3ceae}

@@ -188,8 +188,10 @@
         <button type="button" class="btn btn-secondary">Unduh templat Excel</button>
         <span role="status"></span>
       </div>
-      <div data-executive hidden></div><div data-founder-panel></div>
+      <div data-executive hidden></div><div data-discussion hidden></div><div data-founder-panel></div>
       <details data-base-notes open><summary>Metrik bisnis dan kalkulator omzet</summary><div id="br-lini" data-br-detail></div></details>`;
+    const discussion = window.createTicketDiscussion(root, apiFetch);
+    let product;
     const executive = window.createExecutiveDesk(root, apiFetch, () => ({
       line: detailOpen ? founderReport?.board?.lines[selected] : null,
       name: detailOpen ? founderReport?.businesses[selected]?.title : 'Grup',
@@ -206,6 +208,8 @@
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
+      discussion.reset();
+      product = null;
       executive.reset();
       detailOpen = false;
       paperclip = null;
@@ -227,6 +231,8 @@
       workbook = result.contoh_excel;
       if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
       founderReport = report;
+      product = result.paket_jualan;
+      discussion.show(result.paperclip_thread_protocol);
       executive.show();
       access.hidden = true;
       root.classList.toggle('founder-work-mode', Boolean(report.board));
@@ -276,6 +282,11 @@
       root.querySelector('[data-founder-panel]').scrollIntoView({block:'start'});
     });
     root.addEventListener('click', event => {
+      if (event.target.closest('[data-download-product]') && product) {
+        const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(product), ch => ch.charCodeAt(0))],{type:'application/zip'}));
+        const link=document.createElement('a');link.href=url;link.download='Paket-Catat-Jualan-Rapi.zip';link.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+      }
       const button = event.target.closest('[data-br-id]');
       if (!button || button.dataset.brId === selected) return;
       selected = button.dataset.brId;
@@ -286,15 +297,29 @@
     });
     refresh();
 
+    let nextReportCheck = 0;
+    const syncResults = async () => {
+      if (!founderReport || Date.now() < nextReportCheck) return;
+      nextReportCheck = Date.now() + 55000;
+      const generation = accessGeneration;
+      try {
+        const result = await apiFetch('/api/strategi/daily');
+        if (generation !== accessGeneration || !result?.papan_kerja?.board?.lines) return;
+        for (const [id,line] of Object.entries(result.papan_kerja.board.lines)) {
+          if (line.who === 'AI') founderReport.board.lines[id] = line;
+        }
+        if (!root.querySelector('[data-founder-panel] details[open], [data-founder-panel] :focus')) refresh();
+      } catch { /* Keep the last confirmed result until the next poll. */ }
+    };
     const update = data => {
       snapshot = data;
-      if (founderReport) { executive.update(); void executive.poll(); }
+      if (founderReport) { executive.update(); void executive.poll(); void discussion.poll(); void syncResults(); }
       if (data && !attempted) void loadBoard();
       if (!root.querySelector('input:focus, textarea:focus, [data-founder-panel] button:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
     };
     update.openControls = () => executive.open();
     update.clearFounder = clearFounder;
-    update.setPaperclip = status => {
+    update.setPaperclip = status => { discussion.agents(status);
       paperclip = { status, recordedAt: new Date().toLocaleTimeString('id-ID', { timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit' }) + ' WIB' };
       if (founderReport && !root.querySelector('[data-founder-panel] details[open], input:focus, textarea:focus, [data-founder-panel] button:focus')) refresh();
     };

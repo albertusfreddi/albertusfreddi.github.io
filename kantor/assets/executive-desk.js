@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   'use strict';
   window.createExecutiveDesk = (root, api, context, redraw) => {
     const panel = root.querySelector('[data-executive]');
@@ -80,7 +80,7 @@
     root.addEventListener('click',event=>{
       if (!event.target.closest('[data-owner-done]')) return;
       const {line,name}=context();
-      if (!line?.task_ref || line.done_receipt) return;
+      if (!line?.task_ref || line.who === 'AI' || line.done_receipt) return;
       open(); void command('done',line,name);
     });
     form.addEventListener('submit',e=>{
