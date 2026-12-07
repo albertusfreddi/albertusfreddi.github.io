@@ -100,7 +100,8 @@
 
   window.createBusinessReview = (root, apiFetch) => {
     let snapshot = null;
-    let selected = plans[0].id;
+    let paperclip = null;
+    let selected = 'freelance';
     let founderReport = null;
     let accessGeneration = 0;
     const scenarios = new Map();
@@ -154,7 +155,7 @@
       const plan = plans.find(item => item.id === selected);
       root.querySelector('[data-br-detail]').innerHTML = panels(plan);
       const founderPanel = root.querySelector('[data-founder-panel]');
-      founderPanel.innerHTML = founderReport ? window.renderFounderReview(founderReport, selected) : '';
+      founderPanel.innerHTML = founderReport ? window.renderFounderReview(founderReport, selected, snapshot, paperclip) : '';
       root.querySelectorAll('[data-br-id]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.brId === selected));
         button.querySelector('small').textContent = planStatus(button.dataset.brId);
@@ -170,9 +171,9 @@
     root.innerHTML = `<div class="br-hero"><div><p class="br-eyebrow">PT Connect Base Asia</p><h2>Peta Bisnis</h2><p>Lihat yang sudah berjalan, pekerjaan yang menghambat, dan langkah menuju penjualan.</p></div><span data-br-date></span></div>
       <nav class="br-picker" aria-label="Pilih lini bisnis">${plans.map(plan => `<button type="button" data-br-id="${plan.id}" aria-controls="br-lini"><strong>${safe(plan.title)}</strong><small></small></button>`).join('')}</nav>
       <section class="founder-access">
-        <h3>Rekomendasi Founder</h3>
-        <p>Target rupiah, kanal jual, penanggung jawab, dan langkah memasang iklan.</p>
-        <div class="founder-actions"><button type="button" data-founder-open class="btn btn-secondary">Buka rekomendasi pemilik</button></div>
+        <h3>Papan Kerja</h3>
+        <p>Hasil AI, penanggung jawab, dan langkah berikutnya.</p>
+        <div class="founder-actions"><button type="button" data-founder-open class="btn btn-secondary">Buka papan kerja</button></div>
         <form data-founder-form hidden>
           <label for="founder-otp">Kode Authenticator atau Telegram</label>
           <div class="founder-actions">
@@ -201,6 +202,8 @@
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
+      paperclip = null;
+      root.classList.remove('founder-work-mode');
       root.querySelector('[data-base-notes]').open = true;
       access.hidden = false;
       codeForm.hidden = true;
@@ -227,10 +230,12 @@
       if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
       founderReport = report;
       access.hidden = true;
+      root.classList.toggle('founder-work-mode', Boolean(report.board));
       download.hidden = false;
       root.querySelector('[data-base-notes]').open = false;
       codeInput.value = '';
       refresh();
+      if (report.board) root.querySelector('[data-founder-panel]').scrollIntoView({block:'start'});
     };
     openButton.addEventListener('click', async () => {
       const generation = accessGeneration;
@@ -307,6 +312,10 @@
       if (!root.querySelector('input:focus, textarea:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
     };
     update.clearFounder = clearFounder;
+    update.setPaperclip = status => {
+      paperclip = { status, recordedAt: new Date().toLocaleTimeString('id-ID', { timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit' }) + ' WIB' };
+      if (founderReport && !root.querySelector('[data-founder-panel] details[open], input:focus, textarea:focus')) refresh();
+    };
     return update;
   };
 })();

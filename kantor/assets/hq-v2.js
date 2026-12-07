@@ -763,6 +763,7 @@
 
       if (pc.status === 'fulfilled' && pc.value.ok) {
         const p = pc.value;
+        updateBusinessReview?.setPaperclip(p);
         $('org-paperclip').innerHTML = `
           <div class="media-mini-grid">
             <div class="mini-stat-box"><strong>Status Server</strong><span class="badge ${p.online ? 'badge-emerald' : 'badge-rose'}">${p.online ? 'Online (' + escapeHtml(p.version || '') + ')' : 'Offline'}</span></div>
