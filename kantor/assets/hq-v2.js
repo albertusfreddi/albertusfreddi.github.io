@@ -60,7 +60,7 @@
     return base && url.startsWith('/') ? `${base}${url}` : url;
   }
 
-  async function apiFetch(url, opts = {}) {
+  async function apiFetch(url, { raw = false, ...opts } = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
     if (STATE.token) {
       headers['Authorization'] = `Bearer ${STATE.token}`;
@@ -70,7 +70,7 @@
       lockOffice('Sesi kedaluwarsa. Silakan login kembali.');
       throw new Error('Unauthorized');
     }
-    return resp.json();
+    return raw ? resp : resp.json();
   }
 
   function formatIdr(n) {

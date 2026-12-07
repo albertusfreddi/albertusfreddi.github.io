@@ -183,22 +183,32 @@
         </form>
         <p data-founder-message role="status"></p>
       </section>
+      <div class="founder-download" data-founder-download hidden>
+        <button type="button" class="btn btn-secondary">Unduh templat Excel</button>
+        <span role="status"></span>
+      </div>
       <div data-founder-panel></div>
-      <div id="br-lini" data-br-detail></div>`;
+      <details data-base-notes open><summary>Metrik bisnis dan kalkulator omzet</summary><div id="br-lini" data-br-detail></div></details>`;
     const access = root.querySelector('.founder-access');
     const openButton = root.querySelector('[data-founder-open]');
     const codeForm = root.querySelector('[data-founder-form]');
     const message = root.querySelector('[data-founder-message]');
     const codeInput = codeForm.querySelector('input');
     const sendButton = codeForm.querySelector('[data-founder-send]');
+    const download = root.querySelector('[data-founder-download]');
+    const downloadButton = download.querySelector('button');
+    const downloadMessage = download.querySelector('[role="status"]');
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
+      root.querySelector('[data-base-notes]').open = true;
       access.hidden = false;
       codeForm.hidden = true;
       codeInput.value = '';
       message.textContent = '';
       root.querySelector('[data-founder-panel]').replaceChildren();
+      download.hidden = true;
+      downloadMessage.textContent = '';
     };
     const readFounder = async (generation) => {
       const result = await apiFetch('/api/dokumen/baca?akar=hq&path=panduan%2Ffounder-monetisasi-20261207.json');
@@ -217,6 +227,8 @@
       if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
       founderReport = report;
       access.hidden = true;
+      download.hidden = false;
+      root.querySelector('[data-base-notes]').open = false;
       codeInput.value = '';
       refresh();
     };
@@ -252,6 +264,33 @@
         if (generation === accessGeneration) message.textContent = 'Verifikasi rekomendasi belum berhasil.';
       } finally { verify.disabled = false; }
     });
+    downloadButton.addEventListener('click', async () => {
+      const generation = accessGeneration;
+      downloadButton.disabled = true;
+      try {
+        const response = await apiFetch('/api/dokumen/unduh?akar=hq&path=panduan%2FPaket-Catat-Jualan-Rapi-Contoh.xlsx', {raw:true});
+        if (generation !== accessGeneration) return;
+        if (response.status === 403) {
+          access.hidden = false;
+          codeForm.hidden = false;
+          message.textContent = 'Verifikasi ulang untuk mengunduh templat.';
+          codeInput.focus();
+          return;
+        }
+        if (!response.ok) throw Error('Templat belum tersedia.');
+        const blob = await response.blob();
+        if (generation !== accessGeneration) return;
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = 'Paket-Catat-Jualan-Rapi-Contoh.xlsx';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        downloadMessage.textContent = 'Unduhan dimulai.';
+      } catch {
+        if (generation === accessGeneration) downloadMessage.textContent = 'Templat belum bisa diunduh dari HQ.';
+      } finally { downloadButton.disabled = false; }
+    });
     root.addEventListener('click', event => {
       const button = event.target.closest('[data-br-id]');
       if (!button || button.dataset.brId === selected) return;
@@ -265,7 +304,7 @@
 
     const update = data => {
       snapshot = data;
-      if (!root.querySelector('input:focus') && !root.querySelector('details[open]')) refresh();
+      if (!root.querySelector('input:focus, textarea:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
     };
     update.clearFounder = clearFounder;
     return update;
