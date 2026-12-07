@@ -4,7 +4,7 @@
     const host = root.querySelector('[data-discussion]');
     host.innerHTML = `<details class="desk-command"><summary>Percakapan Paperclip</summary>
       <label>Pilih tiket <select aria-label="Pilih tiket Paperclip"></select></label>
-      <p data-phase></p><p data-eta></p><details data-instructions><summary>Perintah awal</summary><p></p></details>
+      <p data-phase></p><section data-result-panel hidden><h4>Laporan agen</h4><p data-result-text></p></section><p data-eta></p><details data-instructions><summary>Perintah awal</summary><p></p></details>
       <ol data-thread aria-label="Pesan dalam tiket"></ol>
       <form><label>Balas di tiket ini<textarea rows="2" required maxlength="3000"></textarea></label>
       <button type="submit" class="desk-back">Kirim balasan</button></form>
@@ -15,7 +15,7 @@
     const drafts=new Map();
     const request=(mode,text)=>api('/api/paperclip/dispatch',{method:'POST',body:JSON.stringify({sektor:mode,command:text})});
     const note=text=>{el('[data-message]').textContent=text;};
-    const clearThread=()=>{el('[data-thread]').replaceChildren();el('[data-instructions] p').textContent='';el('[data-phase]').textContent='';el('[data-eta]').textContent='';};
+    const clearThread=()=>{el('[data-thread]').replaceChildren();el('[data-instructions] p').textContent='';el('[data-phase]').textContent='';el('[data-eta]').textContent='';el('[data-result-text]').textContent='';el('[data-result-panel]').hidden=true;};
     const phases={todo:'Menunggu agen',backlog:'Dalam antrean',in_progress:'Sedang dikerjakan',in_review:'Sedang ditinjau',blocked:'Terhambat',done:'Selesai',cancelled:'Dibatalkan'};
     async function read() {
       const id=pick.value, version=++revision;
@@ -27,6 +27,9 @@
         el('[data-phase]').textContent=res.identifier+' · '+(phases[res.status] || res.status);
         el('[data-eta]').textContent = res.status === 'done' ? 'Pekerjaan ditutup.' : (estimates.get(id) || (res.status === 'blocked' ? 'Estimasi menunggu hambatan di tiket terselesaikan.' : 'Agen belum memberikan estimasi selesai.'));
         el('[data-instructions] p').textContent=res.description || 'Belum ada perintah awal.';
+        const last = [...(res.comments || [])].reverse().find(c=>c.agent && c.text);
+        el('[data-result-panel]').hidden=res.status!=='done';
+        el('[data-result-text]').textContent=last?.text || 'Tiket ditutup. Laporan agen belum tersedia.';
         const list=el('[data-thread]');list.replaceChildren();
         for (const msg of res.comments || []) {
           const li=document.createElement('li'), by=document.createElement('strong'), body=document.createElement('p');
@@ -58,9 +61,14 @@
     pick.addEventListener('change',()=>{listing++;clearThread();note('');field.value=drafts.get(pick.value)||'';void read();});
     field.addEventListener('input',()=>drafts.set(pick.value,field.value));
     el('[data-reload]').addEventListener('click',()=>void poll());
+    function openTicket(id) {
+      if (!ready || !id) return;
+      wanted=id;drawer.open=true;host.scrollIntoView({block:'start'});void poll();
+    }
+    root.addEventListener('kantor-buka-tiket',e=>openTicket(e.detail));
     root.addEventListener('click',e=>{
       const b=e.target.closest('[data-open-thread]');if(!b || !ready)return;
-      wanted=b.dataset.openThread;drawer.open=true;host.scrollIntoView({block:'start'});void poll();
+      openTicket(b.dataset.openThread);
     });
     el('form').addEventListener('submit',async e=>{
       e.preventDefault();const id=pick.value,text=field.value.trim(),g=session;

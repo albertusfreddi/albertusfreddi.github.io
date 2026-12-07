@@ -188,13 +188,15 @@
         <button type="button" class="btn btn-secondary">Unduh templat Excel</button>
         <span role="status"></span>
       </div>
-      <div data-executive hidden></div><div data-discussion hidden></div><div data-founder-panel></div>
+      <div class="office-workflow" data-workflow hidden></div><div data-discussion hidden></div><div data-executive hidden></div><details data-strategy-view><summary>Strategi dan target per bisnis</summary><div data-founder-panel></div></details>
       <details data-base-notes open><summary>Metrik bisnis dan kalkulator omzet</summary><div id="br-lini" data-br-detail></div></details>`;
+    const workflow = window.createOfficeWorkflow(root.querySelector('[data-workflow]'),apiFetch);
     const discussion = window.createTicketDiscussion(root, apiFetch);
     let product;
     const executive = window.createExecutiveDesk(root, apiFetch, () => ({
       line: detailOpen ? founderReport?.board?.lines[selected] : null,
       name: detailOpen ? founderReport?.businesses[selected]?.title : 'Grup',
+      sector: detailOpen ? (selected === 'affiliate' ? 'digital' : selected) : 'grup',
       paused: snapshot?.stop_aktif
     }), () => refresh());
     const access = root.querySelector('.founder-access');
@@ -208,6 +210,7 @@
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
+      workflow.reset();
       discussion.reset();
       product = null;
       executive.reset();
@@ -234,12 +237,13 @@
       product = result.paket_jualan;
       discussion.show(result.paperclip_thread_protocol,report.board?.lines);
       executive.show();
+      workflow.show(result.paperclip_workflow_protocol);
       access.hidden = true;
       root.classList.toggle('founder-work-mode', Boolean(report.board));
       download.hidden = !workbook;
       root.querySelector('[data-base-notes]').open = false;
       refresh();
-      if (report.board) root.querySelector('[data-founder-panel]').scrollIntoView({block:'start'});
+
     };
     const loadBoard = async () => {
       attempted = true;
@@ -313,7 +317,7 @@
     };
     const update = data => {
       snapshot = data;
-      if (founderReport) { executive.update(); void executive.poll(); void discussion.poll(); void syncResults(); }
+      if (founderReport) { executive.update(); void executive.poll(); void workflow.poll(); void discussion.poll(); void syncResults(); }
       if (data && !attempted) void loadBoard();
       if (!root.querySelector('input:focus, textarea:focus, [data-founder-panel] button:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
     };

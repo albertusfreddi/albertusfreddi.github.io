@@ -9,7 +9,7 @@
       </section><form data-command><h4>Perintah eksekutif Anda</h4><label><span data-scope></span><textarea rows="2" maxlength="3000" required placeholder="Contoh: siapkan bukti uji dan laporkan hambatannya."></textarea></label>
       <button class="desk-back" type="submit">Kirim perintah</button>
       <button class="desk-back" type="button" data-op="fast">Minta diprioritaskan</button></form>
-      <section><h4>Perintah terbaru Anda</h4><ul data-history></ul></section>
+      <section><h4>Riwayat antrean HQ</h4><ul data-history></ul></section>
       <p role="status" data-reply></p></details>`;
     const q = selector => panel.querySelector(selector);
     const post = (path, body) => api(path,{method:'POST',body:JSON.stringify(body)});
@@ -69,6 +69,16 @@
     const command = (mode, line, name, extra='') => run(async current => {
       const body = mode === 'done' ? 'Pemilik menandai langkah ini selesai: ' + line.next + '. Catat konfirmasi pemilik. Jangan ulangi langkah ini.'
         : mode === 'fast' ? 'Prioritaskan ' + (line?.next || 'pekerjaan terpenting kantor') + '. Laporkan hasil atau hambatan pertama. ' + extra : extra;
+      if (mode !== 'done') {
+        const target = line?.ticket ? 'balas:'+line.ticket : context().sector;
+        const response = await post('/api/paperclip/dispatch',{sektor:target,command:body});
+        if (!current()) return;
+        if (!response.ok) {say(response.message || 'Periksa tiket sebelum mengirim ulang.');return;}
+        field.value='';
+        say(response.message);
+        root.dispatchEvent(new CustomEvent('kantor-buka-tiket',{bubbles:true,detail:line?.ticket || response.issue_id}));
+        return;
+      }
       const r = await post('/api/command',{command:'['+name+'] '+body,sumber:'dasbor',ref:(line?.task_ref || 'executive:grup')+':'+mode});
       if (!current()) return;
       if (!r.ok || !r.result?.queue_id) {say(r.message || 'Perintah belum diterima.');return;}

@@ -17,7 +17,7 @@
   const TAB_META = {
     overview: ['Ringkasan Eksekutif', 'Pantauan real-time seluruh lini usaha, YouTube Katolik, sosmed, dan agen AI PT CBA'],
     board: ['Keputusan & Antrean', 'Approval gate pemilik, papan antrean kerja per lini, dan perintah langsung'],
-    business: ['Bisnis & Pendapatan', 'Progres, kebutuhan, dan langkah menuju penjualan per lini'],
+    business: ['Kantor', 'Penugasan, percakapan agen, dan hasil kerja'],
     media: ['YouTube Katolik, Sosmed & Clipping', 'Kanal Lumen Fidei (3 musim), semua akun sosmed, kanal Clipping ID/EN, & SEO Blog'],
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan kuota lokal'],
   };
@@ -779,8 +779,8 @@
         const k = kuota.status === 'fulfilled' && kuota.value.ok ? kuota.value : {};
         $('org-model').innerHTML = `
           <div class="media-mini-grid">
-            <div class="mini-stat-box"><strong>Model Aktif</strong><span class="badge badge-primary">${escapeHtml(m.model || m.aktif || m.mode || 'Otomatis (9Router)')}</span></div>
-            <div class="mini-stat-box"><strong>Status Proxy 9Router</strong><span class="card-sub">${escapeHtml(k.status || m.catatan || 'Aktif di 127.0.0.1:20128')}</span></div>
+            <div class="mini-stat-box"><strong>Model Aktif</strong><span class="badge badge-primary">${escapeHtml(m.model || m.aktif || m.mode || 'Belum ada data')}</span></div>
+            <div class="mini-stat-box"><strong>Status Proxy 9Router</strong><span class="card-sub">${escapeHtml(k.status || m.catatan || 'Belum ada data')}</span></div>
           </div>
         `;
       }
@@ -799,14 +799,15 @@
     const text = input.value.trim();
     if (!text) return;
     try {
-      const d = await apiFetch('/api/command', {
+      const d = await apiFetch('/api/paperclip/dispatch', {
         method: 'POST',
-        body: JSON.stringify({ command: text }),
+        body: JSON.stringify({ sektor:"grup", command:text }),
       });
       if (d.ok) {
         input.value = '';
-        showToast('Perintah masuk antrean kantor.');
-        loadQueue();
+        showToast(d.message);
+        switchTab('business');
+        $('business-cards')?.dispatchEvent(new CustomEvent('kantor-buka-tiket',{bubbles:true,detail:d.issue_id}));
       } else {
         showToast(d.message || 'Gagal mengirim perintah.');
       }
