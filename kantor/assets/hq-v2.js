@@ -17,7 +17,7 @@
   const TAB_META = {
     overview: ['Ringkasan Eksekutif', 'Pantauan real-time seluruh lini usaha, YouTube Katolik, sosmed, dan agen AI PT CBA'],
     board: ['Keputusan & Antrean', 'Approval gate pemilik, papan antrean kerja per lini, dan perintah langsung'],
-    business: ['Lini Bisnis & Anggaran', 'Detail operasional 6 lini usaha PT CBA serta kontrol anggaran Zero Paid API'],
+    business: ['Bisnis & Pendapatan', 'Progres, kebutuhan, dan langkah menuju penjualan per lini'],
     media: ['YouTube Katolik, Sosmed & Clipping', 'Kanal Lumen Fidei (3 musim), semua akun sosmed, kanal Clipping ID/EN, & SEO Blog'],
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan kuota lokal'],
   };
@@ -369,84 +369,12 @@
     `).join('');
   }
 
-  function renderBusinessUnits(s) {
-    const m = s.metrik || {};
-    const izz = m.izzistack || {};
-    const btb = m.bittybe || {};
-    const kid = m.kiddosia || {};
-    const frl = m.freelance || {};
-
-    $('business-cards').innerHTML = `
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Lini 1 — Izzistack (SaaS ERP 5 Vertikal)</div>
-            <div class="card-sub">izzistack.com · demokantor.izzistack.com</div>
-          </div>
-          <span class="badge badge-emerald">HTTP ${izz.situs_http ?? '-'}</span>
-        </div>
-        <p class="card-sub">Tenant aktif: <strong>${izz.tenant_aktif ?? 0}/${izz.tenant ?? 0}</strong> · Pengguna: <strong>${izz.pengguna ?? 0}</strong> · Job Harian: <strong>${izz.job_harian ?? '-'}</strong></p>
-        <p class="card-sub" style="margin-top:6px">Kontak Duitku terpasang: +6281337385758 · info@izzistack.com · Kadu, Banten 15810</p>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Lini 2 — Bittybe (Safe Dating App)</div>
-            <div class="card-sub">bittybe.com · Komunitas &amp; Kreator</div>
-          </div>
-          <span class="badge badge-emerald">HTTP ${btb.situs_http ?? '-'}</span>
-        </div>
-        <p class="card-sub">Pengguna: <strong>${btb.pengguna ?? 0}</strong> · Premium: <strong>${btb.premium_aktif ?? 0}</strong> · Moderasi terbuka: <strong>${btb.laporan_moderasi_terbuka ?? 0}</strong></p>
-        <p class="card-sub" style="margin-top:6px">Kontak Duitku terpasang: +6281337385758 · info@bittybe.com · Kadu, Banten 15810</p>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Lini 3 — Kiddosia (Mainan Edukasi D2C)</div>
-            <div class="card-sub">kiddosia.netlify.app · @kiddosia.id</div>
-          </div>
-          <span class="badge badge-amber">HTTP ${kid.situs_http ?? '-'}</span>
-        </div>
-        <p class="card-sub">Mode: Situs Statis (penjualan manual via Instagram -> WhatsApp).</p>
-        <p class="card-sub" style="margin-top:6px">Patch legal &amp; privasi anak siap di cabang lokal <code>t/kid-patch-legal-20261204</code>.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Lini 4 — Freelance, Brand CEO &amp; Game Studio</div>
-            <div class="card-sub">albertusfreddi.github.io · /games/ · /kantor/</div>
-          </div>
-          <span class="badge badge-primary">HTTP ${frl.situs_http ?? '-'}</span>
-        </div>
-        <p class="card-sub">URL Blog di Sitemap: <strong>${frl.url_blog_di_sitemap ?? 0}</strong> · 5 Game aktif + Portal Akun terhubung.</p>
-        <p class="card-sub" style="margin-top:6px">Cloudflare Worker <code>brief-intake</code> aktif untuk penerimaan brief klien.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Lini 5 — Affiliate &amp; Produk Digital</div>
-            <div class="card-sub">D:\CBA\affiliate · Portal Mitra</div>
-          </div>
-          <span class="badge badge-muted">Persiapan</span>
-        </div>
-        <p class="card-sub">Fokus pada produk digital siap jual dan katalog affiliate lintas platform.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Lini 6 — YouTube Katolik, Sosmed &amp; Clipping</div>
-            <div class="card-sub">Lumen Fidei · Katekese · Bedah Berita · Clipping ID/EN</div>
-          </div>
-          <span class="badge badge-violet">Aktif</span>
-        </div>
-        <p class="card-sub">Kanal utama: <strong>Lumen Fidei: Kisah Iman Katolik</strong> (3 musim / 32 episode), 6+ akun sosmed, dan 2 kanal Clipping (ID &amp; EN).</p>
-      </div>
-    `;
+  let updateBusinessReview;
+  function renderBusinessUnits(state) {
+    const root = $('business-cards');
+    if (!root || !window.createBusinessReview) return;
+    updateBusinessReview ||= window.createBusinessReview(root);
+    updateBusinessReview(state);
   }
 
   function renderGatesAndBoard(s) {
@@ -921,6 +849,8 @@
 
   function init() {
     startClock();
+    renderBusinessUnits(null);
+    switchTab('business');
     $('form-login')?.addEventListener('submit', handleLogin);
     $('form-otp')?.addEventListener('submit', handleOtp);
     $('btn-logout')?.addEventListener('click', handleLogout);
