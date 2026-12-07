@@ -15,12 +15,14 @@
   };
 
   const TAB_META = {
-    overview: ['Ringkasan Eksekutif', 'Pantauan real-time seluruh lini usaha, YouTube Katolik, sosmed, dan agen AI PT CBA'],
-    board: ['Keputusan & Antrean', 'Approval gate pemilik, papan antrean kerja per lini, dan perintah langsung'],
-    business: ['Kantor', 'Penugasan, percakapan agen, dan hasil kerja'],
-    media: ['YouTube Katolik, Sosmed & Clipping', 'Kanal Lumen Fidei (3 musim), semua akun sosmed, kanal Clipping ID/EN, & SEO Blog'],
-    org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan kuota lokal'],
+    overview: ['Beranda', ''],
+    board: ['Tugas', 'Keputusan pemilik, papan antrean kerja, dan perintah langsung'],
+    chat: ['Chat Agen Paperclip', 'Percakapan & aktivitas live semua agen Codex / AGY'],
+    business: ['Peta Bisnis', 'Posisi lini usaha & anggaran PT Connect Base Asia'],
+    media: ['Media & Konten', 'YouTube Katolik Lumen Fidei, semua akun sosmed, & Clipping'],
+    org: ['Organisasi AI', 'Status Paperclip Workforce (45 agen / 6 CEO) & routing model'],
   };
+  let paperclipChat = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -848,12 +850,16 @@
       if ($('page-title')) $('page-title').textContent = meta[0];
       if ($('page-subtitle')) $('page-subtitle').textContent = meta[1];
     }
+    if (tab === 'chat' && $('paperclip-chat-root') && window.createOfficeWorkflow) {
+      paperclipChat ||= window.createOfficeWorkflow($('paperclip-chat-root'), apiFetch);
+      paperclipChat.show(2);
+    }
   }
 
   function init() {
     startClock();
     renderBusinessUnits(null);
-    switchTab('business');
+    switchTab('overview');
     $('form-login')?.addEventListener('submit', handleLogin);
     $('form-otp')?.addEventListener('submit', handleOtp);
     $('btn-logout')?.addEventListener('click', handleLogout);
