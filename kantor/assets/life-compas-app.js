@@ -12,22 +12,18 @@
     { id: 'ide', label: 'Ide Baru', color: '#f472b6' },
   ];
 
-  const todayIso = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  };
   const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const uid = (p) => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
 
   const defaultStore = () => ({
     notes: [
-      { id: 'n1', title: 'Prioritas Kerajaan PT CBA', body: '1. Izzistack: pastikan semua sektor stabil & daftar karyawan sinkron.\n\n2. Paperclip: 45 agen (Codex + AGY) fokus menuntaskan tiket tanpa tabrakan.\n\n3. Media: Lumen Fidei & Kids Music konsisten tayang.', cat: 'strategi', updated: 'Hari ini' },
-      { id: 'n2', title: 'Ide Paket Affiliate & Produk Digital', body: 'Bundling SOP UMKM + webhook Duitku otomatis agar konversi lebih cepat.', cat: 'freelance', updated: 'Hari ini' },
+      { id: 'n1', title: 'Prioritas Kerajaan PT CBA', body: '1. Daftar akun merchant Duitku PT agar Izzistack & Bittybe bisa menerima transaksi nyata.\n\n2. Pantau 45 agen Paperclip (6 CEO + 39 pekerja) agar tuntas per tiket tanpa tabrakan.\n\n3. Tinjau pratinjau Lumen Fidei & Kids Music sebelum publikasi.', cat: 'strategi', updated: 'Hari ini' },
+      { id: 'n2', title: 'Ide Paket Affiliate & Produk Digital', body: 'Uji 1 paket produk digital (Paket Catat Jualan Rapi) sampai terjual dulu, baru buka mitra afiliasi.', cat: 'freelance', updated: 'Hari ini' },
     ],
     targets: [
-      { id: 'g1', title: 'Tenant Aktif Izzistack', current: 12, target: 50, unit: 'tenant' },
-      { id: 'g2', title: 'Video YouTube Katolik & Kids Music', current: 8, target: 30, unit: 'video' },
-      { id: 'g3', title: 'Klien & Proyek Freelance Aktif', current: 3, target: 10, unit: 'proyek' },
+      { id: 'g1', title: 'Toko Aktif Izzistack', current: 9, target: 50, unit: 'toko' },
+      { id: 'g2', title: 'Video YouTube Lumen Fidei & Kids Music', current: 4, target: 30, unit: 'video' },
+      { id: 'g3', title: 'Proyek Klien Freelance & AI', current: 1, target: 10, unit: 'proyek' },
     ],
   });
 
@@ -39,8 +35,8 @@
     return defaultStore();
   })();
 
-  let LIVE = null; // Real HQ state from /api/state
-  let qbMode = 'perintah'; // perintah | catatan | target
+  let LIVE = null;
+  let qbMode = 'perintah';
   let noteCat = 'all';
   let activeNoteId = LOCAL.notes[0]?.id || null;
 
@@ -50,12 +46,13 @@
   };
   const openTab = (tab) => document.querySelector(`.nav-btn[data-tab="${tab}"]`)?.click();
 
-  const shortPlain = (txt, max = 110) => {
+  const shortPlain = (txt, max = 95) => {
     const clean = String(txt || '').replace(/\[[^\]]+\]\s*/g, '').replace(/\s+/g, ' ').trim();
     return clean.length > max ? clean.slice(0, max - 1) + '…' : clean;
   };
 
   function renderBerandaReal() {
+    const H = window.CBAHumanizer;
     const s = LIVE || {};
     const m = s.metrik || {};
     const izz = m.izzistack || {};
@@ -64,71 +61,96 @@
     const openQueue = queue.filter((q) => !q.done);
     const doneQueue = queue.filter((q) => q.done);
     const actions = Array.isArray(s.recent_actions) ? s.recent_actions : [];
-    const runningAgents = Number(m.paperclip?.running || 0);
-    const totalAgents = Number(m.paperclip?.total || 45);
+    const liniCfg = s.lini_cfg?.lini || {};
+    const activeUnits = Object.values(liniCfg).filter((x) => x?.status === 'aktif').length || 5;
 
     const bt = document.getElementById('lc-badge-tugas');
-    if (bt) bt.textContent = (gates.length + openQueue.length) ? String(gates.length || openQueue.length) : '';
+    if (bt) bt.textContent = gates.length ? String(gates.length) : '';
 
     const kpi = document.getElementById('lc-home-kpis');
     if (kpi) {
       kpi.innerHTML = `
         <div class="lc-kpi-card" data-jump="board">
-          <div class="lc-kpi-lbl">Butuh persetujuan Anda</div>
+          <div class="lc-kpi-lbl">Butuh keputusan Anda</div>
           <div class="lc-kpi-val ${gates.length ? 'is-amber' : 'is-green'}">${gates.length}</div>
-          <div class="lc-kpi-sub">${gates.length ? 'klik untuk putuskan' : 'semua sudah diputuskan'}</div>
-        </div>
-        <div class="lc-kpi-card" data-jump="chat">
-          <div class="lc-kpi-lbl">Agen AI Paperclip</div>
-          <div class="lc-kpi-val">${runningAgents} <small style="font-size:13px;color:var(--ink-muted)">/ ${totalAgents}</small></div>
-          <div class="lc-kpi-sub">Codex &amp; AGY siap jalan</div>
+          <div class="lc-kpi-sub">${gates.length ? 'klik untuk jawab & putuskan' : 'tidak ada yang tertahan'}</div>
         </div>
         <div class="lc-kpi-card" data-jump="business">
-          <div class="lc-kpi-lbl">Tenant aktif Izzistack</div>
+          <div class="lc-kpi-lbl">Lini bisnis PT CBA</div>
+          <div class="lc-kpi-val">7 <small style="font-size:13px;color:var(--ink-muted)">(${activeUnits} aktif)</small></div>
+          <div class="lc-kpi-sub">Paperclip + MetaGPT per lini</div>
+        </div>
+        <div class="lc-kpi-card" data-jump="business" data-jump-unit="izzistack">
+          <div class="lc-kpi-lbl">Toko aktif Izzistack</div>
           <div class="lc-kpi-val is-green">${izz.tenant_aktif ?? (LIVE ? 0 : '—')}</div>
           <div class="lc-kpi-sub">${izz.faktur_terbuka ?? 0} faktur terbuka</div>
         </div>
-        <div class="lc-kpi-card" data-jump="review">
+        <div class="lc-kpi-card" data-jump="catatan">
           <div class="lc-kpi-lbl">Tugas selesai / terbuka</div>
           <div class="lc-kpi-val">${doneQueue.length} <small style="font-size:13px;color:var(--ink-muted)">/ ${openQueue.length}</small></div>
-          <div class="lc-kpi-sub">lintas 7 lini PT CBA</div>
+          <div class="lc-kpi-sub">biaya API AI: Rp0 (lokal)</div>
         </div>
       `;
-      kpi.querySelectorAll('[data-jump]').forEach((el) => el.addEventListener('click', () => openTab(el.dataset.jump)));
+      kpi.querySelectorAll('[data-jump]').forEach((el) => el.addEventListener('click', () => {
+        if (el.dataset.jumpUnit && window.cbaOpenBusinessUnit) window.cbaOpenBusinessUnit(el.dataset.jumpUnit);
+        else openTab(el.dataset.jump);
+      }));
     }
 
-    // Col 1: Butuh Keputusan Anda & Tugas Hari Ini (Real HQ data, bahasa awam!)
+    // Col 1: Keputusan Terpenting Hari Ini (bahasa awam 1 baris bersih!)
     const tList = document.getElementById('lc-today-tasks');
     const tCnt = document.getElementById('lc-today-count');
-    const combinedCount = gates.length + openQueue.length;
-    if (tCnt) tCnt.textContent = String(combinedCount);
+    if (tCnt) tCnt.textContent = String(gates.length);
     if (tList) {
-      const items = [];
-      for (const g of gates.slice(0, 4)) {
-        items.push(`
-          <div class="lc-task-item" data-jump-item="board">
-            <span class="lc-radio is-warn"></span>
-            <span class="lc-task-txt"><strong>Perlu Izin:</strong> ${esc(shortPlain(g.title, 85))}</span>
-            <span class="lc-task-tag"><i style="background:#fbbf24"></i>Persetujuan</span>
-          </div>`);
-      }
-      const colors = ['#60a5fa', '#4ade80', '#a78bfa', '#2dd4bf', '#fb923c'];
-      for (let i = 0; i < Math.min(5 - items.length, openQueue.length); i++) {
-        const q = openQueue[i];
-        items.push(`
-          <div class="lc-task-item" data-jump-item="board">
+      if (gates.length && H) {
+        const parsed = gates.map((g) => H.parseGate(g));
+        // Prioritize non-deferred gates first
+        parsed.sort((a, b) => Number(a.isDeferred) - Number(b.isDeferred));
+        tList.innerHTML = parsed.slice(0, 5).map((p) => `
+          <div class="lc-task-item" data-jump-dec>
+            <span class="lc-radio ${p.isDeferred ? '' : 'is-warn'}"></span>
+            <span class="lc-task-txt">${esc(p.cleanTitle)}</span>
+            <span class="lc-task-tag"><i style="background:${p.priorityTone === 'rose' ? '#fb7185' : p.isDeferred ? '#717886' : '#fbbf24'}"></i>${esc(p.unitLabel)}</span>
+          </div>`).join('');
+      } else if (openQueue.length) {
+        tList.innerHTML = openQueue.slice(0, 5).map((q) => `
+          <div class="lc-task-item" data-jump-dec>
             <span class="lc-radio"></span>
-            <span class="lc-task-txt">${esc(shortPlain(q.task, 90))}</span>
-            <span class="lc-task-tag"><i style="background:${colors[i % colors.length]}"></i>${esc(q.business_unit || 'PT CBA')}</span>
-          </div>`);
+            <span class="lc-task-txt">${esc(shortPlain(q.task, 78))}</span>
+            <span class="lc-task-tag"><i style="background:#60a5fa"></i>${esc(q.business_unit || 'PT CBA')}</span>
+          </div>`).join('');
+      } else {
+        tList.innerHTML = '<div class="lc-muted-empty">Masuk untuk memuat daftar keputusan &amp; tugas riil dari HQ.</div>';
       }
-      tList.innerHTML = items.length
-        ? items.join('')
-        : '<div class="lc-muted-empty">Belum ada tugas terbuka dari HQ. Masuk terlebih dahulu atau kirim perintah di atas.</div>';
-      tList.querySelectorAll('[data-jump-item]').forEach((el) => el.addEventListener('click', () => openTab(el.dataset.jumpItem)));
+      tList.querySelectorAll('[data-jump-dec]').forEach((el) => el.addEventListener('click', () => openTab('board')));
     }
 
-    // Col 3: Aktivitas & Laporan Terbaru PT CBA (Real HQ data)
+    // Col 2: Peta 7 Perusahaan Otonom PT CBA (Klik langsung masuk Lini Bisnis!)
+    const pulseEl = document.getElementById('lc-units-pulse');
+    if (pulseEl && H) {
+      const units = H.UNITS.filter((u) => u.id !== 'grup');
+      pulseEl.innerHTML = units.map((u) => {
+        const gCnt = gates.filter((g) => H.parseGate(g).unitId === u.id).length;
+        const st = liniCfg[u.id]?.status || (u.id === 'affiliate' || u.id === 'kids_music' ? 'persiapan' : 'aktif');
+        return `
+          <button type="button" class="cba-pulse-row" data-open-unit="${u.id}">
+            <span class="cba-pulse-left">
+              <i class="cba-ut-dot ${st === 'aktif' ? 'is-green' : 'is-amber'}"></i>
+              <strong>${esc(u.title)}</strong>
+              <small>${esc(u.ceo)}</small>
+            </span>
+            <span class="cba-pulse-right">
+              ${gCnt ? `<span class="cba-ut-warn">${gCnt} izin</span>` : `<span class="cba-ut-ok">${st === 'aktif' ? 'Jalan' : 'Siap'}</span>`}
+            </span>
+          </button>`;
+      }).join('');
+      pulseEl.querySelectorAll('[data-open-unit]').forEach((b) => b.addEventListener('click', () => {
+        if (window.cbaOpenBusinessUnit) window.cbaOpenBusinessUnit(b.dataset.openUnit);
+        else openTab('business');
+      }));
+    }
+
+    // Col 3: Aktivitas Terbaru Kantor & Agen
     const feed = document.getElementById('lc-home-ideas');
     const fCnt = document.getElementById('lc-ideas-count');
     if (fCnt) fCnt.textContent = String(actions.length || LOCAL.notes.length);
@@ -136,14 +158,14 @@
       if (actions.length) {
         feed.innerHTML = actions.slice(0, 4).map((a) => `
           <button type="button" class="lc-idea-card" data-jump-act="chat">
-            <strong>${esc(shortPlain(a.title || a.unit || 'Aktivitas Kantor', 52))}</strong>
-            <span>${esc(shortPlain(a.summary || a.detail || a.text || '', 82))}</span>
+            <strong>${esc(shortPlain(a.business_unit || a.agent_name || 'Kantor Grup', 42))}</strong>
+            <span>${esc(shortPlain(a.summary || a.title || '', 86))}</span>
           </button>`).join('');
       } else {
         feed.innerHTML = LOCAL.notes.slice(0, 3).map((n) => `
           <button type="button" class="lc-idea-card" data-open-note="${n.id}">
             <strong>${esc(n.title)}</strong>
-            <span>${esc(shortPlain(n.body, 82))}</span>
+            <span>${esc(shortPlain(n.body, 86))}</span>
           </button>`).join('');
       }
       feed.querySelectorAll('[data-jump-act]').forEach((b) => b.addEventListener('click', () => openTab('chat')));
@@ -165,8 +187,6 @@
       grid += `<span class="lc-cal-day ${cls}">${day}</span>`;
     }
     grid += '</div>';
-    const small = document.getElementById('lc-calendar');
-    if (small) small.innerHTML = grid;
     const big = document.getElementById('lc-calendar-full');
     if (big) big.innerHTML = `<div class="card lc-bento-card">${grid}</div>`;
   }
@@ -238,7 +258,7 @@
     root.innerHTML = `
       <div class="lc-subhead">
         <span>Target pertumbuhan &amp; skala kerajaan PT Connect Base Asia</span>
-        <button type="button" class="btn btn-primary" data-add-target>+ Tambah Target</button>
+        <button type="button" class="btn btn-primary btn-sm" data-add-target>+ Tambah Target</button>
       </div>
       <div class="lc-book-grid">
         ${LOCAL.targets.map((g) => {
@@ -257,7 +277,7 @@
     root.querySelector('[data-add-target]')?.addEventListener('click', () => {
       const title = window.prompt('Nama target bisnis PT CBA:'); if (!title) return;
       const target = Number(window.prompt('Angka target:', '10') || 10);
-      const unit = window.prompt('Satuan (mis. tenant, klien, video):', 'item') || 'item';
+      const unit = window.prompt('Satuan (mis. toko, klien, video):', 'item') || 'item';
       LOCAL.targets.unshift({ id: uid('g'), title, current: 0, target: Math.max(1, target), unit }); saveLocal();
     });
   }
@@ -273,17 +293,17 @@
     root.innerHTML = `
       <div class="lc-kpi-3">
         <div class="lc-kpi-card"><div class="lc-kpi-lbl">Tugas selesai</div><div class="lc-kpi-val is-green">${done.length}</div><div class="lc-kpi-sub">${open.length} masih terbuka</div></div>
-        <div class="lc-kpi-card" data-jump="board"><div class="lc-kpi-lbl">Menunggu izin Anda</div><div class="lc-kpi-val ${gates.length ? 'is-amber' : ''}">${gates.length}</div><div class="lc-kpi-sub">approval gate pemilik</div></div>
-        <div class="lc-kpi-card" data-jump="chat"><div class="lc-kpi-lbl">Total antrean kerja</div><div class="lc-kpi-val">${queue.length}</div><div class="lc-kpi-sub">lintas seluruh lini PT CBA</div></div>
+        <div class="lc-kpi-card" data-jump="board"><div class="lc-kpi-lbl">Menunggu keputusan Anda</div><div class="lc-kpi-val ${gates.length ? 'is-amber' : ''}">${gates.length}</div><div class="lc-kpi-sub">izin &amp; jawaban pemilik</div></div>
+        <div class="lc-kpi-card" data-jump="business"><div class="lc-kpi-lbl">Total antrean kerja</div><div class="lc-kpi-val">${queue.length}</div><div class="lc-kpi-sub">lintas seluruh lini PT CBA</div></div>
       </div>
       <div class="lc-book-grid">
         <div class="card lc-bento-card">
           <div class="lc-bento-head"><strong>Selesai (${done.length})</strong></div>
-          <div class="lc-task-list">${done.slice(0, 12).map((q) => `<div class="lc-task-item"><span class="is-green">✓</span><span class="lc-task-txt">${esc(shortPlain(q.task, 95))}</span><small>${esc(q.business_unit)}</small></div>`).join('') || '<div class="lc-muted-empty">Belum ada tugas selesai yang dimuat dari HQ.</div>'}</div>
+          <div class="lc-task-list">${done.slice(0, 12).map((q) => `<div class="lc-task-item"><span class="is-green">✓</span><span class="lc-task-txt">${esc(shortPlain(q.task, 85))}</span><small>${esc(q.business_unit)}</small></div>`).join('') || '<div class="lc-muted-empty">Belum ada tugas selesai yang dimuat dari HQ.</div>'}</div>
         </div>
         <div class="card lc-bento-card">
           <div class="lc-bento-head"><strong>Belum selesai (${open.length})</strong><button type="button" class="lc-arrow" data-jump="board">→</button></div>
-          <div class="lc-task-list">${open.slice(0, 12).map((q) => `<div class="lc-task-item"><span class="lc-radio"></span><span class="lc-task-txt">${esc(shortPlain(q.task, 95))}</span><small>${esc(q.business_unit)}</small></div>`).join('') || '<div class="lc-muted-empty">Semua tugas terbuka sudah tuntas!</div>'}</div>
+          <div class="lc-task-list">${open.slice(0, 12).map((q) => `<div class="lc-task-item"><span class="lc-radio"></span><span class="lc-task-txt">${esc(shortPlain(q.task, 85))}</span><small>${esc(q.business_unit)}</small></div>`).join('') || '<div class="lc-muted-empty">Semua tugas terbuka sudah tuntas!</div>'}</div>
         </div>
       </div>`;
     root.querySelectorAll('[data-jump]').forEach((el) => el.addEventListener('click', () => openTab(el.dataset.jump)));
@@ -294,17 +314,67 @@
     if (!bk) return;
     bk.innerHTML = `<div class="card lc-bento-card">
       <div class="lc-bento-head"><strong>Setelan &amp; Backup PT CBA HQ</strong></div>
-      <p class="lc-date-line">Data bisnis &amp; agen diambil langsung dari server HQ dan Paperclip. Catatan &amp; target lokal dapat diunduh sebagai backup JSON kapan saja.</p>
+      <p class="lc-date-line">Seluruh data bisnis, keputusan &amp; agen diambil langsung dari server HQ dan Paperclip. Catatan &amp; target lokal dapat diunduh sebagai backup JSON kapan saja.</p>
       <div class="lc-book-acts">
         <button type="button" class="btn btn-primary" data-dl-json>Unduh Backup Catatan JSON</button>
         <button type="button" class="btn btn-rose" data-do-logout>Keluar dari Kantor</button>
       </div>
     </div>`;
     bk.querySelector('[data-dl-json]')?.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(LOCAL, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `pt-cba-catatan-${todayIso()}.json`; a.click();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(LOCAL, null, 2)], { type: 'application/json' }));
+      a.download = 'pt-cba-hq-backup.json';
+      a.click();
     });
     bk.querySelector('[data-do-logout]')?.addEventListener('click', () => document.getElementById('btn-logout')?.click());
+  }
+
+  function initSubtabs() {
+    document.querySelectorAll('[data-subtab-group]').forEach((group) => {
+      const name = group.dataset.subtabGroup;
+      group.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-subtab]');
+        if (!btn) return;
+        const target = btn.dataset.subtab;
+        group.querySelectorAll('button[data-subtab]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        document.querySelectorAll(`[data-subpanel-group="${name}"]`).forEach((p) => {
+          p.hidden = p.dataset.subpanel !== target;
+        });
+      });
+    });
+  }
+
+  function bindQuickBar() {
+    const form = document.getElementById('lc-quick-form');
+    const input = document.getElementById('lc-qb-input');
+    const pills = [...document.querySelectorAll('[data-qb-mode]')];
+    const ph = {
+      perintah: 'Tulis arahan langsung ke agen / HQ PT CBA…',
+      catatan: 'Catat ide atau strategi bisnis PT CBA…',
+      target: 'Tambah target baru, mis. 50 toko Izzistack…',
+    };
+    pills.forEach((b) => b.addEventListener('click', () => {
+      qbMode = b.dataset.qbMode;
+      pills.forEach((x) => x.classList.toggle('is-on', x === b));
+      if (input) input.placeholder = ph[qbMode] || ph.perintah;
+    }));
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      if (qbMode === 'perintah') {
+        const cmd = document.getElementById('cmd-input');
+        const cf = document.getElementById('form-command');
+        if (cmd && cf) { cmd.value = val; cf.requestSubmit(); }
+      } else if (qbMode === 'catatan') {
+        const n = { id: uid('n'), title: val.slice(0, 60), body: val, cat: 'strategi', updated: 'Baru saja' };
+        LOCAL.notes.unshift(n); activeNoteId = n.id; saveLocal(); openTab('catatan');
+      } else {
+        LOCAL.targets.unshift({ id: uid('g'), title: val, current: 0, target: 10, unit: 'item' });
+        saveLocal(); openTab('uang');
+      }
+      if (input) input.value = '';
+    });
   }
 
   function renderAll() {
@@ -322,43 +392,8 @@
   };
 
   window.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-qb-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        qbMode = btn.dataset.qbMode;
-        document.querySelectorAll('[data-qb-mode]').forEach((b) => b.classList.toggle('is-on', b === btn));
-        const inp = document.getElementById('lc-qb-input');
-        if (inp) {
-          inp.placeholder = qbMode === 'catatan' ? 'Tulis catatan rapat atau ide bisnis PT CBA…'
-            : qbMode === 'target' ? 'Tambah target bisnis baru, mis. 50 tenant Izzistack…'
-            : 'Beri perintah ke agen Paperclip / HQ…';
-        }
-      });
-    });
-
-    document.getElementById('lc-quick-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('lc-qb-input');
-      const val = (inp?.value || '').trim();
-      if (!val) return;
-      if (qbMode === 'catatan') {
-        const n = { id: uid('n'), title: val.slice(0, 60), body: val, cat: 'ide', updated: 'Baru saja' };
-        LOCAL.notes.unshift(n); activeNoteId = n.id; saveLocal();
-        openTab('catatan');
-      } else if (qbMode === 'target') {
-        LOCAL.targets.unshift({ id: uid('g'), title: val, current: 0, target: 10, unit: 'target' }); saveLocal();
-        openTab('uang');
-      } else {
-        // Kirim langsung ke antrean HQ / Paperclip lewat #form-command yang sudah terautentikasi!
-        const cmdIn = document.getElementById('cmd-input');
-        const cmdForm = document.getElementById('form-command');
-        if (cmdIn && cmdForm) {
-          cmdIn.value = val;
-          cmdForm.requestSubmit();
-        }
-      }
-      inp.value = '';
-    });
-
+    initSubtabs();
+    bindQuickBar();
     renderAll();
   });
 })();

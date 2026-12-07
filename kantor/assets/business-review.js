@@ -1,204 +1,503 @@
 (() => {
   'use strict';
 
+  const METAGPT_STAGES = [
+    { id: 1, name: '1. PM & Riset', desc: 'Riset pasar, hambatan & prioritas' },
+    { id: 2, name: '2. Arsitektur & SOP', desc: 'Rancangan sistem, aturan & alur uang' },
+    { id: 3, name: '3. Eksekusi Agen', desc: 'Kode, konten & aset dikerjakan AI' },
+    { id: 4, name: '4. Uji Kualitas', desc: 'Tes otomatis, audit & tinjauan' },
+    { id: 5, name: '5. Rilis & Jualan', desc: 'Tayang publik, akuisisi & transaksi' },
+  ];
+
   const plans = [
     {
-      id: 'izzistack', title: 'Izzistack', segment: 'Kasir gratis', window: 'Uji berikutnya', unit: 'pembayaran',
+      id: 'izzistack', sector: 'izzistack', title: 'Izzistack', ceo: 'IZZI-CEO', teamCount: 8,
+      segment: 'SaaS Kasir & ERP UMKM', window: 'Uji berikutnya', unit: 'pembayaran', stage: 4,
+      targetText: 'Aktifkan pembayaran sandbox Duitku dan validasi pencatatan bagian 1% pada toko aktif.',
       promise: 'Toko memakai kasir gratis. Izzistack menerima donasi sukarela dan 1% dari pembayaran berhasil lewat Duitku.',
-      steps: ['Toko memakai kasir gratis', 'Pelanggan memilih pembayaran lewat Duitku', 'Pembayaran berhasil', 'Catat bagian 1% dan pisahkan donasi'],
-      checks: [['tenant_aktif', 'Toko aktif']],
-      needs: ['Satu toko contoh dan lingkungan uji Duitku.', 'Catatan pembayaran berhasil dan catatan donasi.'],
-      offer: 'Pembayaran Duitku Rp100.000 menghasilkan bagian Rp1.000 sebelum biaya. Penjualan tunai menghasilkan Rp0 bagi Izzistack.',
-      next: ['AI menguji satu pembayaran contoh.', 'AI mencocokkan bagian 1%.', 'Pemilik memilih toko pertama setelah hasil uji tersedia.'],
-      limit: 'Selesai ketika pembayaran uji dan bagian 1% bisa dicocokkan.',
+      steps: ['Toko memakai kasir gratis', 'Pelanggan membayar lewat Duitku', 'Pembayaran berhasil', 'Catat bagian 1% dan pisahkan donasi'],
+      checks: [['tenant_aktif', 'Toko aktif'], ['tenant', 'Total toko terdaftar'], ['pengguna', 'Pengguna'], ['faktur_terbuka', 'Faktur terbuka']],
+      needs: ['Kredensial sandbox Duitku di brankas HQ untuk uji pembayaran.', 'Role backup database read-only agar cadangan harian berjalan lancar.'],
+      offer: 'Pembayaran Duitku Rp100.000 menghasilkan bagian Rp1.000 sebelum biaya. Penjualan tunai Rp0 bagi Izzistack.',
+      next: ['Isi kunci sandbox Duitku agar tim AI langsung menguji 1 transaksi contoh.', 'Cocokkan pencatatan bagian 1% secara otomatis.', 'Aktifkan pada toko pertama setelah hasil uji bersih.'],
+      limit: 'Selesai ketika pembayaran uji dan bagian 1% bisa dicocokkan tanpa galat.',
     },
     {
-      id: 'freelance', title: 'Freelance', segment: 'Jasa software dan AI', window: '3–10 hari', unit: 'paket jasa',
-      promise: 'Jadikan portofolio dan artikel sebagai pintu masuk proyek.',
-      steps: ['Artikel dan portofolio', 'Brief dan kualifikasi kebutuhan', 'Penawaran lingkup dan uang muka', 'Pengerjaan, serah terima, dan pelunasan'],
-      checks: [['url_blog_di_sitemap', 'URL dalam sitemap'], ['situs_http', 'Kode HTTP situs']],
-      needs: ['Formulir brief dan notifikasi yang berhasil sampai ke tim.', 'Satu paket jasa dengan harga, contoh hasil, batas revisi, dan waktu serah terima.', 'Penanggung jawab yang membalas setiap prospek dan mencatat tindak lanjut.'],
-      offer: 'Jual paket audit atau prototipe berlingkup tetap. Tagih uang muka setelah lingkup disepakati, lalu tawarkan retainer bila ada kebutuhan berulang.',
-      next: ['Hari 1–2 · Uji brief dan siapkan contoh proposal.', 'Hari 3–5 · Tawarkan paket pada prospek yang memenuhi kriteria.', 'Hari 6–10 · Tutup satu penawaran pilot dan catat jika uang muka masuk.'],
-      limit: 'Estimasi mengasumsikan ada prospek yang bisa diajak bicara. Ukur brief valid, proposal terkirim, dan uang muka yang diterima.',
-    },
-    {
-      id: 'kiddosia', title: 'Kiddosia', segment: 'Mainan edukasi', window: '5–14 hari', unit: 'paket mainan',
-      promise: 'Hubungkan konten produk ke pesanan dan margin yang tercatat.',
-      steps: ['Konten dan katalog', 'Tanya produk lewat WhatsApp', 'Konfirmasi stok, ongkir, dan pembayaran', 'Kirim, minta ulasan, dan tawarkan paket berikutnya'],
-      checks: [['formulir_masuk_7_hari', 'Formulir masuk 7 hari'], ['formulir_masuk_total', 'Total formulir masuk']],
-      needs: ['Pilih produk andalan. Cek stok, harga beli, ongkir, dan batas diskon.', 'Uji jalur katalog ke WhatsApp dan catat pesanan hingga barang dikirim.', 'Periksa klaim produk dan materi promosi anak sebelum digunakan.'],
-      offer: 'Jual bundel menurut umur atau kebutuhan, misalnya paket aktivitas akhir pekan. Hitung margin setelah barang, kemasan, ongkir subsidi, dan biaya kanal.',
-      next: ['Hari 1–3 · Pilih bundel dan hitung margin.', 'Hari 4–7 · Uji satu proses pesan sampai pengiriman.', 'Hari 8–14 · Terbitkan konten produk yang siap dan ukur pesanan yang dibayar.'],
-      limit: 'Waktu bergantung pada stok dan kesiapan pemenuhan. Formulir masuk adalah sinyal minat, bukan jumlah pesanan dibayar.',
-    },
-    {
-      id: 'bittybe', title: 'Bittybe', segment: 'Aplikasi sosial 18+', window: '10–21 hari', unit: 'pembelian premium',
-      promise: 'Tingkatkan penggunaan yang aman sebelum memperluas penjualan premium.',
-      steps: ['Akuisisi dan pendaftaran', 'Verifikasi profil dan keamanan', 'Pengguna mulai berinteraksi', 'Tawarkan fitur premium dan pantau perpanjangan'],
-      checks: [['pengguna', 'Pengguna'], ['premium_aktif', 'Premium aktif'], ['topup_bulan_ini_idr', 'Top-up bulan ini', true]],
-      needs: ['Peta titik gagal dari pendaftaran sampai interaksi pertama.', 'Moderasi, dukungan, dan manfaat premium yang bisa dijelaskan dengan singkat.', 'Alur beli, konfirmasi pembayaran, dan ketentuan pemulihan yang sudah diuji.'],
-      offer: 'Uji satu manfaat premium yang mudah dipahami pada kelompok pengguna aktif. Pantau pembelian, pemakaian fitur, pengembalian dana, dan laporan moderasi.',
-      next: ['Hari 1–4 · Identifikasi bagian onboarding yang paling banyak ditinggalkan.', 'Hari 5–10 · Uji manfaat premium dan pembayaran.', 'Hari 11–21 · Jalankan uji terbatas dan tinjau konversi serta moderasi.'],
+      id: 'bittybe', sector: 'bittybe', title: 'Bittybe', ceo: 'BTB-CEO', teamCount: 7,
+      segment: 'Aplikasi Sosial 18+', window: '10–21 hari', unit: 'pembelian premium', stage: 4,
+      targetText: 'Selesaikan registrasi merchant Duitku & proteksi akun agar pengguna aktif bisa transaksi premium dengan aman.',
+      promise: 'Tingkatkan interaksi yang aman terlebih dahulu sebelum memperluas penjualan fitur premium.',
+      steps: ['Akuisisi dan pendaftaran', 'Verifikasi profil & keamanan', 'Pengguna mulai berinteraksi', 'Tawarkan fitur premium & pantau perpanjangan'],
+      checks: [['pengguna', 'Pengguna'], ['premium_aktif', 'Premium aktif'], ['topup_bulan_ini_idr', 'Top-up bulan ini', true], ['laporan_moderasi_terbuka', 'Laporan moderasi']],
+      needs: ['Registrasi merchant Duitku atas nama PT Connect Base Asia.', 'Aktifkan proteksi sandi bocor di dashboard Supabase Bittybe.', 'Lengkapi akses Customer.io untuk pengingat email otomatis.'],
+      offer: 'Uji satu manfaat premium yang mudah dipahami pada pengguna aktif. Pantau konversi, pengembalian dana, dan moderasi.',
+      next: ['Aktifkan proteksi sandi bocor di Supabase (2 menit).', 'Hubungkan pembayaran Duitku setelah KYC merchant PT selesai.', 'Jalankan uji terbatas dan ukur pembelian premium.'],
       limit: 'Penjualan bergantung pada kesiapan pembayaran dan moderasi. Top-up berbeda dari laba bersih.',
     },
     {
-      id: 'affiliate', title: 'Affiliate & Produk Digital', segment: 'Mitra dan produk unduhan', window: '7–21 hari', unit: 'unit produk digital',
-      promise: 'Buktikan produk laku dan komisi bisa ditelusuri.',
-      steps: ['Pilih produk dan siapkan halaman', 'Buat tautan mitra yang bisa diukur', 'Tuntaskan pembelian dan pengiriman file', 'Rekonsiliasi penjualan dan komisi'],
-      checks: [],
-      needs: ['Satu produk dengan contoh isi, lisensi, dan halaman beli.', 'Pembayaran serta pengiriman file yang sudah diuji.', 'Aturan atribusi, pengembalian dana, dan pencairan komisi.'],
-      offer: 'Mulai dengan penjualan langsung satu produk digital. Buka akses untuk beberapa mitra setelah atribusi dan komisi lolos uji. Masukkan komisi dan biaya platform dalam biaya per unit.',
-      next: ['Hari 1–4 · Pilih satu produk dan rancang penawaran.', 'Hari 5–10 · Uji pembelian dan pengiriman file.', 'Hari 11–21 · Undang mitra terbatas dan cocokkan transaksi.'],
-      limit: 'Waktu dihitung setelah halaman beli dan metode pembayaran tersedia. Ukur klik, bayar, pengembalian, dan komisi yang tervalidasi.',
+      id: 'kiddosia', sector: 'kiddosia', title: 'Kiddosia', ceo: 'KID-CEO', teamCount: 6,
+      segment: 'Mainan Edukasi D2C', window: '5–14 hari', unit: 'paket mainan', stage: 3,
+      targetText: 'Lengkapi harga & stok jualan manual lalu jalankan gelombang pertama konten Instagram → WhatsApp.',
+      promise: 'Hubungkan konten mainan edukasi ke pesanan WhatsApp dan margin yang tercatat rapi.',
+      steps: ['Konten & katalog', 'Tanya produk lewat WhatsApp', 'Konfirmasi stok, ongkir & bayar', 'Kirim, minta ulasan & tawarkan bundel baru'],
+      checks: [['formulir_masuk_7_hari', 'Formulir 7 hari'], ['formulir_masuk_total', 'Total formulir'], ['situs_http', 'Status situs']],
+      needs: ['Isi harga jual, stok, dan nomor WhatsApp pada lembar kerja jualan manual.', 'Tinjau dan setujui materi visual 48 konten Batch 2 sebelum dijadwalkan.'],
+      offer: 'Jual bundel mainan menurut umur anak (misalnya paket aktivitas akhir pekan). Hitung margin bersih setelah barang, kemasan, dan ongkir.',
+      next: ['Pilih 3 bundel utama dan pastikan harga + stoknya.', 'Setujui materi visual dan sambungkan akun Instagram ke penjadwal.', 'Uji 1 alur pesan dari konten → WhatsApp → pengiriman.'],
+      limit: 'Formulir masuk adalah sinyal minat, bukan jumlah pesanan yang sudah dibayar.',
     },
     {
-      id: 'youtube', title: 'YouTube & Media', segment: 'Lumen Fidei, klip, dan kanal sosial', window: '7–14 hari', unit: 'paket sponsor atau produk',
-      promise: 'Uji format yang menarik penonton dan jalur tindak lanjutnya.',
-      steps: ['Riset topik, sumber, dan hak pakai', 'Produksi episode serta klip', 'Tinjau dan tayangkan pada kanal', 'Ukur retensi, klik, dan tindak lanjut'],
-      checks: [],
-      needs: ['Akses kanal, inventaris aset dengan hak yang jelas, dan satu episode yang lolos QA.', 'Judul, thumbnail, deskripsi, serta tautan yang dapat diukur.', 'Analitik per kanal dan proses peninjauan sebelum tayang.'],
-      offer: 'Uji rujukan ke produk yang relevan atau paket sponsor yang sesuai audiens. Nilai iklan setelah kelayakan kanal dan performa terbukti.',
-      next: ['Hari 1–3 · Pilih satu seri dan cek kesiapan aset.', 'Hari 4–8 · Siapkan episode, klip, dan kemasan publikasi.', 'Hari 9–14 · Ukur hasil tayang jika sudah diizinkan dan pilih format berikutnya.'],
-      limit: 'Ini estimasi uji konten setelah akses dan izin siap. Waktu menuju pendapatan iklan belum bisa dihitung dari data HQ.',
+      id: 'freelance', sector: 'freelance', title: 'Freelance & AI', ceo: 'FRL-CEO', teamCount: 5,
+      segment: 'Jasa Software & AI', window: '3–10 hari', unit: 'paket jasa', stage: 5,
+      targetText: 'Aktifkan notifikasi brief klien ke Telegram dan tutup 1 proyek audit / prototipe AI dengan uang muka.',
+      promise: 'Jadikan portofolio dan 72 artikel blog sebagai pintu masuk proyek jasa software & AI.',
+      steps: ['Artikel & portofolio', 'Brief & kualifikasi kebutuhan', 'Penawaran lingkup & uang muka', 'Pengerjaan, serah terima & pelunasan'],
+      checks: [['url_blog_di_sitemap', 'Artikel di sitemap'], ['situs_http', 'Status situs']],
+      needs: ['Pasang 4 kredensial Worker brief-intake agar pesan calon klien langsung masuk Telegram Anda.', 'Siapkan 1 paket jasa berlingkup tetap (audit / prototipe) beserta batas revisi.'],
+      offer: 'Jual paket audit atau prototipe berlingkup tetap dengan uang muka di awal, lalu tawarkan retainer bulanan.',
+      next: ['Aktifkan notifikasi Telegram untuk form brief klien.', 'Kirim penawaran paket pilot kepada prospek yang cocok.', 'Catat brief valid, proposal terkirim, dan uang muka masuk.'],
+      limit: 'Ukur jumlah brief valid, proposal terkirim, dan uang muka yang benar-benar diterima.',
     },
     {
-      id: 'kids_music', title: 'Kids Music Studio', segment: 'Lagu dan animasi anak', window: '7–14 hari', unit: 'paket lagu atau lisensi',
-      promise: 'Uji lagu dan animasi lokal dari satu pilot hingga seri yang konsisten.',
-      steps: ['Pilih bahasa, tema, dan lirik', 'Buat audio serta animasi', 'Tinjau durasi, sinkronisasi, dan hak aset', 'Siapkan distribusi dan ukur respons'],
+      id: 'affiliate', sector: 'affiliate', title: 'Affiliate & Digital', ceo: 'AFF-CEO', teamCount: 5,
+      segment: 'Produk Digital & Mitra', window: '7–21 hari', unit: 'unit produk digital', stage: 2,
+      targetText: 'Uji pembelian & pengiriman otomatis 1 produk digital sebelum membuka akses mitra afiliasi.',
+      promise: 'Buktikan 1 produk digital laku terjual dan komisi mitra bisa dilacak otomatis.',
+      steps: ['Pilih produk & halaman beli', 'Buat tautan mitra terukur', 'Pembayaran & pengiriman file', 'Rekonsiliasi penjualan & komisi'],
       checks: [],
-      needs: ['Pilih versi bahasa pertama dan catat hak pakai audio, suara, dan visual.', 'Persetujuan pemilik atas pilot dan identitas kanal.', 'Templat animasi, jadwal, dan pemeriksaan kualitas untuk setiap episode.'],
-      offer: 'Uji bundel unduhan edukasi atau lisensi materi kepada pihak yang relevan setelah hak pakai jelas. Jalur iklan mengikuti hasil kanal dan kelayakan platform.',
-      next: ['Hari 1–3 · Tinjau satu pilot dan catat revisi yang spesifik.', 'Hari 4–8 · Finalkan satu video dengan audio lokal.', 'Hari 9–14 · Siapkan paket seri dan data yang akan diukur setelah tayang.'],
-      limit: 'Produksi uji menggunakan jalur lokal tanpa kredit Suno. Estimasi pendapatan menunggu data audiens dan hak penggunaan yang terverifikasi.',
+      needs: ['Status lini masih Persiapan (hanya kerja internal sampai Anda izinkan rilis).', 'Uji alur bayar dan kirim file otomatis + aturan komisi mitra.'],
+      offer: 'Mulai dengan menjual langsung 1 paket produk digital (mis. Paket Catat Jualan Rapi), lalu buka mitra terbatas setelah pencatatan komisi lulus uji.',
+      next: ['Tinjau isi paket produk digital hasil AI.', 'Uji transaksi dan pengiriman file otomatis.', 'Undang 3–5 mitra awal setelah alur bayar siap.'],
+      limit: 'Waktu dihitung setelah halaman beli dan metode pembayaran aktif.',
+    },
+    {
+      id: 'youtube', sector: 'youtube', title: 'YouTube & Media', ceo: 'YT-CEO', teamCount: 8,
+      segment: 'Lumen Fidei, Sosmed & Clipping', window: '7–14 hari', unit: 'episode / sponsor', stage: 4,
+      targetText: 'Selesaikan koneksi OAuth kanal YouTube Lumen Fidei dan beri izin unggah perdana Episode S1E01.',
+      promise: 'Bangun kanal YouTube Katolik Lumen Fidei (32 episode) beserta 5 akun sosmed & kanal Clipping.',
+      steps: ['Riset topik & naskah', 'Produksi video & klip lokal gratis', 'Tinjau pemilik sebelum tayang', 'Unggah & ukur retensi penonton'],
+      checks: [],
+      needs: ['Siapkan akun Google + OAuth YouTube untuk Lumen Fidei & Clipping.', 'Putuskan nasib arsip lama The Lost Ledger & ACC video perdana S1E01.'],
+      offer: 'Tumbuhkan audiens organik dengan 100% alat produksi lokal gratis (Zero Paid API), lalu monetisasi lewat rujukan produk relevan, sponsor, dan AdSense.',
+      next: ['Tinjau draf perdana Lumen Fidei S1E01 di tab Media & Konten.', 'Pasang koneksi OAuth kanal YouTube terpilih.', 'Terbitkan secara private untuk cek akhir lalu jadwalkan tayang.'],
+      limit: 'Semua produksi memakai jalur lokal gratis tanpa biaya langganan AI.',
+    },
+    {
+      id: 'kids_music', sector: 'kids_music', title: 'Kids Music Studio', ceo: 'CBA-CEO', teamCount: 4,
+      segment: 'Lagu & Animasi Anak (ID + EN)', window: '7–14 hari', unit: 'episode lagu', stage: 3,
+      targetText: 'Tinjau pratinjau visual Roblox 3D dengan lirik pendek & sinkronisasi frame sebelum membuka generate lagu Suno.',
+      promise: 'Bangun seri lagu & animasi anak Roblox 3D (16:9 & Shorts 9:16) dalam Bahasa Indonesia & Inggris.',
+      steps: ['Tema & lirik pendek berulang', 'Visual Roblox 3D & pratinjau lokal', 'Persetujuan Pemilik & audio Suno', 'Sinkronisasi frame & publikasi'],
+      checks: [],
+      needs: ['Status lini Persiapan — kredit Suno dikunci ketat sampai Anda menyetujui visual pratinjau 1:1.', 'Tiket PTC-17 sedang dijalankan CBA-CEO untuk penyempurnaan lirik & sinkronisasi frame.'],
+      offer: 'Seri kanal anak jangka panjang (Regular + Shorts) + potensi bundel edukasi setelah hak pakai dan performa kanal terbukti.',
+      next: ['Tinjau hasil perbaikan lirik & sinkronisasi frame dari CBA-CEO (PTC-17).', 'Setujui pratinjau visual lokal sebelum membuka izin generate Suno.', 'Susun jadwal seri perdana ID + EN.'],
+      limit: 'Dilarang memakai kredit Suno sebelum pratinjau visual lokal disetujui Pemilik.',
+    },
+    {
+      id: 'grup', sector: 'grup', title: 'Holding & Keamanan', ceo: 'CBA-CEO', teamCount: 2,
+      segment: 'PT Connect Base Asia (Induk)', window: 'Berkelanjutan', unit: 'keputusan', stage: 4,
+      targetText: 'Tuntaskan pendaftaran merchant Duitku PT, data buku besar, dan kebijakan keamanan Zero-Trust.',
+      promise: 'Menjaga keuangan holding, kepatuhan hukum, dan keamanan seluruh 45 agen AI PT Connect Base Asia.',
+      steps: ['Audit keuangan & hukum PT', 'Pengamanan akses Zero-Trust', 'Koordinasi 6 CEO & 45 agen', 'Laporan eksekutif jujur ke Founder'],
+      checks: [],
+      needs: ['Daftar akun merchant Duitku badan usaha atas nama PT Connect Base Asia.', 'Mutasi rekening koran PT untuk konsolidasi buku besar.', 'Keputusan kebijakan keamanan sistem & akses agen.'],
+      offer: 'Infrastruktur bersama (pembayaran, keamanan, dan 45 agen AI gratis lokal) yang menopang seluruh 7 lini usaha.',
+      next: ['Prioritaskan pendaftaran merchant Duitku Holding agar Izzistack & Bittybe bisa menerima uang.', 'Tinjau item keamanan prioritas sedang di kotak keputusan di bawah.'],
+      limit: 'Menjaga biaya API AI tetap Rp0 dengan perkakas lokal.',
     },
   ];
 
   const number = new Intl.NumberFormat('id-ID');
   const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-  const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
-  const hasNumber = value => typeof value === 'number' && Number.isFinite(value);
+  const safe = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const hasNumber = (v) => typeof v === 'number' && Number.isFinite(v);
   const groupKey = (label) => String(label || '').toLowerCase().replace(/[ _-]+/g, ' ');
-  const gateKeywords = {
-    izzistack: ['izzistack', 'tenant', 'duitku'],
-    bittybe: ['bittybe'],
-    kiddosia: ['kiddosia'],
-    freelance: ['freelance', 'brief intake'],
-    affiliate: ['affiliate', 'produk digital'],
-    youtube: ['lumen fidei', 'youtube', 'clipping'],
-    kids_music: ['kids music', 'lagu anak', 'suno'],
-  };
-  const progress = (id, metrics) => {
-    if (id === 'izzistack') return 'Lihat jumlah toko aktif. Total donasi dan nilai pembayaran lewat Duitku belum terukur terpisah.';
-    if (id === 'freelance' && metrics.situs_http === 200) return 'Situs untuk akuisisi bisa dijangkau. Progres brief, proposal, dan uang muka belum dihitung di panel ini.';
-    if (id === 'kiddosia' && metrics.formulir_masuk_total > 0) return 'Minat pelanggan sudah masuk lewat formulir. Konfirmasi pembayaran perlu dicek di catatan pesanan.';
-    if (id === 'bittybe' && metrics.premium_aktif > 0) return 'Basis pengguna premium sudah tercatat. Cek nilai top-up dan retensi.';
-    if (id === 'bittybe' && metrics.pengguna > 0) return 'Tahap pendaftaran sudah terukur. Periksa penggunaan dan pembelian premium.';
-    return 'Tahap penjualan atau distribusi belum terverifikasi dari metrik yang tersedia.';
-  };
+
+  function parseHasilEntry(h) {
+    const raw = [h.title, h.summary, h.detail].filter(Boolean).join('\n');
+    const getSec = (lbl) => {
+      const m = raw.match(new RegExp(`${lbl}[^:]*:\\s*([^\\n]+)`, 'i'));
+      return m ? m[1].trim() : '';
+    };
+    return {
+      headline: (h.title || '').replace(/^\[HASIL\]\s*/i, '').trim(),
+      hasil: getSec('Hasilnya'),
+      artinya: getSec('Artinya untuk Anda'),
+      perlu: getSec('Yang perlu Anda lakukan'),
+    };
+  }
 
   window.createBusinessReview = (root, apiFetch) => {
     let snapshot = null;
     let paperclip = null;
-    let selected = 'freelance';
+    let selected = 'izzistack';
     let detailOpen = false;
     let founderReport = null;
     let accessGeneration = 0;
     const scenarios = new Map();
+
+    const H = () => window.CBAHumanizer;
     const model = () => snapshot?.lini_cfg?.lini || {};
-    const planStatus = id => ({ aktif: 'Aktif', persiapan: 'Persiapan', jeda: 'Dijeda' })[model()[id]?.status] || 'Status belum tersedia';
-    const panels = (plan) => {
-      const metrics = snapshot?.metrik?.[plan.id] || {};
-      const checklist = plan.checks.map(([key, label, rupiah]) => `<div><dt>${safe(label)}</dt><dd>${hasNumber(metrics[key]) ? (rupiah ? money : number).format(metrics[key]) : 'Belum ada data'}</dd></div>`).join('');
-      const queue = (Array.isArray(snapshot?.antrean_kerja) ? snapshot.antrean_kerja : []).filter(item => groupKey(item.business_unit).includes(plan.id.replaceAll('_', ' ')));
-      const open = queue.filter(item => !item.done);
-      const done = queue.filter(item => item.done);
-      const gates = (Array.isArray(snapshot?.approval_gates) ? snapshot.approval_gates : []).filter(item =>
-        gateKeywords[plan.id].some(keyword => groupKey(item.title).includes(keyword))
-      );
-      const list = values => values.map(value => `<li>${safe(value)}</li>`).join('');
-      const scenario = scenarios.get(plan.id) || {};
-      return `<article class="br-detail" aria-labelledby="br-title">
-        <header class="br-detail-head"><div><p class="br-eyebrow">${safe(plan.segment)}</p><h3 id="br-title">${safe(plan.title)}</h3><p>${safe(plan.promise)}</p></div><span class="br-status">${safe(planStatus(plan.id))}</span></header>
-        <div class="br-summary"><section><h4>Sudah sampai mana?</h4><p>${safe(progress(plan.id, metrics))}</p>${checklist ? `<dl class="br-metrics">${checklist}</dl>` : '<p>Data transaksi atau audiens untuk lini ini belum masuk dasbor HQ.</p>'}</section><section><h4>Estimasi uji berikutnya</h4><strong class="br-time">${safe(plan.window)}</strong><p>${safe(plan.limit)}</p></section></div>
-        <section class="br-section"><h4>Alur dari awal sampai menghasilkan</h4><ol class="br-flow">${list(plan.steps)}</ol></section>
-        <div class="br-columns"><section class="br-section"><h4>Apa yang perlu disiapkan?</h4><ul>${list(plan.needs)}</ul></section><section class="br-section"><h4>Cara menghasilkan uang</h4><p>${safe(plan.offer)}</p></section></div>
-        <section class="br-section"><h4>Urutan kerja</h4><ol class="br-roadmap">${list(plan.next)}</ol></section>
-        <section class="br-section"><h4>Antrean kantor</h4><p>${queue.length ? `${open.length} terbuka · ${done.length} ditandai selesai` : 'Belum ada tugas lini ini di antrean yang terbaca.'}</p>${gates.length ? `<details><summary>${gates.length} keputusan pemilik terkait</summary><ul>${list(gates.map(item => item.title))}</ul></details>` : ''}${open.length ? `<details><summary>Lihat tugas terbuka</summary><ul>${list(open.map(item => item.task))}</ul></details>` : ''}${done.length ? `<details><summary>Lihat pekerjaan yang ditandai selesai</summary><ul>${list(done.map(item => item.task))}</ul></details>` : ''}</section>
-        <section class="br-sim"><h4>Simulasi pendapatan bulanan</h4>${plan.id === 'izzistack' ? `<p>Isi total pembayaran berhasil lewat Duitku dan donasi bulan ini.</p><div class="br-inputs"><label>Pembayaran Duitku (Rp)<input data-model="volume" type="number" min="0" step="1" value="${safe(scenario.volume ?? 100000)}"></label><label>Donasi diterima (Rp)<input data-model="donasi" type="number" min="0" step="1" value="${safe(scenario.donasi ?? 0)}"></label></div>` : `<p>Masukkan asumsi sendiri. Hasilnya perkiraan setelah biaya yang Anda masukkan.</p>
-          <div class="br-inputs">
-            <label>Target ${safe(plan.unit)}<input data-model="units" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.units)}"></label>
-            <label>Harga per unit (Rp)<input data-model="price" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.price)}"></label>
-            <label>Biaya per unit (Rp)<input data-model="variable" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.variable)}"></label>
-            <label>Biaya tetap bulanan (Rp)<input data-model="fixed" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.fixed)}"></label>
-          </div>`}<output data-result aria-live="polite"></output>
-        </section>
-      </article>`;
+    const planStatusRaw = (id) => model()[id]?.status || (id === 'affiliate' || id === 'kids_music' ? 'persiapan' : 'aktif');
+    const planStatus = (id) => ({ aktif: 'Aktif', persiapan: 'Persiapan', jeda: 'Dijeda' }[planStatusRaw(id)] || 'Aktif');
+
+    const unitGates = (unitId) => {
+      const gates = Array.isArray(snapshot?.approval_gates) ? snapshot.approval_gates : [];
+      if (!H()) return [];
+      return gates.filter((g) => H().parseGate(g).unitId === unitId);
     };
+
+    const unitQueue = (unitId) => {
+      const all = Array.isArray(snapshot?.antrean_kerja) ? snapshot.antrean_kerja : [];
+      return all.filter((q) => {
+        const key = groupKey(q.business_unit);
+        if (unitId === 'kids_music') return key.includes('kids') || key.includes('musik');
+        if (unitId === 'youtube') return key.includes('youtube') || key.includes('media') || key.includes('lumen');
+        if (unitId === 'grup') return key.includes('grup') || key.includes('holding');
+        return key.includes(unitId);
+      });
+    };
+
+    const unitLatestResult = (unitId) => {
+      const results = Array.isArray(snapshot?.hasil_terbaru) ? snapshot.hasil_terbaru : [];
+      const found = results.find((r) => H()?.detectUnit(`${r.title} ${r.summary} ${r.detail}`, 'grup') === unitId);
+      return found ? parseHasilEntry(found) : null;
+    };
+
+    const unitPaperclipIssues = (plan) => {
+      const issues = paperclip?.status?.open_issues || [];
+      return issues.filter((it) => {
+        const hay = `${it.title || ''} ${it.identifier || ''} ${it.description || ''}`.toLowerCase();
+        return hay.includes(plan.id.replace('_', ' ')) || hay.includes(plan.title.toLowerCase()) || (plan.id === 'kids_music' && (hay.includes('kids') || hay.includes('suno')));
+      });
+    };
+
+    const renderUnitCockpit = (plan) => {
+      const metrics = snapshot?.metrik?.[plan.id] || {};
+      const checklist = plan.checks.map(([key, label, rupiah]) => `
+        <div class="cba-m-row">
+          <span>${safe(label)}</span>
+          <strong>${hasNumber(metrics[key]) ? (rupiah ? money : number).format(metrics[key]) : 'Belum ada data'}</strong>
+        </div>`).join('');
+
+      const gates = unitGates(plan.id);
+      const queue = unitQueue(plan.id);
+      const openTasks = queue.filter((q) => !q.done);
+      const doneTasks = queue.filter((q) => q.done);
+      const latest = unitLatestResult(plan.id);
+      const pcIssues = unitPaperclipIssues(plan);
+      const activeStage = planStatusRaw(plan.id) === 'persiapan' ? Math.min(plan.stage, 3) : plan.stage;
+      const scenario = scenarios.get(plan.id) || {};
+      const lineReport = founderReport?.board?.lines?.[plan.id];
+
+      return `
+        <article class="cba-unit-cockpit" aria-labelledby="cba-unit-title">
+          <!-- 1. Header Perusahaan Otonom -->
+          <header class="cba-unit-head">
+            <div>
+              <div class="cba-unit-eyebrow">
+                <span class="cba-unit-pill">${safe(plan.segment)}</span>
+                <span class="badge ${planStatusRaw(plan.id) === 'aktif' ? 'badge-emerald' : 'badge-amber'}">${safe(planStatus(plan.id))}</span>
+                <span class="cba-ceo-pill">CEO AI: <strong>${safe(plan.ceo)}</strong> · ${plan.teamCount} agen</span>
+              </div>
+              <h3 id="cba-unit-title" class="cba-unit-title">${safe(plan.title)}</h3>
+              <p class="cba-unit-promise">${safe(plan.promise)}</p>
+            </div>
+            <div class="cba-unit-head-stats">
+              <div class="cba-mini-pill ${gates.length ? 'is-amber' : 'is-green'}">
+                <strong>${gates.length}</strong>
+                <span>Butuh keputusan Anda</span>
+              </div>
+              <div class="cba-mini-pill">
+                <strong>${openTasks.length}</strong>
+                <span>Tugas berjalan</span>
+              </div>
+            </div>
+          </header>
+
+          <!-- 2. Pipa Kerja MetaGPT + Paperclip (5 Tahap) -->
+          <section class="cba-metagpt-bar" aria-label="Tahapan MetaGPT">
+            <div class="cba-bar-caption">
+              <strong>Alur Kerja Otonom (MetaGPT + Paperclip)</strong>
+              <span>Agen AI bekerja berurutan dari perencanaan hingga rilis, dan berhenti meminta izin Anda untuk keputusan penting.</span>
+            </div>
+            <ol class="cba-stage-grid">
+              ${METAGPT_STAGES.map((st) => {
+                const cls = st.id < activeStage ? 'is-done' : st.id === activeStage ? 'is-now' : '';
+                return `<li class="${cls}">
+                  <strong>${safe(st.name)}</strong>
+                  <small>${safe(st.desc)}</small>
+                </li>`;
+              }).join('')}
+            </ol>
+          </section>
+
+          <!-- 3. Keputusan & Pertanyaan Lini Ini untuk Founder -->
+          <section class="cba-unit-sec cba-unit-decisions">
+            <div class="cba-sec-head">
+              <div>
+                <h4>Keputusan &amp; Pertanyaan Lini ${safe(plan.title)} untuk Anda</h4>
+                <p>Semua hal di lini ini yang menunggu izin, jawaban, atau masukan Anda — ditulis singkat per paragraf agar mudah diputuskan.</p>
+              </div>
+              <span class="badge ${gates.length ? 'badge-amber' : 'badge-emerald'}">${gates.length ? `${gates.length} menunggu Anda` : 'Semua aman'}</span>
+            </div>
+            <div data-unit-gates>
+              ${gates.length && H()
+                ? gates.map((g) => H().renderDecisionCard(g, { compact: true })).join('')
+                : `<div class="cba-calm-box"><strong>Tidak ada keputusan yang tertahan di ${safe(plan.title)}.</strong><p>Tim AI (${safe(plan.ceo)}) tidak sedang terblokir izin Anda. Anda bisa langsung memberi arahan baru di panel sebelah kanan.</p></div>`
+              }
+            </div>
+          </section>
+
+          <!-- 4. Grid 2 Kolom: Sedang Dikerjakan AI vs Target & Arahan Langsung -->
+          <div class="cba-unit-2col">
+            <section class="cba-unit-sec">
+              <div class="cba-sec-head">
+                <div>
+                  <h4>Sedang Dikerjakan Tim AI (${safe(plan.ceo)})</h4>
+                  <p>Pekerjaan aktif di papan kantor, tiket Paperclip, dan laporan hasil terbaru.</p>
+                </div>
+              </div>
+
+              ${pcIssues.length ? `
+                <div class="cba-sub-block">
+                  <div class="cba-sec-lbl">Tiket Paperclip aktif (${pcIssues.length})</div>
+                  ${pcIssues.slice(0, 4).map((it) => `
+                    <div class="cba-task-card is-live">
+                      <div class="cba-task-top">
+                        <span class="badge badge-primary">${safe(it.identifier || 'Tiket')}</span>
+                        <span class="cba-tag-mono">${safe(it.status || 'aktif')}</span>
+                      </div>
+                      <div class="cba-task-body">${H() ? H().formatReadableHtml(it.title) : safe(it.title)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <div class="cba-sub-block">
+                <div class="cba-sec-lbl">Antrean kerja terbuka (${openTasks.length})</div>
+                ${openTasks.length ? openTasks.slice(0, 5).map((t) => `
+                  <div class="cba-task-card">
+                    <div class="cba-task-body">${H() ? H().formatReadableHtml(t.task) : safe(t.task)}</div>
+                  </div>
+                `).join('') : '<p class="cba-muted">Tidak ada antrean kerja terbuka pada papan unit ini.</p>'}
+              </div>
+
+              ${latest ? `
+                <div class="cba-sub-block cba-latest-box">
+                  <div class="cba-sec-lbl">Laporan terakhir dari detak AI</div>
+                  ${latest.artinya ? `<p class="cba-p"><strong>Artinya untuk Anda:</strong> ${safe(latest.artinya)}</p>` : `<p class="cba-p">${safe(latest.headline)}</p>`}
+                  ${latest.perlu ? `<p class="cba-p"><strong>Langkah selanjutnya:</strong> ${safe(latest.perlu)}</p>` : ''}
+                </div>
+              ` : ''}
+
+              ${doneTasks.length ? `
+                <details class="cba-fold-mini">
+                  <summary>Lihat ${doneTasks.length} pekerjaan yang sudah selesai</summary>
+                  <div class="cba-done-list">
+                    ${doneTasks.slice(0, 8).map((t) => `<div class="cba-done-row"><span>✓</span><div>${H() ? H().formatReadableHtml(t.task) : safe(t.task)}</div></div>`).join('')}
+                  </div>
+                </details>
+              ` : ''}
+            </section>
+
+            <section class="cba-unit-sec">
+              <div class="cba-sec-head">
+                <div>
+                  <h4>Target, Angka Nyata &amp; Arahan ke ${safe(plan.ceo)}</h4>
+                  <p>Fakta riil dari HQ (tanpa angka karangan) &amp; jalur perintah langsung ke CEO AI lini ini.</p>
+                </div>
+              </div>
+
+              <div class="cba-sub-block cba-target-box">
+                <div class="cba-sec-lbl">Target utama saat ini · Estimasi ${safe(plan.window)}</div>
+                <p class="cba-p">${safe(lineReport?.goal || plan.targetText)}</p>
+                ${lineReport?.advice ? `<p class="cba-p"><strong>Saran Founder:</strong> ${safe(lineReport.advice)}</p>` : ''}
+              </div>
+
+              <div class="cba-sub-block">
+                <div class="cba-sec-lbl">Angka nyata dari HQ</div>
+                ${checklist ? `<div class="cba-m-list">${checklist}</div>` : '<p class="cba-muted">Data transaksi atau audiens untuk lini ini belum tercatat otomatis di HQ.</p>'}
+              </div>
+
+              <form class="cba-direct-form" data-unit-dispatch="${safe(plan.sector)}">
+                <div class="cba-sec-lbl">Beri arahan / masukan langsung ke ${safe(plan.ceo)}</div>
+                <textarea class="cba-answer-input" rows="3" data-unit-msg placeholder="Contoh: Fokus selesaikan halaman utama dulu minggu ini, lalu kirim ringkasan hasilnya ke saya…" required></textarea>
+                <div class="cba-direct-foot">
+                  <button type="submit" class="btn btn-primary btn-sm">Kirim ke ${safe(plan.ceo)}</button>
+                  <button type="button" class="btn btn-sm" data-open-ai-room>Buka Ruang Kerja AI →</button>
+                </div>
+                <div class="cba-dec-status" data-unit-dispatch-status role="status"></div>
+              </form>
+            </section>
+          </div>
+
+          <!-- 5. Accordion Rapi: Alur Uang & Simulasi Omzet -->
+          <details class="cba-accordion">
+            <summary>Alur uang, persiapan &amp; simulasi omzet bulanan ${safe(plan.title)}</summary>
+            <div class="cba-acc-body">
+              <div class="cba-unit-2col">
+                <div>
+                  <div class="cba-sec-lbl">Alur dari awal sampai menghasilkan uang</div>
+                  <ol class="cba-ol">${plan.steps.map((s) => `<li>${safe(s)}</li>`).join('')}</ol>
+                </div>
+                <div>
+                  <div class="cba-sec-lbl">Cara menghasilkan uang &amp; persiapan</div>
+                  <p class="cba-p">${safe(plan.offer)}</p>
+                  <ul class="cba-ul">${plan.needs.map((n) => `<li>${safe(n)}</li>`).join('')}</ul>
+                </div>
+              </div>
+              <div class="br-sim" style="margin-top:14px;border-radius:12px;border:1px solid var(--border)">
+                <h4>Simulasi pendapatan bulanan (${safe(plan.title)})</h4>
+                ${plan.id === 'izzistack'
+                  ? `<p>Isi perkiraan total pembayaran berhasil lewat Duitku dan donasi bulan ini.</p>
+                     <div class="br-inputs">
+                       <label>Pembayaran Duitku (Rp)<input data-model="volume" type="number" min="0" step="1" value="${safe(scenario.volume ?? 10000000)}"></label>
+                       <label>Donasi diterima (Rp)<input data-model="donasi" type="number" min="0" step="1" value="${safe(scenario.donasi ?? 0)}"></label>
+                     </div>`
+                  : `<p>Masukkan asumsi Anda sendiri. Hasil dihitung bersih setelah biaya yang Anda masukkan.</p>
+                     <div class="br-inputs">
+                       <label>Target ${safe(plan.unit)}<input data-model="units" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.units ?? '')}"></label>
+                       <label>Harga per unit (Rp)<input data-model="price" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.price ?? '')}"></label>
+                       <label>Biaya per unit (Rp)<input data-model="variable" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.variable ?? 0)}"></label>
+                       <label>Biaya tetap bulanan (Rp)<input data-model="fixed" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.fixed ?? 0)}"></label>
+                     </div>`}
+                <output data-result aria-live="polite"></output>
+              </div>
+            </div>
+          </details>
+        </article>
+      `;
+    };
+
     const updateScenario = () => {
       const fields = [...root.querySelectorAll('[data-model]')];
       if (!fields.length) return;
       const output = root.querySelector('[data-result]');
-      scenarios.set(selected, Object.fromEntries(fields.map(field => [field.dataset.model, field.value])));
-      if (fields.some(field => field.value === '' || !field.validity.valid || !hasNumber(field.valueAsNumber))) {
-        output.textContent = 'Lengkapi angka. Gunakan 0 untuk biaya yang memang tidak ada.';
+      if (!output) return;
+      scenarios.set(selected, Object.fromEntries(fields.map((f) => [f.dataset.model, f.value])));
+      if (fields.some((f) => f.value === '' || !f.validity.valid || !hasNumber(f.valueAsNumber))) {
+        output.textContent = 'Isi semua angka di atas (isi 0 jika tidak ada biaya) untuk melihat perkiraan omzet.';
         return;
       }
       if (selected === 'izzistack') {
         const fee = fields[0].valueAsNumber * 0.01;
-        output.textContent = `Bagian 1% ${money.format(fee)} + donasi ${money.format(fields[1].valueAsNumber)} = ${money.format(fee + fields[1].valueAsNumber)} sebelum biaya.`;
+        output.textContent = `Bagian 1% = ${money.format(fee)} + Donasi ${money.format(fields[1].valueAsNumber)} → Total ${money.format(fee + fields[1].valueAsNumber)} (sebelum biaya).`;
         return;
       }
-      const [units, price, variable, fixed] = fields.map(field => field.valueAsNumber);
+      const [units, price, variable, fixed] = fields.map((f) => f.valueAsNumber);
       const gross = units * price;
       const net = gross - units * variable - fixed;
       output.textContent = Number.isSafeInteger(gross) && Number.isSafeInteger(net)
-        ? `Omzet ${money.format(gross)} · Hasil setelah biaya ${money.format(net)}`
+        ? `Perkiraan Omzet ${money.format(gross)} · Hasil Bersih Setelah Biaya ${money.format(net)}`
         : 'Angka terlalu besar untuk simulasi.';
     };
+
+    const renderPicker = () => {
+      const picker = root.querySelector('[data-unit-picker]');
+      if (!picker) return;
+      picker.innerHTML = plans.map((plan) => {
+        const gCnt = unitGates(plan.id).length;
+        const oCnt = unitQueue(plan.id).filter((q) => !q.done).length;
+        const active = plan.id === selected;
+        return `
+          <button type="button" class="cba-unit-tab ${active ? 'is-on' : ''}" data-br-id="${plan.id}" aria-pressed="${active}">
+            <div class="cba-ut-top">
+              <strong>${safe(plan.title)}</strong>
+              <span class="cba-ut-dot ${planStatusRaw(plan.id) === 'aktif' ? 'is-green' : 'is-amber'}"></span>
+            </div>
+            <div class="cba-ut-meta">${safe(plan.ceo)} · ${safe(planStatus(plan.id))}</div>
+            <div class="cba-ut-pills">
+              ${gCnt ? `<span class="cba-ut-warn">${gCnt} izin</span>` : '<span class="cba-ut-ok">Aman</span>'}
+              <span>${oCnt} tugas</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    };
+
     const refresh = () => {
-      const plan = plans.find(item => item.id === selected);
-      root.querySelector('[data-br-detail]').innerHTML = panels(plan);
+      renderPicker();
+      const plan = plans.find((item) => item.id === selected) || plans[0];
+      const detailEl = root.querySelector('[data-br-detail]');
+      if (detailEl) {
+        detailEl.innerHTML = renderUnitCockpit(plan);
+        const gateWrap = detailEl.querySelector('[data-unit-gates]');
+        if (gateWrap && H()) {
+          H().bindDecisionContainer(gateWrap, apiFetch, {
+            toast: (msg) => {
+              const t = document.getElementById('toast');
+              if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+            },
+            onDone: () => document.getElementById('btn-refresh')?.click(),
+          });
+        }
+      }
       const founderPanel = root.querySelector('[data-founder-panel]');
-      founderPanel.innerHTML = founderReport ? window.renderFounderReview(founderReport, detailOpen ? selected : null, snapshot, paperclip) : '';
-      root.querySelector('[data-base-notes]').hidden = Boolean(founderReport) && !detailOpen;
-      download.hidden = Boolean(founderReport) || !workbook;
-      root.querySelectorAll('[data-br-id]').forEach(button => {
-        button.setAttribute('aria-pressed', String(button.dataset.brId === selected));
-        button.querySelector('small').textContent = planStatus(button.dataset.brId);
-      });
+      if (founderPanel) {
+        founderPanel.innerHTML = founderReport && window.renderFounderReview
+          ? window.renderFounderReview(founderReport, detailOpen ? selected : null, snapshot, paperclip)
+          : '';
+      }
+      if (download) download.hidden = Boolean(founderReport) || !workbook;
       const timestamp = snapshot?.timestamp;
       const date = timestamp && new Date(timestamp);
-      root.querySelector('[data-br-date]').textContent = date && !Number.isNaN(date.getTime())
-        ? `Data HQ · ${date.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB`
-        : 'Data operasional belum diterima dari HQ';
-      executive.sync();
+      const dateEl = root.querySelector('[data-br-date]');
+      if (dateEl) {
+        dateEl.textContent = date && !Number.isNaN(date.getTime())
+          ? `Sinkron HQ · ${date.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB`
+          : 'Menunggu sinkronisasi HQ';
+      }
+      executive?.sync();
       updateScenario();
     };
 
-    root.innerHTML = `<div class="br-hero"><div><p class="br-eyebrow">PT Connect Base Asia</p><h2>Peta Bisnis</h2><p>Lihat yang sudah berjalan, pekerjaan yang menghambat, dan langkah menuju penjualan.</p></div><span data-br-date></span></div>
-      <nav class="br-picker" aria-label="Pilih lini bisnis">${plans.map(plan => `<button type="button" data-br-id="${plan.id}" aria-controls="br-lini"><strong>${safe(plan.title)}</strong><small></small></button>`).join('')}</nav>
-      <section class="founder-access">
-        <h3>Papan Kerja</h3>
-        <p>Hasil AI, penanggung jawab, dan langkah berikutnya.</p>
-        <div class="founder-actions"><button type="button" data-founder-open class="btn btn-secondary">Coba muat lagi</button></div>
-        <p data-founder-message role="status"></p>
-      </section>
+    root.innerHTML = `
+      <div class="cba-biz-banner">
+        <div>
+          <p class="br-eyebrow">Kerajaan PT Connect Base Asia · Paperclip + MetaGPT</p>
+          <h2>Pusat Kendali 7 Lini Bisnis</h2>
+          <p>Setiap lini dijalankan seperti perusahaan mandiri oleh CEO AI &amp; tim agennya. Pilih satu bisnis di bawah untuk melihat target, apa yang sedang dikerjakan AI, serta memberi jawaban atau arahan langsung.</p>
+        </div>
+        <span class="cba-sync-pill" data-br-date>Menunggu sinkronisasi HQ</span>
+      </div>
+
+      <nav class="cba-unit-picker" data-unit-picker aria-label="Pilih lini bisnis PT CBA"></nav>
+
+      <div id="br-lini" data-br-detail></div>
+
       <div class="founder-download" data-founder-download hidden>
-        <button type="button" class="btn btn-secondary">Unduh templat Excel</button>
+        <button type="button" class="btn btn-secondary btn-sm">Unduh Templat Excel</button>
         <span role="status"></span>
       </div>
-      <div class="office-workflow" data-workflow hidden></div><div data-discussion hidden></div><div data-executive hidden></div><details data-strategy-view><summary>Strategi dan target per bisnis</summary><div data-founder-panel></div></details>
-      <details data-base-notes open><summary>Metrik bisnis dan kalkulator omzet</summary><div id="br-lini" data-br-detail></div></details>`;
-    const workflow = window.createOfficeWorkflow(root.querySelector('[data-workflow]'),apiFetch);
-    const discussion = window.createTicketDiscussion(root, apiFetch);
+
+      <details class="cba-accordion" data-strategy-view>
+        <summary>Analisa Harian Founder, Draf Siap Pakai &amp; Panduan Iklan</summary>
+        <div class="cba-acc-body">
+          <div class="founder-access" style="margin-bottom:10px">
+            <button type="button" data-founder-open class="btn btn-sm">Muat Ulang Analisa Founder</button>
+            <span data-founder-message role="status" style="margin-left:8px;font-size:12.5px;color:var(--ink-muted)"></span>
+          </div>
+          <div data-founder-panel></div>
+        </div>
+      </details>
+
+      <div data-discussion hidden></div>
+      <div data-executive hidden></div>
+    `;
+
+    const discussion = window.createTicketDiscussion ? window.createTicketDiscussion(root, apiFetch) : { show() {}, poll() {}, reset() {}, agents() {} };
     let product;
-    const executive = window.createExecutiveDesk(root, apiFetch, () => ({
-      line: detailOpen ? founderReport?.board?.lines[selected] : null,
-      name: detailOpen ? founderReport?.businesses[selected]?.title : 'Grup',
-      sector: detailOpen ? (selected === 'affiliate' ? 'digital' : selected) : 'grup',
-      paused: snapshot?.stop_aktif
-    }), () => refresh());
+    const executive = window.createExecutiveDesk
+      ? window.createExecutiveDesk(root, apiFetch, () => ({
+          line: detailOpen ? founderReport?.board?.lines?.[selected] : null,
+          name: (plans.find((p) => p.id === selected)?.title) || 'Grup',
+          sector: selected === 'affiliate' ? 'digital' : selected,
+          paused: snapshot?.stop_aktif,
+        }), () => refresh())
+      : { open() {}, sync() {}, poll() {}, show() {}, update() {}, reset() {} };
+
     const access = root.querySelector('.founder-access');
     const openButton = root.querySelector('[data-founder-open]');
     const message = root.querySelector('[data-founder-message]');
@@ -207,98 +506,129 @@
     const downloadMessage = download.querySelector('[role="status"]');
     let workbook;
     let attempted = false;
+
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
-      workflow.reset();
       discussion.reset();
       product = null;
       executive.reset();
       detailOpen = false;
       paperclip = null;
-      root.classList.remove('founder-work-mode');
-      root.querySelector('[data-base-notes]').open = true;
-      access.hidden = false;
+      if (access) access.hidden = false;
       workbook = null;
       attempted = false;
-      message.textContent = '';
-      root.querySelector('[data-founder-panel]').replaceChildren();
-      download.hidden = true;
-      downloadMessage.textContent = '';
+      if (message) message.textContent = '';
+      root.querySelector('[data-founder-panel]')?.replaceChildren();
+      if (download) download.hidden = true;
+      if (downloadMessage) downloadMessage.textContent = '';
     };
+
     const readFounder = async (generation) => {
       const result = await apiFetch('/api/strategi/daily');
       if (generation !== accessGeneration) return;
       const report = result?.papan_kerja;
       if (!report) throw Error('Papan belum tersedia.');
       workbook = result.contoh_excel;
-      if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
+      if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format tidak lengkap.');
       founderReport = report;
       product = result.paket_jualan;
-      discussion.show(result.paperclip_thread_protocol,report.board?.lines);
+      discussion.show(result.paperclip_thread_protocol, report.board?.lines);
       executive.show();
-      workflow.show(result.paperclip_workflow_protocol);
-      access.hidden = true;
-      root.classList.toggle('founder-work-mode', Boolean(report.board));
-      download.hidden = !workbook;
-      root.querySelector('[data-base-notes]').open = false;
+      if (access) access.hidden = true;
+      if (download) download.hidden = !workbook;
       refresh();
-
     };
+
     const loadBoard = async () => {
       attempted = true;
-      message.textContent = 'Memuat papan kerja...';
+      if (message) message.textContent = 'Memuat analisa harian Founder…';
       const generation = accessGeneration;
-      openButton.disabled = true;
+      if (openButton) openButton.disabled = true;
       try { await readFounder(generation); }
-      catch { if (generation === accessGeneration) message.textContent = 'Rekomendasi belum dapat dimuat dari HQ.'; }
-      finally { openButton.disabled = false; }
+      catch { if (generation === accessGeneration && message) message.textContent = 'Analisa harian belum dapat dimuat dari HQ.'; }
+      finally { if (openButton) openButton.disabled = false; }
     };
-    openButton.addEventListener('click', loadBoard);
-    downloadButton.addEventListener('click', async () => {
-      const generation = accessGeneration;
+
+    openButton?.addEventListener('click', loadBoard);
+
+    downloadButton?.addEventListener('click', async () => {
       downloadButton.disabled = true;
       try {
         if (!workbook) throw Error('Templat belum tersedia.');
-        const bytes = Uint8Array.from(atob(workbook), ch => ch.charCodeAt(0));
-        const blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+        const bytes = Uint8Array.from(atob(workbook), (ch) => ch.charCodeAt(0));
+        const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const objectUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = objectUrl;
         link.download = 'Paket-Catat-Jualan-Rapi-Contoh.xlsx';
         link.click();
         setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-        downloadMessage.textContent = 'Unduhan dimulai.';
+        if (downloadMessage) downloadMessage.textContent = 'Unduhan dimulai.';
       } catch {
-        if (generation === accessGeneration) downloadMessage.textContent = 'Templat belum bisa diunduh dari HQ.';
+        if (downloadMessage) downloadMessage.textContent = 'Templat belum bisa diunduh.';
       } finally { downloadButton.disabled = false; }
     });
-    root.addEventListener('kantor-pilih-bisnis', event => {
+
+    root.addEventListener('kantor-pilih-bisnis', (event) => {
       const id = event.detail;
-      if (id && !plans.some(plan => plan.id === id)) return;
-      const previous = selected;
+      if (id && !plans.some((plan) => plan.id === id)) return;
       if (id) selected = id;
       detailOpen = Boolean(id);
-      root.querySelector('[data-base-notes]').open = false;
       refresh();
-      const focus = id ? root.querySelector('[data-founder-panel] .desk-back') : root.querySelector(`[data-action-line="${previous}"]`);
-      focus?.focus({preventScroll:true});
-      root.querySelector('[data-founder-panel]').scrollIntoView({block:'start'});
     });
-    root.addEventListener('click', event => {
+
+    root.addEventListener('click', (event) => {
       if (event.target.closest('[data-download-product]') && product) {
-        const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(product), ch => ch.charCodeAt(0))],{type:'application/zip'}));
-        const link=document.createElement('a');link.href=url;link.download='Paket-Catat-Jualan-Rapi.zip';link.click();
-        setTimeout(()=>URL.revokeObjectURL(url),1000);return;
+        const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(product), (ch) => ch.charCodeAt(0))], { type: 'application/zip' }));
+        const link = document.createElement('a'); link.href = url; link.download = 'Paket-Catat-Jualan-Rapi.zip'; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      if (event.target.closest('[data-open-ai-room]')) {
+        document.querySelector('.nav-btn[data-tab="chat"]')?.click();
+        return;
       }
       const button = event.target.closest('[data-br-id]');
       if (!button || button.dataset.brId === selected) return;
       selected = button.dataset.brId;
       refresh();
     });
-    root.addEventListener('input', event => {
+
+    root.addEventListener('submit', async (event) => {
+      const form = event.target.closest('[data-unit-dispatch]');
+      if (!form) return;
+      event.preventDefault();
+      const sector = form.dataset.unitDispatch;
+      const textarea = form.querySelector('[data-unit-msg]');
+      const statusEl = form.querySelector('[data-unit-dispatch-status]');
+      const btn = form.querySelector('button[type="submit"]');
+      const text = (textarea?.value || '').trim();
+      if (!text) return;
+      if (btn) btn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Mengirim arahan langsung ke CEO AI lini ini…';
+      try {
+        const res = await apiFetch('/api/paperclip/dispatch', {
+          method: 'POST',
+          body: JSON.stringify({ sektor: sector === 'affiliate' ? 'digital' : sector, command: text }),
+        });
+        if (res?.ok) {
+          if (textarea) textarea.value = '';
+          if (statusEl) statusEl.textContent = res.message || 'Arahan diterima oleh CEO AI & masuk Paperclip.';
+        } else {
+          if (statusEl) statusEl.textContent = res?.message || 'Gagal mengirim arahan ke Paperclip.';
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Gagal terhubung ke HQ: ${err.message}`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    root.addEventListener('input', (event) => {
       if (event.target.matches('[data-model]')) updateScenario();
     });
+
     refresh();
 
     let nextReportCheck = 0;
@@ -309,23 +639,30 @@
       try {
         const result = await apiFetch('/api/strategi/daily');
         if (generation !== accessGeneration || !result?.papan_kerja?.board?.lines) return;
-        for (const [id,line] of Object.entries(result.papan_kerja.board.lines)) {
+        for (const [id, line] of Object.entries(result.papan_kerja.board.lines)) {
           if (line.who === 'AI') founderReport.board.lines[id] = line;
         }
-        if (!root.querySelector('[data-founder-panel] details[open], [data-founder-panel] :focus')) refresh();
-      } catch { /* Keep the last confirmed result until the next poll. */ }
+      } catch { /* ignore */ }
     };
-    const update = data => {
+
+    const update = (data) => {
       snapshot = data;
-      if (founderReport) { executive.update(); void executive.poll(); void workflow.poll(); void discussion.poll(); void syncResults(); }
+      if (founderReport) { executive.update(); void executive.poll(); void discussion.poll(); void syncResults(); }
       if (data && !attempted) void loadBoard();
-      if (!root.querySelector('input:focus, textarea:focus, [data-founder-panel] button:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
+      if (!root.querySelector('input:focus, textarea:focus, details[open]')) refresh();
     };
     update.openControls = () => executive.open();
     update.clearFounder = clearFounder;
-    update.setPaperclip = status => { discussion.agents(status);
-      paperclip = { status, recordedAt: new Date().toLocaleTimeString('id-ID', { timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit' }) + ' WIB' };
-      if (founderReport && !root.querySelector('[data-founder-panel] details[open], input:focus, textarea:focus, [data-founder-panel] button:focus')) refresh();
+    update.selectUnit = (unitId) => {
+      if (plans.some((p) => p.id === unitId)) {
+        selected = unitId;
+        refresh();
+      }
+    };
+    update.setPaperclip = (status) => {
+      discussion.agents(status);
+      paperclip = { status, recordedAt: new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) + ' WIB' };
+      if (!root.querySelector('input:focus, textarea:focus, details[open]')) refresh();
     };
     return update;
   };

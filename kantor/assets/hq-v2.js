@@ -11,20 +11,18 @@
     activeSeason: 's1',
     activeTab: 'overview',
     queueFilter: 'open',
+    gateUnitFilter: 'all',
     refreshTimer: null,
   };
 
   const TAB_META = {
     overview: ['Beranda', ''],
-    board: ['Keputusan & Tugas', 'Persetujuan pemilik & antrean kerja PT CBA dengan bahasa yang jelas'],
-    chat: ['Agent · Paperclip', 'Percakapan & aktivitas live semua agen Codex / AGY'],
-    business: ['Lini Bisnis', 'Posisi 7 unit usaha PT Connect Base Asia'],
+    board: ['Keputusan Anda', 'Semua hal yang butuh izin atau jawaban Anda, ditulis singkat per paragraf'],
+    business: ['Lini Bisnis', '7 perusahaan otonom PT CBA (Paperclip + MetaGPT): target, kerja AI & keputusan per lini'],
+    chat: ['Ruang Kerja AI', 'Diskusi live 45 agen Paperclip, papan Kanban & status routing model'],
     uang: ['Keuangan & Target', 'Anggaran riil (/api/anggaran) & target pertumbuhan PT CBA'],
     media: ['Media & Konten', 'YouTube Katolik Lumen Fidei, Kids Music, Sosmed & Clipping'],
-    kalender: ['Kalender', 'Jadwal operasional bulanan PT Connect Base Asia'],
-    catatan: ['Catatan & Ide', 'Catatan strategi, rapat, dan ide pengembangan lini usaha'],
-    org: ['Organisasi AI', 'Status Paperclip Workforce (45 agen / 6 CEO) & routing model'],
-    review: ['Review Mingguan', 'Rekap tugas selesai vs terbuka lintas seluruh lini usaha'],
+    catatan: ['Catatan & Review', 'Catatan strategi per lini, review mingguan & kalender operasional'],
     setelan: ['Setelan & Backup', 'Backup catatan & sesi keamanan eksekutif'],
   };
   let paperclipChat = null;
@@ -407,42 +405,71 @@
   }
 
   function renderGatesAndBoard(s) {
+    const H = window.CBAHumanizer;
     const gates = s.approval_gates || [];
+    const filterEl = $('gates-filter-bar');
     const gatesEl = $('gates-list');
+
+    if (H && filterEl) {
+      const parsed = gates.map((g) => ({ raw: g, info: H.parseGate(g) }));
+      const counts = {};
+      for (const item of parsed) counts[item.info.unitId] = (counts[item.info.unitId] || 0) + 1;
+      const pills = [
+        `<button type="button" class="lc-pill ${STATE.gateUnitFilter === 'all' ? 'is-on' : ''}" data-gunit="all">Semua (${gates.length})</button>`,
+        ...H.UNITS.filter((u) => counts[u.id]).map((u) =>
+          `<button type="button" class="lc-pill ${STATE.gateUnitFilter === u.id ? 'is-on' : ''}" data-gunit="${u.id}">${escapeHtml(u.title)} (${counts[u.id]})</button>`
+        ),
+      ];
+      filterEl.innerHTML = pills.join('');
+    }
+
     if (gatesEl) {
       if (!gates.length) {
-        gatesEl.innerHTML = '<p class="card-sub">Belum ada keputusan yang menunggu persetujuan Anda saat ini.</p>';
-      } else {
-        gatesEl.innerHTML = gates.map((g) => `
-          <div class="gate-item lc-gate-card">
-            <div class="gate-head">
-              <div>
-                <div class="gate-title">${escapeHtml(g.title)}</div>
-              </div>
-              <span class="badge badge-amber">Perlu Izin Anda · ${escapeHtml(g.id)}</span>
-            </div>
-            ${g.description ? `<div class="lc-gate-detail">${formatAwamHtml(g.description)}</div>` : ''}
-            ${g.detail ? `<div class="lc-gate-detail">${formatAwamHtml(g.detail)}</div>` : ''}
-            <div class="gate-actions">
-              <button class="btn btn-sm btn-emerald" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="approve">✓ Setujui &amp; Jalankan</button>
-              <button class="btn btn-sm btn-rose" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="reject">✕ Tunda / Tolak</button>
-            </div>
-          </div>
-        `).join('');
+        gatesEl.innerHTML = '<div class="cba-calm-box"><strong>Semua keputusan sudah beres!</strong><p>Belum ada hal yang menunggu izin atau jawaban Anda saat ini.</p></div>';
+      } else if (H) {
+        const visible = gates.filter((g) => STATE.gateUnitFilter === 'all' || H.parseGate(g).unitId === STATE.gateUnitFilter);
+        gatesEl.innerHTML = visible.length
+          ? visible.map((g) => H.renderDecisionCard(g)).join('')
+          : '<div class="cba-calm-box"><p>Tidak ada keputusan tertunda pada lini ini.</p></div>';
+        H.bindDecisionContainer(gatesEl, apiFetch, {
+          toast: showToast,
+          onDone: () => loadState(),
+        });
       }
     }
 
     const queue = s.antrean_kerja || [];
     const filtered = queue.filter((q) => (STATE.queueFilter === 'all' ? true : !q.done));
-    const qEl = $('board-queue-body');
-    if (qEl) {
-      qEl.innerHTML = filtered.slice(0, 60).map((q) => `
-        <tr>
-          <td><span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? 'Selesai' : 'Terbuka'}</span></td>
-          <td><strong>${escapeHtml(q.business_unit)}</strong></td>
-          <td class="lc-task-cell">${formatAwamHtml(q.task)}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="3" class="card-sub">Tidak ada tugas terbuka saat ini.</td></tr>';
+    const cardsEl = $('board-queue-cards');
+    if (cardsEl) {
+      if (!filtered.length) {
+        cardsEl.innerHTML = '<div class="cba-calm-box"><p>Tidak ada tugas terbuka saat ini.</p></div>';
+      } else {
+        const groups = new Map();
+        for (const q of filtered.slice(0, 60)) {
+          const unit = q.business_unit || 'Grup';
+          if (!groups.has(unit)) groups.set(unit, []);
+          groups.get(unit).push(q);
+        }
+        cardsEl.innerHTML = [...groups.entries()].map(([unit, items]) => `
+          <div class="cba-q-group">
+            <div class="cba-q-group-head">
+              <strong>${escapeHtml(unit)}</strong>
+              <span class="badge badge-muted">${items.length} tugas</span>
+            </div>
+            <div class="cba-q-group-list">
+              ${items.map((q) => `
+                <div class="cba-task-card ${q.done ? 'is-done' : ''}">
+                  <div class="cba-task-top">
+                    <span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? '✓ Selesai' : 'Sedang Jalan / Menunggu'}</span>
+                  </div>
+                  <div class="cba-task-body">${H ? H.formatReadableHtml(q.task) : formatAwamHtml(q.task)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
     }
   }
 
@@ -844,28 +871,10 @@
     }
   }
 
-  async function handleGateClick(e) {
-    const btn = e.target.closest('button[data-gate]');
-    if (!btn) return;
-    const gateId = btn.dataset.gate;
-    const title = btn.dataset.title;
-    const action = btn.dataset.action;
-    btn.disabled = true;
-    try {
-      const d = await apiFetch('/api/gates/action', {
-        method: 'POST',
-        body: JSON.stringify({ gate_id: gateId, title, action, reason: `Diputuskan via Command Center (${action})` }),
-      });
-      if (d.ok) {
-        showToast(`Keputusan ${action} tersimpan untuk ${gateId}`);
-        loadState();
-      } else {
-        showToast(d.message || 'Gagal menyimpan keputusan.');
-      }
-    } catch (err) {
-      showToast('Error: ' + err.message);
-    }
-  }
+  window.cbaOpenBusinessUnit = (unitId) => {
+    switchTab('business');
+    updateBusinessReview?.selectUnit?.(unitId);
+  };
 
   function switchTab(tab) {
     STATE.activeTab = tab;
@@ -902,7 +911,12 @@
       updateBusinessReview?.openControls();
     });
     $('form-command')?.addEventListener('submit', sendCommand);
-    $('gates-list')?.addEventListener('click', handleGateClick);
+    $('gates-filter-bar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-gunit]');
+      if (!btn) return;
+      STATE.gateUnitFilter = btn.dataset.gunit;
+      if (STATE.data) renderGatesAndBoard(STATE.data);
+    });
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="assets/workflow.css?v=20261207-lc3">
   <link rel="stylesheet" href="assets/business-review.css?v=20261207-tiket">
   <link rel="stylesheet" href="assets/founder-review.css?v=20261207-tiket">
-  <link rel="stylesheet" href="assets/life-compas-theme.css?v=20261207-cba1">
+  <link rel="stylesheet" href="assets/life-compas-theme.css?v=20261207-cba2">
 </head>
 <body class="auth-locked theme-dark">
   <!-- Zero-Trust Auth Gate -->
@@ -76,17 +76,19 @@
         </button>
         <button class="nav-btn" data-tab="board" type="button">
           <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M7 10l2 2 4-4"/></svg>
-          <span class="lc-nav-label">Keputusan &amp; Tugas</span>
+          <span class="lc-nav-label">Keputusan Anda</span>
           <span id="lc-badge-tugas" class="lc-nav-badge"></span>
-        </button>
-        <button class="nav-btn" data-tab="chat" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="14" height="9.5" rx="2.5"/><path d="M7 17l3-3h4"/><circle cx="7.5" cy="9.2" r="1" fill="currentColor"/><circle cx="12.5" cy="9.2" r="1" fill="currentColor"/></svg>
-          <span class="lc-nav-label">Agent · Paperclip</span>
         </button>
         <button class="nav-btn" data-tab="business" type="button">
           <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5.5" width="14" height="10.5" rx="2"/><path d="M7.5 5.5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5"/></svg>
           <span class="lc-nav-label">Lini Bisnis</span>
         </button>
+        <button class="nav-btn" data-tab="chat" type="button">
+          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="14" height="9.5" rx="2.5"/><path d="M7 17l3-3h4"/><circle cx="7.5" cy="9.2" r="1" fill="currentColor"/><circle cx="12.5" cy="9.2" r="1" fill="currentColor"/></svg>
+          <span class="lc-nav-label">Ruang Kerja AI</span>
+        </button>
+
+        <div class="lc-nav-sep"></div>
         <button class="nav-btn" data-tab="uang" type="button">
           <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="15" height="10" rx="2"/><circle cx="10" cy="10" r="2"/></svg>
           <span class="lc-nav-label">Keuangan &amp; Target</span>
@@ -95,23 +97,9 @@
           <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M8.5 7.5l4.5 2.5-4.5 2.5V7.5z"/></svg>
           <span class="lc-nav-label">Media &amp; Konten</span>
         </button>
-
-        <div class="lc-nav-sep"></div>
-        <button class="nav-btn" data-tab="kalender" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.5v3M13 2.5v3"/></svg>
-          <span class="lc-nav-label">Kalender</span>
-        </button>
         <button class="nav-btn" data-tab="catatan" type="button">
           <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3.5h8l3 3V16.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><path d="M7 9h6M7 12.5h4"/></svg>
-          <span class="lc-nav-label">Catatan &amp; Ide</span>
-        </button>
-        <button class="nav-btn" data-tab="org" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="5.5" r="2.2"/><circle cx="5" cy="14.5" r="2"/><circle cx="15" cy="14.5" r="2"/><path d="M10 7.7v2.3M10 10L5.8 12.7M10 10l4.2 2.7"/></svg>
-          <span class="lc-nav-label">Organisasi AI</span>
-        </button>
-        <button class="nav-btn" data-tab="review" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h6a2 2 0 0 1 2 2v10H5a2 2 0 0 1-2-2v-10zM17 4.5h-6a2 2 0 0 0-2 2v10h6a2 2 0 0 0 2-2v-10z"/></svg>
-          <span class="lc-nav-label">Review Mingguan</span>
+          <span class="lc-nav-label">Catatan &amp; Review</span>
         </button>
       </nav>
 
@@ -167,34 +155,34 @@
           <div class="lc-bento-3">
             <div class="card lc-bento-card">
               <div class="lc-bento-head">
-                <strong>Keputusan &amp; Tugas Hari Ini <span id="lc-today-count" class="lc-cnt">0</span></strong>
-                <button type="button" class="lc-arrow" data-jump-tab="board" title="Buka Keputusan &amp; Tugas">→</button>
+                <strong>Keputusan Terpenting <span id="lc-today-count" class="lc-cnt">0</span></strong>
+                <button type="button" class="lc-arrow" data-jump-tab="board" title="Buka Keputusan Anda">→</button>
               </div>
               <div id="lc-today-tasks" class="lc-task-list"></div>
             </div>
 
             <div class="card lc-bento-card">
               <div class="lc-bento-head">
-                <strong>Kalender</strong>
-                <button type="button" class="lc-arrow" data-jump-tab="kalender" title="Buka Kalender">→</button>
+                <strong>7 Lini Bisnis PT CBA</strong>
+                <button type="button" class="lc-arrow" data-jump-tab="business" title="Buka Lini Bisnis">→</button>
               </div>
-              <div id="lc-calendar" class="lc-cal"></div>
+              <div id="lc-units-pulse" class="cba-pulse-list"></div>
             </div>
 
             <div class="card lc-bento-card">
               <div class="lc-bento-head">
                 <strong>Aktivitas Kantor &amp; Agen <span id="lc-ideas-count" class="lc-cnt">0</span></strong>
-                <button type="button" class="lc-arrow" data-jump-tab="chat" title="Buka Agent · Paperclip">→</button>
+                <button type="button" class="lc-arrow" data-jump-tab="chat" title="Buka Ruang Kerja AI">→</button>
               </div>
               <div id="lc-home-ideas" class="lc-ideas-list"></div>
             </div>
           </div>
 
           <div class="lc-bento-4">
-            <button type="button" class="card lc-quick-tile" data-jump-tab="chat"><strong>Agent · Paperclip</strong><span>→</span></button>
-            <button type="button" class="card lc-quick-tile" data-jump-tab="business"><strong>Lini Bisnis</strong><span>→</span></button>
+            <button type="button" class="card lc-quick-tile" data-jump-tab="board"><strong>Keputusan Anda</strong><span>→</span></button>
+            <button type="button" class="card lc-quick-tile" data-jump-tab="business"><strong>Lini Bisnis (7 Unit)</strong><span>→</span></button>
+            <button type="button" class="card lc-quick-tile" data-jump-tab="chat"><strong>Ruang Kerja AI (45 Agen)</strong><span>→</span></button>
             <button type="button" class="card lc-quick-tile" data-jump-tab="uang"><strong>Keuangan &amp; Target</strong><span>→</span></button>
-            <button type="button" class="card lc-quick-tile" data-jump-tab="media"><strong>Media &amp; Konten</strong><span>→</span></button>
           </div>
 
           <!-- Ringkasan Eksekutif PT CBA tetap utuh di bawah -->
@@ -239,14 +227,53 @@
           </div>
         </section>
 
-        <!-- Panel Chat: Ruang Percakapan Semua Agen Paperclip -->
+        <!-- Panel Ruang Kerja AI: Live Paperclip Chat + Kanban + 45 Agen & Routing Model -->
         <section id="panel-chat" class="view-panel">
-          <div id="paperclip-chat-root" class="office-workflow"></div>
+          <div class="cba-role-strip">
+            <div>
+              <strong>Ruang Kerja Live 45 Agen AI (Paperclip)</strong>
+              <p>Untuk memantau target &amp; keputusan per perusahaan, buka <strong>Lini Bisnis</strong>. Di sini Anda melihat percakapan real-time antar agen Codex/AGY, papan tiket Kanban, serta status 45 agen &amp; routing model lokal.</p>
+            </div>
+            <div class="cba-subtabs" data-subtab-group="ai">
+              <button type="button" class="lc-pill is-on" data-subtab="live">Diskusi Live &amp; Kanban</button>
+              <button type="button" class="lc-pill" data-subtab="org">45 Agen &amp; Routing Model</button>
+            </div>
+          </div>
+
+          <div data-subpanel-group="ai" data-subpanel="live">
+            <div id="paperclip-chat-root" class="office-workflow"></div>
+          </div>
+
+          <div data-subpanel-group="ai" data-subpanel="org" hidden>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div></div>
+                <div id="org-paperclip"></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><div class="card-title">Routing Model &amp; Kuota Lokal</div></div>
+                <div id="org-model"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
+              <div id="org-agents"></div>
+            </div>
+          </div>
         </section>
 
-        <!-- PT CBA Kingdom Interactive Panels -->
-        <section id="panel-catatan" class="view-panel"><div id="lc-notes-root"></div></section>
-        <section id="panel-kalender" class="view-panel"><div id="lc-calendar-full"></div></section>
+        <!-- Panel Catatan & Review (Gabungan Catatan 3-Kolom, Review Mingguan & Kalender) -->
+        <section id="panel-catatan" class="view-panel">
+          <div class="cba-subtabs" data-subtab-group="notes" style="margin-bottom:14px">
+            <button type="button" class="lc-pill is-on" data-subtab="notes">Catatan &amp; Ide PT CBA</button>
+            <button type="button" class="lc-pill" data-subtab="review">Review Mingguan</button>
+            <button type="button" class="lc-pill" data-subtab="cal">Kalender</button>
+          </div>
+          <div data-subpanel-group="notes" data-subpanel="notes"><div id="lc-notes-root"></div></div>
+          <div data-subpanel-group="notes" data-subpanel="review" hidden><div id="lc-review-root"></div></div>
+          <div data-subpanel-group="notes" data-subpanel="cal" hidden><div id="lc-calendar-full"></div></div>
+        </section>
+
         <section id="panel-uang" class="view-panel">
           <div class="card" style="margin-bottom:16px">
             <div class="card-head">
@@ -259,43 +286,38 @@
           </div>
           <div id="lc-money-root"></div>
         </section>
-        <section id="panel-review" class="view-panel"><div id="lc-review-root"></div></section>
         <section id="panel-setelan" class="view-panel"><div id="lc-backup-root"></div></section>
         <div id="recent-actions-list" hidden></div>
 
-        <!-- Panel 2: Keputusan & Antrean -->
+        <!-- Panel 2: Keputusan Anda & Antrean Tugas -->
         <section id="panel-board" class="view-panel">
-          <div class="card">
+          <div class="card" style="margin-bottom:16px">
             <div class="card-head">
               <div>
-                <div class="card-title">Menunggu Persetujuan Pemilik (Approval Gates)</div>
-                <div class="card-sub">Keputusan strategis, deploy produksi, dan kredensial</div>
+                <div class="card-title">Menunggu Izin &amp; Jawaban Anda</div>
+                <div class="card-sub">Setiap item sudah dipecah per paragraf &amp; poin. Anda bisa langsung menyetujui, menunda, atau menulis arahan sendiri untuk tim AI.</div>
               </div>
             </div>
-            <div id="gates-list"></div>
+            <div id="gates-filter-bar" class="lc-pills"></div>
+            <div id="gates-list" class="cba-dec-stack"></div>
           </div>
 
-          <div class="card">
+          <div class="card" style="margin-bottom:16px">
             <div class="card-head">
               <div>
-                <div class="card-title">Papan Antrean Kerja per Lini</div>
-                <div class="card-sub">Tugas aktif dan selesai dari papan kantor</div>
+                <div class="card-title">Daftar Tugas Berjalan per Lini Bisnis</div>
+                <div class="card-sub">Dikelompokkan per perusahaan agar mudah dipindai tanpa 1 paragraf padat</div>
               </div>
               <div class="btn-group">
                 <button id="filter-queue-open" class="btn btn-sm active" type="button">Hanya Terbuka</button>
                 <button id="filter-queue-all" class="btn btn-sm" type="button">Semua</button>
               </div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Status</th><th>Lini</th><th>Tugas</th></tr></thead>
-                <tbody id="board-queue-body"></tbody>
-              </table>
-            </div>
+            <div id="board-queue-cards" class="cba-q-wrap"></div>
           </div>
 
           <div class="card">
-            <div class="card-head"><div class="card-title">Antrean Perintah Langsung (/api/queue)</div></div>
+            <div class="card-head"><div class="card-title">Riwayat Perintah Langsung Anda (/api/queue)</div></div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>ID</th><th>Status</th><th>Perintah</th></tr></thead>
@@ -387,24 +409,6 @@
             </div>
           </div>
         </section>
-
-        <!-- Panel 5: Organisasi AI & Keamanan -->
-        <section id="panel-org" class="view-panel">
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-head"><div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div></div>
-              <div id="org-paperclip"></div>
-            </div>
-            <div class="card">
-              <div class="card-head"><div class="card-title">Routing Model &amp; Kuota Lokal</div></div>
-              <div id="org-model"></div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
-            <div id="org-agents"></div>
-          </div>
-        </section>
       </main>
     </div>
   </div>
@@ -424,10 +428,11 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="assets/cba-humanizer.js?v=20261207-cba2" defer></script>
   <script src="assets/founder-review.js?v=20261207-rekap" defer></script>
-  <button id="lc-fab-agent" class="lc-fab" type="button" title="Buka Chat Semua Agen Paperclip" aria-label="Buka Chat Semua Agen Paperclip">✳</button>
-  <script src="assets/workflow.js?v=20261207-cba1" defer></script>
-  <script src="assets/life-compas-app.js?v=20261207-cba1" defer></script>
+  <button id="lc-fab-agent" class="lc-fab" type="button" title="Buka Ruang Kerja AI Paperclip" aria-label="Buka Ruang Kerja AI Paperclip">✳</button>
+  <script src="assets/workflow.js?v=20261207-cba2" defer></script>
+  <script src="assets/life-compas-app.js?v=20261207-cba2" defer></script>
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       const shell = document.querySelector('.app-shell');
@@ -455,7 +460,7 @@
   </script>
   <script src="assets/ticket-discussion.js?v=20261207-workflow" defer></script>
   <script src="assets/executive-desk.js?v=20261207-workflow" defer></script>
-  <script src="assets/business-review.js?v=20261207-workflow" defer></script>
-  <script src="assets/hq-v2.js?v=20261207-cba1" defer></script>
+  <script src="assets/business-review.js?v=20261207-cba2" defer></script>
+  <script src="assets/hq-v2.js?v=20261207-cba2" defer></script>
 </body>
 </html>

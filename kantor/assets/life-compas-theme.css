@@ -345,7 +345,7 @@ body.theme-dark .exec-card {
 /* Life Compas 3-Column Bento Grid on Beranda */
 .lc-bento-3 {
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
   margin-bottom: 16px;
 }
@@ -354,6 +354,8 @@ body.theme-dark .exec-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  overflow: hidden;
 }
 .lc-bento-head {
   display: flex;
@@ -388,6 +390,8 @@ body.theme-dark .exec-card {
   font-size: 13px;
   cursor: pointer;
   padding: 2px 0;
+  min-width: 0;
+  overflow: hidden;
 }
 .lc-radio {
   width: 16px;
@@ -658,4 +662,458 @@ body:not(.theme-dark) .office-workflow .wf-code {
   white-space: normal;
   min-width: 260px;
   vertical-align: top;
+}
+
+/* ============================================================================
+   PT CBA KINGDOM v2: Decision Cards, MetaGPT+Paperclip Lini Bisnis, Pulse
+   ============================================================================ */
+.cba-p {
+  margin: 0 0 10px;
+  line-height: 1.68;
+  font-size: 13.5px;
+  color: var(--ink);
+  max-width: 74ch;
+}
+.cba-p:last-child { margin-bottom: 0; }
+.cba-ol, .cba-ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  display: grid;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--ink);
+  max-width: 74ch;
+}
+.cba-code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-muted);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  word-break: break-all;
+}
+.cba-muted {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+.cba-sec-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 7px;
+}
+
+/* Decision Cards (Keputusan Anda + per Lini Bisnis) */
+.cba-dec-stack {
+  display: grid;
+  gap: 14px;
+}
+.cba-dec-card {
+  padding: 18px 20px !important;
+  border-left: 3px solid #fbbf24 !important;
+  display: grid;
+  gap: 14px;
+}
+.cba-dec-card.is-rose { border-left-color: #fb7185 !important; }
+.cba-dec-card.is-muted { border-left-color: var(--border-strong) !important; opacity: 0.9; }
+.cba-dec-head { display: grid; gap: 8px; }
+.cba-dec-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.cba-unit-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+.cba-ceo-pill {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.cba-tag-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+.cba-dec-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+}
+.cba-dec-body {
+  display: grid;
+  gap: 12px;
+}
+.cba-dec-sec {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.cba-dec-rec {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(74, 222, 128, 0.06);
+  border: 1px solid rgba(74, 222, 128, 0.24);
+}
+.cba-dec-reply {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.cba-reply-lbl {
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.cba-answer-input {
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-app);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.cba-answer-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+}
+.cba-dec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cba-dec-status {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+.cba-dec-status:empty { display: none; }
+.cba-otp-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  display: grid;
+  gap: 8px;
+}
+.cba-otp-box[hidden] { display: none !important; }
+.cba-otp-msg { font-size: 12.5px; color: var(--ink); font-weight: 600; }
+.cba-otp-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cba-calm-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 4px;
+}
+.cba-calm-box strong { font-size: 13.5px; color: var(--ink); }
+.cba-calm-box p { margin: 0; font-size: 13px; color: var(--ink-muted); line-height: 1.55; }
+
+/* Beranda 7-Unit Pulse */
+.cba-pulse-list { display: grid; gap: 6px; }
+.cba-pulse-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.cba-pulse-row:hover { border-color: var(--border-strong); background: var(--bg-muted); }
+.cba-pulse-left { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+.cba-pulse-left strong { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cba-pulse-left small { font-size: 10.5px; color: var(--ink-dim); font-family: 'JetBrains Mono', monospace; white-space: nowrap; flex: none; }
+.cba-pulse-right { flex: none; }
+.cba-ut-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+.cba-ut-dot.is-green { background: #4ade80; }
+.cba-ut-dot.is-amber { background: #fbbf24; }
+.cba-ut-warn { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(251, 191, 36, 0.16); color: #fbbf24; white-space: nowrap; }
+.cba-ut-ok { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(74, 222, 128, 0.12); color: #4ade80; white-space: nowrap; }
+
+/* Lini Bisnis: Autonomous Paperclip + MetaGPT Hub */
+.cba-biz-banner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.cba-biz-banner h2 {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(24px, 3vw, 32px);
+  margin: 4px 0 6px;
+  color: var(--ink);
+}
+.cba-biz-banner p { margin: 0; font-size: 13.5px; color: var(--ink-muted); max-width: 68ch; line-height: 1.55; }
+.cba-sync-pill {
+  font-size: 11.5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+.cba-unit-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.cba-unit-tab {
+  display: grid;
+  gap: 5px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cba-unit-tab:hover { border-color: var(--border-strong); }
+.cba-unit-tab.is-on {
+  background: var(--bg-muted);
+  border-color: #f4f5f7;
+}
+body:not(.theme-dark) .cba-unit-tab.is-on {
+  border-color: #111418;
+}
+.cba-ut-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cba-ut-top strong { font-size: 13.5px; }
+.cba-ut-meta { font-size: 11.5px; color: var(--ink-muted); }
+.cba-ut-pills { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+.cba-unit-cockpit {
+  display: grid;
+  gap: 14px;
+}
+.cba-unit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.cba-unit-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 6px; }
+.cba-unit-title { margin: 0 0 6px; font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.cba-unit-promise { margin: 0; font-size: 14px; color: var(--ink-muted); max-width: 66ch; line-height: 1.55; }
+.cba-unit-head-stats { display: flex; gap: 10px; }
+.cba-mini-pill {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 2px;
+  min-width: 112px;
+}
+.cba-mini-pill strong { font-size: 20px; color: var(--ink); }
+.cba-mini-pill span { font-size: 11px; color: var(--ink-muted); }
+
+/* MetaGPT 5-Stage Pipeline */
+.cba-metagpt-bar {
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+}
+.cba-bar-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12.5px; color: var(--ink-muted); }
+.cba-bar-caption strong { color: var(--ink); }
+.cba-stage-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.cba-stage-grid li {
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 3px;
+}
+.cba-stage-grid li strong { font-size: 12px; color: var(--ink-muted); }
+.cba-stage-grid li small { font-size: 11px; color: var(--ink-dim); line-height: 1.35; }
+.cba-stage-grid li.is-done {
+  border-color: rgba(74, 222, 128, 0.35);
+}
+.cba-stage-grid li.is-done strong { color: #4ade80; }
+.cba-stage-grid li.is-now {
+  background: rgba(96, 165, 250, 0.1);
+  border-color: #60a5fa;
+}
+.cba-stage-grid li.is-now strong { color: var(--ink); }
+
+.cba-unit-sec {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.cba-sec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cba-sec-head h4 { margin: 0 0 4px; font-size: 15.5px; color: var(--ink); }
+.cba-sec-head p { margin: 0; font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; }
+.cba-unit-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.cba-sub-block { display: grid; gap: 8px; }
+.cba-task-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 6px;
+}
+.cba-task-card.is-live { border-left: 3px solid #60a5fa; }
+.cba-task-card.is-done { opacity: 0.78; }
+.cba-task-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cba-latest-box, .cba-target-box {
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.cba-m-list { display: grid; gap: 6px; }
+.cba-m-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.cba-m-row span { color: var(--ink-muted); }
+.cba-m-row strong { color: var(--ink); }
+.cba-direct-form {
+  display: grid;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+}
+.cba-direct-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Accordion & Grouped Queue */
+.cba-accordion {
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.cba-accordion summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.cba-acc-body {
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.cba-fold-mini summary { cursor: pointer; font-size: 12.5px; color: var(--ink-muted); font-weight: 600; }
+.cba-done-list { display: grid; gap: 8px; margin-top: 8px; }
+.cba-done-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--ink-muted); }
+.cba-done-row span { color: #4ade80; font-weight: 700; }
+
+.cba-q-wrap { display: grid; gap: 14px; }
+.cba-q-group { display: grid; gap: 8px; }
+.cba-q-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--ink);
+}
+.cba-q-group-list { display: grid; gap: 8px; }
+
+/* Ruang Kerja AI Role Banner + Subtabs */
+.cba-role-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+.cba-role-strip > div > strong { display: block; font-size: 14.5px; color: var(--ink); margin-bottom: 3px; }
+.cba-role-strip p { margin: 0; font-size: 12.5px; color: var(--ink-muted); max-width: 68ch; line-height: 1.5; }
+.cba-subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+@media (max-width: 960px) {
+  .cba-unit-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cba-unit-2col { grid-template-columns: 1fr; }
+  .cba-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
