@@ -156,16 +156,22 @@
         showAuthAlert(d.message || 'Username atau kata sandi salah.', 'error');
         return;
       }
-      if (d.require_otp) {
+      if (d.mfa_required || d.require_otp) {
         STATE.currentAuthUser = username;
         $('auth-step-1').style.display = 'none';
         $('auth-step-2').style.display = 'block';
         $('auth-otp').focus();
-        showAuthAlert(d.message || 'Kode OTP telah dikirim ke Telegram eksekutif.', 'info');
+        const message = d.telegram_sent === false
+          ? (d.totp_configured ? 'Kode Telegram gagal dikirim. Masukkan kode dari aplikasi Authenticator.'
+            : 'Kode Telegram gagal dikirim. Muat ulang halaman untuk meminta kode baru.')
+          : d.message || 'Kode OTP telah dikirim ke Telegram eksekutif.';
+        showAuthAlert(message, 'info');
       } else if (d.token) {
         STATE.token = d.token;
         sessionStorage.setItem('executive_session_token', d.token);
         unlockOffice(username);
+      } else {
+        showAuthAlert('Server belum mengembalikan permintaan OTP atau sesi login.', 'error');
       }
     } catch (err) {
       showAuthAlert('Gagal terhubung ke server HQ: ' + err.message, 'error');
