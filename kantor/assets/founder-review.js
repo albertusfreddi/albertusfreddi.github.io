@@ -41,8 +41,8 @@
   const businessFact = (id, line, snapshot) => {
     const m = snapshot?.metrik?.[id];
     const allNumbers = (...keys) => keys.every(key => typeof m?.[key] === 'number' && Number.isFinite(m[key]));
-    if (id === 'izzistack' && allNumbers('tenant_aktif','tenant','faktur_lunas_bulan_ini','pendapatan_bulan_ini_idr')) {
-      return `${m.tenant_aktif} dari ${m.tenant} tenant aktif. Bulan ini tercatat ${m.faktur_lunas_bulan_ini} faktur lunas dan ${rupiah.format(m.pendapatan_bulan_ini_idr)} pendapatan.`;
+    if (id === 'izzistack' && allNumbers('tenant_aktif','tenant')) {
+      return `${m.tenant_aktif} dari ${m.tenant} toko aktif. Total donasi dan nilai pembayaran Duitku belum terukur terpisah di HQ.`;
     }
     if (id === 'bittybe' && allNumbers('pengguna','premium_aktif','topup_bulan_ini_idr')) {
       return `${m.pengguna} pengguna, ${m.premium_aktif} Premium aktif, dan ${rupiah.format(m.topup_bulan_ini_idr)} top-up bulan ini. Asal status Premium perlu dicek.`;
@@ -103,7 +103,7 @@
     </details>
   </section>`;
 
-  const target = p => `<div class="founder-target"><span>Target uji 30 hari</span><strong>${safe(rupiah.format(p.target.units * p.target.price))}</strong><p>${safe(p.target.units)} ${safe(p.target.unit)} × ${safe(rupiah.format(p.target.price))}</p></div>`;
+  const target = p => p.title === 'Izzistack' ? `<div class="founder-target"><span>Contoh bagian Izzistack</span><strong>Rp100.000</strong><p>1% dari Rp10 juta pembayaran berhasil lewat Duitku, sebelum biaya. Donasi dihitung terpisah.</p></div>` : `<div class="founder-target"><span>Target uji 30 hari</span><strong>${safe(rupiah.format(p.target.units * p.target.price))}</strong><p>${safe(p.target.units)} ${safe(p.target.unit)} × ${safe(rupiah.format(p.target.price))}</p></div>`;
 
   const statusGroups = (report, selected, paperclip) => {
     const board = report.board;

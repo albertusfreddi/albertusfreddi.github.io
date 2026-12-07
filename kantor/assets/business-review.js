@@ -3,14 +3,14 @@
 
   const plans = [
     {
-      id: 'izzistack', title: 'Izzistack', segment: 'SaaS untuk UMKM', window: '7–14 hari', unit: 'tenant berbayar',
-      promise: 'Ubah pengguna demo menjadi pelanggan berlangganan.',
-      steps: ['Pilih sektor dan cari pemilik usaha', 'Demo dengan transaksi contoh', 'Bantu penyiapan data dan transaksi pertama', 'Tagih langganan dan cek pemakaian'],
-      checks: [['tenant_aktif', 'Tenant aktif'], ['faktur_lunas_bulan_ini', 'Faktur lunas bulan ini'], ['pendapatan_bulan_ini_idr', 'Pendapatan bulan ini', true]],
-      needs: ['Satu sektor awal dan daftar calon pelanggan yang bisa dihubungi.', 'Demo yang mengikuti pekerjaan harian calon pelanggan serta jalur tagih yang sudah diuji.', 'Catatan alasan kenapa prospek maju, menunda, atau batal.'],
-      offer: 'Langganan bulanan plus opsi jasa penyiapan dan pelatihan. Tawarkan paket yang sesuai skala usaha setelah demo.',
-      next: ['Hari 1–2 · Pilih sektor dan siapkan satu naskah demo.', 'Hari 3–7 · Tawarkan demo dan bantu satu calon pelanggan mencoba alurnya.', 'Hari 8–14 · Follow-up penawaran, uji tagih, dan catat transaksi pertama.'],
-      limit: 'Estimasi mulai setelah jalur tagih dan paket siap. Ukur demo yang menjadi pelanggan bayar, retensi, dan nilai langganan.',
+      id: 'izzistack', title: 'Izzistack', segment: 'Kasir gratis', window: 'Uji berikutnya', unit: 'pembayaran',
+      promise: 'Toko memakai kasir gratis. Izzistack menerima donasi sukarela dan 1% dari pembayaran berhasil lewat Duitku.',
+      steps: ['Toko memakai kasir gratis', 'Pelanggan memilih pembayaran lewat Duitku', 'Pembayaran berhasil', 'Catat bagian 1% dan pisahkan donasi'],
+      checks: [['tenant_aktif', 'Toko aktif']],
+      needs: ['Satu toko contoh dan lingkungan uji Duitku.', 'Catatan pembayaran berhasil dan catatan donasi.'],
+      offer: 'Pembayaran Duitku Rp100.000 menghasilkan bagian Rp1.000 sebelum biaya. Penjualan tunai menghasilkan Rp0 bagi Izzistack.',
+      next: ['AI menguji satu pembayaran contoh.', 'AI mencocokkan bagian 1%.', 'Pemilik memilih toko pertama setelah hasil uji tersedia.'],
+      limit: 'Selesai ketika pembayaran uji dan bagian 1% bisa dicocokkan.',
     },
     {
       id: 'freelance', title: 'Freelance', segment: 'Jasa software dan AI', window: '3–10 hari', unit: 'paket jasa',
@@ -89,8 +89,7 @@
     kids_music: ['kids music', 'lagu anak', 'suno'],
   };
   const progress = (id, metrics) => {
-    if (id === 'izzistack' && metrics.faktur_lunas_bulan_ini > 0) return 'Pembayaran telah tercatat bulan ini.';
-    if (id === 'izzistack' && metrics.tenant_aktif > 0) return 'Tenant aktif sudah tercatat. Cek faktur lunas untuk mengukur penjualan bulan ini.';
+    if (id === 'izzistack') return 'Lihat jumlah toko aktif. Total donasi dan nilai pembayaran lewat Duitku belum terukur terpisah.';
     if (id === 'freelance' && metrics.situs_http === 200) return 'Situs untuk akuisisi bisa dijangkau. Progres brief, proposal, dan uang muka belum dihitung di panel ini.';
     if (id === 'kiddosia' && metrics.formulir_masuk_total > 0) return 'Minat pelanggan sudah masuk lewat formulir. Konfirmasi pembayaran perlu dicek di catatan pesanan.';
     if (id === 'bittybe' && metrics.premium_aktif > 0) return 'Basis pengguna premium sudah tercatat. Cek nilai top-up dan retensi.';
@@ -125,13 +124,13 @@
         <div class="br-columns"><section class="br-section"><h4>Apa yang perlu disiapkan?</h4><ul>${list(plan.needs)}</ul></section><section class="br-section"><h4>Cara menghasilkan uang</h4><p>${safe(plan.offer)}</p></section></div>
         <section class="br-section"><h4>Urutan kerja</h4><ol class="br-roadmap">${list(plan.next)}</ol></section>
         <section class="br-section"><h4>Antrean kantor</h4><p>${queue.length ? `${open.length} terbuka · ${done.length} ditandai selesai` : 'Belum ada tugas lini ini di antrean yang terbaca.'}</p>${gates.length ? `<details><summary>${gates.length} keputusan pemilik terkait</summary><ul>${list(gates.map(item => item.title))}</ul></details>` : ''}${open.length ? `<details><summary>Lihat tugas terbuka</summary><ul>${list(open.map(item => item.task))}</ul></details>` : ''}${done.length ? `<details><summary>Lihat pekerjaan yang ditandai selesai</summary><ul>${list(done.map(item => item.task))}</ul></details>` : ''}</section>
-        <section class="br-sim"><h4>Simulasi pendapatan bulanan</h4><p>Masukkan asumsi sendiri. Hasilnya perkiraan setelah biaya yang Anda masukkan.</p>
+        <section class="br-sim"><h4>Simulasi pendapatan bulanan</h4>${plan.id === 'izzistack' ? `<p>Isi total pembayaran berhasil lewat Duitku dan donasi bulan ini.</p><div class="br-inputs"><label>Pembayaran Duitku (Rp)<input data-model="volume" type="number" min="0" step="1" value="${safe(scenario.volume ?? 100000)}"></label><label>Donasi diterima (Rp)<input data-model="donasi" type="number" min="0" step="1" value="${safe(scenario.donasi ?? 0)}"></label></div>` : `<p>Masukkan asumsi sendiri. Hasilnya perkiraan setelah biaya yang Anda masukkan.</p>
           <div class="br-inputs">
             <label>Target ${safe(plan.unit)}<input data-model="units" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.units)}"></label>
             <label>Harga per unit (Rp)<input data-model="price" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.price)}"></label>
             <label>Biaya per unit (Rp)<input data-model="variable" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.variable)}"></label>
             <label>Biaya tetap bulanan (Rp)<input data-model="fixed" type="number" inputmode="numeric" min="0" step="1" value="${safe(scenario.fixed)}"></label>
-          </div><output data-result aria-live="polite"></output>
+          </div>`}<output data-result aria-live="polite"></output>
         </section>
       </article>`;
     };
@@ -141,7 +140,12 @@
       const output = root.querySelector('[data-result]');
       scenarios.set(selected, Object.fromEntries(fields.map(field => [field.dataset.model, field.value])));
       if (fields.some(field => field.value === '' || !field.validity.valid || !hasNumber(field.valueAsNumber))) {
-        output.textContent = 'Isi empat angka. Gunakan 0 untuk biaya yang memang tidak ada.';
+        output.textContent = 'Lengkapi angka. Gunakan 0 untuk biaya yang memang tidak ada.';
+        return;
+      }
+      if (selected === 'izzistack') {
+        const fee = fields[0].valueAsNumber * 0.01;
+        output.textContent = `Bagian 1% ${money.format(fee)} + donasi ${money.format(fields[1].valueAsNumber)} = ${money.format(fee + fields[1].valueAsNumber)} sebelum biaya.`;
         return;
       }
       const [units, price, variable, fixed] = fields.map(field => field.valueAsNumber);
@@ -173,15 +177,7 @@
       <section class="founder-access">
         <h3>Papan Kerja</h3>
         <p>Hasil AI, penanggung jawab, dan langkah berikutnya.</p>
-        <div class="founder-actions"><button type="button" data-founder-open class="btn btn-secondary">Buka papan kerja</button></div>
-        <form data-founder-form hidden>
-          <label for="founder-otp">Kode Authenticator atau Telegram</label>
-          <div class="founder-actions">
-            <input id="founder-otp" class="input" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
-            <button class="btn btn-primary" type="submit">Verifikasi</button>
-            <button class="btn" type="button" data-founder-send>Kirim kode Telegram</button>
-          </div>
-        </form>
+        <div class="founder-actions"><button type="button" data-founder-open class="btn btn-secondary">Coba muat lagi</button></div>
         <p data-founder-message role="status"></p>
       </section>
       <div class="founder-download" data-founder-download hidden>
@@ -192,13 +188,12 @@
       <details data-base-notes open><summary>Metrik bisnis dan kalkulator omzet</summary><div id="br-lini" data-br-detail></div></details>`;
     const access = root.querySelector('.founder-access');
     const openButton = root.querySelector('[data-founder-open]');
-    const codeForm = root.querySelector('[data-founder-form]');
     const message = root.querySelector('[data-founder-message]');
-    const codeInput = codeForm.querySelector('input');
-    const sendButton = codeForm.querySelector('[data-founder-send]');
     const download = root.querySelector('[data-founder-download]');
     const downloadButton = download.querySelector('button');
     const downloadMessage = download.querySelector('[role="status"]');
+    let workbook;
+    let attempted = false;
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
@@ -206,85 +201,45 @@
       root.classList.remove('founder-work-mode');
       root.querySelector('[data-base-notes]').open = true;
       access.hidden = false;
-      codeForm.hidden = true;
-      codeInput.value = '';
+      workbook = null;
+      attempted = false;
       message.textContent = '';
       root.querySelector('[data-founder-panel]').replaceChildren();
       download.hidden = true;
       downloadMessage.textContent = '';
     };
     const readFounder = async (generation) => {
-      const result = await apiFetch('/api/dokumen/baca?akar=hq&path=panduan%2Ffounder-monetisasi-20261207.json');
+      const result = await apiFetch('/api/strategi/daily');
       if (generation !== accessGeneration) return;
-      if (result.brankas_terkunci) {
-        codeForm.hidden = false;
-        message.textContent = 'Verifikasi ulang untuk membuka data target dan rekomendasi internal.';
-        codeInput.focus();
-        return;
-      }
-      if (!result.ok || typeof result.isi !== 'string') {
-        message.textContent = result.message || 'Dokumen Founder belum bisa ditampilkan.';
-        return;
-      }
-      const report = JSON.parse(result.isi);
+      const report = result?.papan_kerja;
+      if (!report) throw Error('Papan belum tersedia.');
+      workbook = result.contoh_excel;
       if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
       founderReport = report;
       access.hidden = true;
       root.classList.toggle('founder-work-mode', Boolean(report.board));
-      download.hidden = false;
+      download.hidden = !workbook;
       root.querySelector('[data-base-notes]').open = false;
-      codeInput.value = '';
       refresh();
       if (report.board) root.querySelector('[data-founder-panel]').scrollIntoView({block:'start'});
     };
-    openButton.addEventListener('click', async () => {
+    const loadBoard = async () => {
+      attempted = true;
+      message.textContent = 'Memuat papan kerja...';
       const generation = accessGeneration;
       openButton.disabled = true;
       try { await readFounder(generation); }
       catch { if (generation === accessGeneration) message.textContent = 'Rekomendasi belum dapat dimuat dari HQ.'; }
       finally { openButton.disabled = false; }
-    });
-    sendButton.addEventListener('click', async () => {
-      const generation = accessGeneration;
-      sendButton.disabled = true;
-      try {
-        const response = await apiFetch('/api/brankas/minta_kode', {method:'POST', body:'{}'});
-        if (generation === accessGeneration) message.textContent = response.message || 'Periksa Telegram atau gunakan Authenticator.';
-      } catch {
-        if (generation === accessGeneration) message.textContent = 'Kode Telegram belum dapat dikirim.';
-      } finally { sendButton.disabled = false; }
-    });
-    codeForm.addEventListener('submit', async event => {
-      event.preventDefault();
-      const generation = accessGeneration;
-      const verify = codeForm.querySelector('[type="submit"]');
-      verify.disabled = true;
-      try {
-        const result = await apiFetch('/api/brankas/buka', {method:'POST', body:JSON.stringify({kode:codeInput.value})});
-        codeInput.value = '';
-        if (generation !== accessGeneration) return;
-        if (result.ok) await readFounder(generation);
-        else message.textContent = result.message || 'Kode verifikasi belum diterima.';
-      } catch {
-        if (generation === accessGeneration) message.textContent = 'Verifikasi rekomendasi belum berhasil.';
-      } finally { verify.disabled = false; }
-    });
+    };
+    openButton.addEventListener('click', loadBoard);
     downloadButton.addEventListener('click', async () => {
       const generation = accessGeneration;
       downloadButton.disabled = true;
       try {
-        const response = await apiFetch('/api/dokumen/unduh?akar=hq&path=panduan%2FPaket-Catat-Jualan-Rapi-Contoh.xlsx', {raw:true});
-        if (generation !== accessGeneration) return;
-        if (response.status === 403) {
-          access.hidden = false;
-          codeForm.hidden = false;
-          message.textContent = 'Verifikasi ulang untuk mengunduh templat.';
-          codeInput.focus();
-          return;
-        }
-        if (!response.ok) throw Error('Templat belum tersedia.');
-        const blob = await response.blob();
-        if (generation !== accessGeneration) return;
+        if (!workbook) throw Error('Templat belum tersedia.');
+        const bytes = Uint8Array.from(atob(workbook), ch => ch.charCodeAt(0));
+        const blob = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
         const objectUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = objectUrl;
@@ -309,6 +264,7 @@
 
     const update = data => {
       snapshot = data;
+      if (data && !attempted) void loadBoard();
       if (!root.querySelector('input:focus, textarea:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
     };
     update.clearFounder = clearFounder;
