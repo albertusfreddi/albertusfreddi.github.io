@@ -232,7 +232,7 @@
       if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
       founderReport = report;
       product = result.paket_jualan;
-      discussion.show(result.paperclip_thread_protocol);
+      discussion.show(result.paperclip_thread_protocol,report.board?.lines);
       executive.show();
       access.hidden = true;
       root.classList.toggle('founder-work-mode', Boolean(report.board));

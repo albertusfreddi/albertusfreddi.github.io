@@ -1,21 +1,21 @@
-﻿(() => {
+(() => {
   'use strict';
   window.createTicketDiscussion = (root, api) => {
     const host = root.querySelector('[data-discussion]');
     host.innerHTML = `<details class="desk-command"><summary>Percakapan Paperclip</summary>
       <label>Pilih tiket <select aria-label="Pilih tiket Paperclip"></select></label>
-      <p data-phase></p><details data-instructions><summary>Perintah awal</summary><p></p></details>
+      <p data-phase></p><p data-eta></p><details data-instructions><summary>Perintah awal</summary><p></p></details>
       <ol data-thread aria-label="Pesan dalam tiket"></ol>
       <form><label>Balas di tiket ini<textarea rows="2" required maxlength="3000"></textarea></label>
       <button type="submit" class="desk-back">Kirim balasan</button></form>
       <button type="button" class="desk-back" data-reload>Muat ulang percakapan</button><p data-message role="status"></p></details>`;
     const el = s => host.querySelector(s);
     const drawer=el('details'), pick=el('select'), field=el('textarea'), send=el('[type=submit]');
-    let session=0, revision=0, ready=false, sending=false, wanted='', listing=0, names=new Map();
+    let session=0, revision=0, ready=false, sending=false, wanted='', listing=0, names=new Map(), estimates=new Map();
     const drafts=new Map();
     const request=(mode,text)=>api('/api/paperclip/dispatch',{method:'POST',body:JSON.stringify({sektor:mode,command:text})});
     const note=text=>{el('[data-message]').textContent=text;};
-    const clearThread=()=>{el('[data-thread]').replaceChildren();el('[data-instructions] p').textContent='';el('[data-phase]').textContent='';};
+    const clearThread=()=>{el('[data-thread]').replaceChildren();el('[data-instructions] p').textContent='';el('[data-phase]').textContent='';el('[data-eta]').textContent='';};
     const phases={todo:'Menunggu agen',backlog:'Dalam antrean',in_progress:'Sedang dikerjakan',in_review:'Sedang ditinjau',blocked:'Terhambat',done:'Selesai',cancelled:'Dibatalkan'};
     async function read() {
       const id=pick.value, version=++revision;
@@ -25,6 +25,7 @@
         if(version!==revision || id!==pick.value) return;
         if(!res.ok) throw Error(res.message || 'Percakapan gagal dimuat.');
         el('[data-phase]').textContent=res.identifier+' · '+(phases[res.status] || res.status);
+        el('[data-eta]').textContent = res.status === 'done' ? 'Pekerjaan ditutup.' : (estimates.get(id) || (res.status === 'blocked' ? 'Estimasi menunggu hambatan di tiket terselesaikan.' : 'Agen belum memberikan estimasi selesai.'));
         el('[data-instructions] p').textContent=res.description || 'Belum ada perintah awal.';
         const list=el('[data-thread]');list.replaceChildren();
         for (const msg of res.comments || []) {
@@ -74,7 +75,7 @@
       finally{if(g===session){sending=false;send.disabled=false;pick.disabled=false;field.readOnly=false;}}
     });
     return {poll,agents(data){names=new Map((data?.agents || []).map(a=>[a.id,a.name]));},
-      show(protocol){ready=protocol===1;host.hidden=!ready;},
+      show(protocol,lines){estimates=new Map(Object.values(lines || {}).filter(l=>l.ticket && l.eta).map(l=>[l.ticket,l.eta]));ready=protocol===1;host.hidden=!ready;},
       reset(){session++;revision++;listing++;ready=false;sending=false;wanted='';host.hidden=true;drawer.open=false;clearThread();pick.replaceChildren();field.value='';field.readOnly=false;pick.disabled=false;send.disabled=false;drafts.clear();names.clear();note('');}
     };
   };
