@@ -428,7 +428,7 @@
         <tr>
           <td class="mono">${escapeHtml(it.id || '-')}</td>
           <td><span class="badge badge-muted">${escapeHtml(it.status || '-')}</span></td>
-          <td>${escapeHtml(it.text || it.perintah || '')}</td>
+          <td>${escapeHtml(it.teks || it.text || it.perintah || '')}</td>
         </tr>
       `).join('') || '<tr><td colspan="3" class="card-sub">Antrean perintah kosong.</td></tr>';
     } catch { /* ignore */ }
@@ -864,11 +864,9 @@
         showToast(d.ok ? 'Siklus kantor dipicu.' : (d.message || 'Gagal memicu siklus.'));
       } catch (err) { showToast(err.message); }
     });
-    $('btn-toggle-office')?.addEventListener('click', async () => {
-      try {
-        const d = await apiFetch('/api/office/toggle', { method: 'POST', body: '{}' });
-        if (d.ok) { showToast('Status kantor diubah.'); loadState(); }
-      } catch (err) { showToast(err.message); }
+    $('btn-toggle-office')?.addEventListener('click', () => {
+      switchTab('business');
+      updateBusinessReview?.openControls();
     });
     $('form-command')?.addEventListener('submit', sendCommand);
     $('gates-list')?.addEventListener('click', handleGateClick);

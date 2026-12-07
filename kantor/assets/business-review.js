@@ -172,6 +172,7 @@
       root.querySelector('[data-br-date]').textContent = date && !Number.isNaN(date.getTime())
         ? `Data HQ · ${date.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB`
         : 'Data operasional belum diterima dari HQ';
+      executive.sync();
       updateScenario();
     };
 
@@ -187,8 +188,13 @@
         <button type="button" class="btn btn-secondary">Unduh templat Excel</button>
         <span role="status"></span>
       </div>
-      <div data-founder-panel></div>
+      <div data-executive hidden></div><div data-founder-panel></div>
       <details data-base-notes open><summary>Metrik bisnis dan kalkulator omzet</summary><div id="br-lini" data-br-detail></div></details>`;
+    const executive = window.createExecutiveDesk(root, apiFetch, () => ({
+      line: detailOpen ? founderReport?.board?.lines[selected] : null,
+      name: detailOpen ? founderReport?.businesses[selected]?.title : 'Grup',
+      paused: snapshot?.stop_aktif
+    }), () => refresh());
     const access = root.querySelector('.founder-access');
     const openButton = root.querySelector('[data-founder-open]');
     const message = root.querySelector('[data-founder-message]');
@@ -200,6 +206,7 @@
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
+      executive.reset();
       detailOpen = false;
       paperclip = null;
       root.classList.remove('founder-work-mode');
@@ -220,6 +227,7 @@
       workbook = result.contoh_excel;
       if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
       founderReport = report;
+      executive.show();
       access.hidden = true;
       root.classList.toggle('founder-work-mode', Boolean(report.board));
       download.hidden = !workbook;
@@ -263,7 +271,7 @@
       detailOpen = Boolean(id);
       root.querySelector('[data-base-notes]').open = false;
       refresh();
-      const focus = id ? root.querySelector('.desk-back') : root.querySelector(`[data-action-line="${previous}"]`);
+      const focus = id ? root.querySelector('[data-founder-panel] .desk-back') : root.querySelector(`[data-action-line="${previous}"]`);
       focus?.focus({preventScroll:true});
       root.querySelector('[data-founder-panel]').scrollIntoView({block:'start'});
     });
@@ -280,9 +288,11 @@
 
     const update = data => {
       snapshot = data;
+      if (founderReport) { executive.update(); void executive.poll(); }
       if (data && !attempted) void loadBoard();
       if (!root.querySelector('input:focus, textarea:focus, [data-founder-panel] button:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
     };
+    update.openControls = () => executive.open();
     update.clearFounder = clearFounder;
     update.setPaperclip = status => {
       paperclip = { status, recordedAt: new Date().toLocaleTimeString('id-ID', { timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit' }) + ' WIB' };

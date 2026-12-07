@@ -58,10 +58,12 @@
 
   const work = (p, index, line, snapshot) => `<div class="founder-quick action-sheet">
     <div class="action-now"><strong>Kondisi sekarang</strong><p>${safe(businessFact(index, line, snapshot))}</p></div>
+    <section class="desk-advice"><h4>Saran Founder</h4><p>${safe(line.advice || p.move)}</p><h4>Target terdekat</h4><p>${safe(line.goal || line.proof)}</p></section>
     <div class="action-main">
       <section class="action-next">
-        <div class="action-next-head"><h4>Langkah berikutnya</h4><span class="action-who ${line.who === 'AI' ? 'action-who-ai' : ''}">${safe(line.who)}</span></div>
+        <div class="action-next-head"><h4>${line.done_receipt ? 'Langkah yang selesai' : 'Langkah berikutnya'}</h4><span class="action-who ${line.who === 'AI' ? 'action-who-ai' : ''}">${safe(line.who)}</span></div>
         <p>${safe(line.next)}</p>
+        ${line.done_receipt ? `<strong>Selesai menurut pemilik · #${safe(line.done_receipt)}</strong>` : line.task_ref ? '<button type="button" class="desk-back" data-owner-done>Tandai selesai</button>' : ''}
         <p class="action-proof"><strong>Tanda selesai</strong> · ${safe(line.proof)}</p>
       </section>
       <section class="action-done">
@@ -108,16 +110,17 @@
   const overview = (report, paperclip) => {
     const board = report.board;
     const group = (who, title) => {
-      const entries = Object.entries(board.lines).filter(([, line]) => line.who === who);
+      const entries = Object.entries(board.lines).filter(([, line]) => who === 'selesai' ? line.done_receipt : line.who === who && !line.done_receipt);
+      if (!entries.length && who === 'selesai') return '';
       return `<section class="desk-group"><h3>${title}<small>${entries.length} bisnis</small></h3>
         ${entries.map(([id,line]) => `<button type="button" class="desk-row" data-action-line="${safe(id)}">
-          <span><small>${safe(report.businesses[id].title)}</small><strong>${safe(line.headline || line.next)}</strong></span><span aria-hidden="true">→</span>
+          <span><small>${safe(report.businesses[id].title)}</small><strong>${line.done_receipt ? '✓ Selesai · ' : ''}${safe(line.headline || line.next)}</strong></span><span aria-hidden="true">→</span>
         </button>`).join('')}</section>`;
     };
     const live = paperclip?.status?.online && Number.isInteger(paperclip.status.running_agents);
     return `<div class="founder-review desk">
       <header class="desk-head"><h2>Apa yang perlu dilakukan?</h2><p>${safe(board.priority)}</p></header>
-      <div class="desk-columns">${group('Anda','Giliran Anda')}${group('AI','Antrean AI')}</div>
+      ${board.receipt_error ? '<p role="status">Riwayat konfirmasi belum bisa dibaca. Muat ulang untuk menandai tugas selesai.</p>' : ''}<div class="desk-columns">${group('Anda','Giliran Anda')}${group('AI','Antrean AI')}${group('selesai','Sudah selesai')}</div>
       <p class="action-snapshot">${live ? `Paperclip · ${safe(paperclip.recordedAt)} · ${paperclip.status.running_agents} agen sedang bekerja.` : `${safe(board.observed)} · ${safe(board.paperclip)}`}</p>
     </div>`;
   };
