@@ -98,9 +98,11 @@
     return 'Tahap penjualan atau distribusi belum terverifikasi dari metrik yang tersedia.';
   };
 
-  window.createBusinessReview = (root) => {
+  window.createBusinessReview = (root, apiFetch) => {
     let snapshot = null;
     let selected = plans[0].id;
+    let founderReport = null;
+    let accessGeneration = 0;
     const scenarios = new Map();
     const model = () => snapshot?.lini_cfg?.lini || {};
     const planStatus = id => ({ aktif: 'Aktif', persiapan: 'Persiapan', jeda: 'Dijeda' })[model()[id]?.status] || 'Status belum tersedia';
@@ -151,6 +153,8 @@
     const refresh = () => {
       const plan = plans.find(item => item.id === selected);
       root.querySelector('[data-br-detail]').innerHTML = panels(plan);
+      const founderPanel = root.querySelector('[data-founder-panel]');
+      founderPanel.innerHTML = founderReport ? window.renderFounderReview(founderReport, selected) : '';
       root.querySelectorAll('[data-br-id]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.brId === selected));
         button.querySelector('small').textContent = planStatus(button.dataset.brId);
@@ -165,7 +169,89 @@
 
     root.innerHTML = `<div class="br-hero"><div><p class="br-eyebrow">PT Connect Base Asia</p><h2>Peta Bisnis</h2><p>Lihat yang sudah berjalan, pekerjaan yang menghambat, dan langkah menuju penjualan.</p></div><span data-br-date></span></div>
       <nav class="br-picker" aria-label="Pilih lini bisnis">${plans.map(plan => `<button type="button" data-br-id="${plan.id}" aria-controls="br-lini"><strong>${safe(plan.title)}</strong><small></small></button>`).join('')}</nav>
+      <section class="founder-access">
+        <h3>Rekomendasi Founder</h3>
+        <p>Target rupiah, kanal jual, penanggung jawab, dan langkah memasang iklan.</p>
+        <div class="founder-actions"><button type="button" data-founder-open class="btn btn-secondary">Buka rekomendasi pemilik</button></div>
+        <form data-founder-form hidden>
+          <label for="founder-otp">Kode Authenticator atau Telegram</label>
+          <div class="founder-actions">
+            <input id="founder-otp" class="input" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+            <button class="btn btn-primary" type="submit">Verifikasi</button>
+            <button class="btn" type="button" data-founder-send>Kirim kode Telegram</button>
+          </div>
+        </form>
+        <p data-founder-message role="status"></p>
+      </section>
+      <div data-founder-panel></div>
       <div id="br-lini" data-br-detail></div>`;
+    const access = root.querySelector('.founder-access');
+    const openButton = root.querySelector('[data-founder-open]');
+    const codeForm = root.querySelector('[data-founder-form]');
+    const message = root.querySelector('[data-founder-message]');
+    const codeInput = codeForm.querySelector('input');
+    const sendButton = codeForm.querySelector('[data-founder-send]');
+    const clearFounder = () => {
+      accessGeneration++;
+      founderReport = null;
+      access.hidden = false;
+      codeForm.hidden = true;
+      codeInput.value = '';
+      message.textContent = '';
+      root.querySelector('[data-founder-panel]').replaceChildren();
+    };
+    const readFounder = async (generation) => {
+      const result = await apiFetch('/api/dokumen/baca?akar=hq&path=panduan%2Ffounder-monetisasi-20261207.json');
+      if (generation !== accessGeneration) return;
+      if (result.brankas_terkunci) {
+        codeForm.hidden = false;
+        message.textContent = 'Verifikasi ulang untuk membuka data target dan rekomendasi internal.';
+        codeInput.focus();
+        return;
+      }
+      if (!result.ok || typeof result.isi !== 'string') {
+        message.textContent = result.message || 'Dokumen Founder belum bisa ditampilkan.';
+        return;
+      }
+      const report = JSON.parse(result.isi);
+      if (!report.businesses || !Array.isArray(report.adsGuide) || !Array.isArray(report.sources)) throw Error('Format rekomendasi tidak lengkap.');
+      founderReport = report;
+      access.hidden = true;
+      codeInput.value = '';
+      refresh();
+    };
+    openButton.addEventListener('click', async () => {
+      const generation = accessGeneration;
+      openButton.disabled = true;
+      try { await readFounder(generation); }
+      catch { if (generation === accessGeneration) message.textContent = 'Rekomendasi belum dapat dimuat dari HQ.'; }
+      finally { openButton.disabled = false; }
+    });
+    sendButton.addEventListener('click', async () => {
+      const generation = accessGeneration;
+      sendButton.disabled = true;
+      try {
+        const response = await apiFetch('/api/brankas/minta_kode', {method:'POST', body:'{}'});
+        if (generation === accessGeneration) message.textContent = response.message || 'Periksa Telegram atau gunakan Authenticator.';
+      } catch {
+        if (generation === accessGeneration) message.textContent = 'Kode Telegram belum dapat dikirim.';
+      } finally { sendButton.disabled = false; }
+    });
+    codeForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const generation = accessGeneration;
+      const verify = codeForm.querySelector('[type="submit"]');
+      verify.disabled = true;
+      try {
+        const result = await apiFetch('/api/brankas/buka', {method:'POST', body:JSON.stringify({kode:codeInput.value})});
+        codeInput.value = '';
+        if (generation !== accessGeneration) return;
+        if (result.ok) await readFounder(generation);
+        else message.textContent = result.message || 'Kode verifikasi belum diterima.';
+      } catch {
+        if (generation === accessGeneration) message.textContent = 'Verifikasi rekomendasi belum berhasil.';
+      } finally { verify.disabled = false; }
+    });
     root.addEventListener('click', event => {
       const button = event.target.closest('[data-br-id]');
       if (!button || button.dataset.brId === selected) return;
@@ -177,9 +263,11 @@
     });
     refresh();
 
-    return data => {
+    const update = data => {
       snapshot = data;
-      if (!root.querySelector('[data-model]:focus') && !root.querySelector('details[open]')) refresh();
+      if (!root.querySelector('input:focus') && !root.querySelector('details[open]')) refresh();
     };
+    update.clearFounder = clearFounder;
+    return update;
   };
 })();

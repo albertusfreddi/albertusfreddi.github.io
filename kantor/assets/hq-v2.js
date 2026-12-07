@@ -66,7 +66,7 @@
       headers['Authorization'] = `Bearer ${STATE.token}`;
     }
     const resp = await fetch(resolveApiUrl(url), { ...opts, headers });
-    if (resp.status === 401 && !url.startsWith('/api/auth/')) {
+    if (resp.status === 401 && !url.startsWith('/api/auth/') && url !== '/api/brankas/buka') {
       lockOffice('Sesi kedaluwarsa. Silakan login kembali.');
       throw new Error('Unauthorized');
     }
@@ -98,6 +98,7 @@
   }
 
   function lockOffice(msg) {
+    updateBusinessReview?.clearFounder();
     STATE.token = '';
     sessionStorage.removeItem('executive_session_token');
     document.body.classList.add('auth-locked');
@@ -373,7 +374,7 @@
   function renderBusinessUnits(state) {
     const root = $('business-cards');
     if (!root || !window.createBusinessReview) return;
-    updateBusinessReview ||= window.createBusinessReview(root);
+    updateBusinessReview ||= window.createBusinessReview(root, apiFetch);
     updateBusinessReview(state);
   }
 
