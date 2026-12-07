@@ -895,7 +895,7 @@ body:not(.theme-dark) .office-workflow .wf-code {
 }
 .cba-unit-picker {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
 }
 .cba-unit-tab {
@@ -1116,4 +1116,43 @@ body:not(.theme-dark) .cba-unit-tab.is-on {
   .cba-unit-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cba-unit-2col { grid-template-columns: 1fr; }
   .cba-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cba-ready-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Readiness & "Kurang Apa Aja?" Gap Panel inside Lini Bisnis */
+.cba-ready-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.cba-ready-card {
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 5px;
+}
+.cba-ready-card.is-ok { border-color: rgba(74, 222, 128, 0.32); }
+.cba-ready-card.is-warn { border-color: rgba(251, 191, 36, 0.38); }
+.cba-ready-card.is-fail { border-color: rgba(251, 113, 133, 0.42); }
+.cba-ready-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+.cba-ready-top span { color: var(--ink-muted); font-weight: 600; }
+.cba-ready-card.is-ok .cba-ready-top strong { color: #4ade80; }
+.cba-ready-card.is-warn .cba-ready-top strong { color: #fbbf24; }
+.cba-ready-card.is-fail .cba-ready-top strong { color: #fb7185; }
+.cba-ready-card small { font-size: 11.5px; color: var(--ink); line-height: 1.4; }
+.cba-gap-col {
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.cba-gap-col.is-owner { border-left: 3px solid #fbbf24; }
+.cba-gap-col.is-ai { border-left: 3px solid #4ade80; }

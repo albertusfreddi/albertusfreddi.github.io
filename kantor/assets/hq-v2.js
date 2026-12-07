@@ -18,7 +18,7 @@
   const TAB_META = {
     overview: ['Beranda', ''],
     board: ['Keputusan Anda', 'Semua hal yang butuh izin atau jawaban Anda, ditulis singkat per paragraf'],
-    business: ['Lini Bisnis', '7 perusahaan otonom PT CBA (Paperclip + MetaGPT): target, kerja AI & keputusan per lini'],
+    business: ['Lini Bisnis', '8 perusahaan otonom PT CBA (Paperclip + MetaGPT): kekurangan, target, kerja AI & keputusan per lini'],
     chat: ['Ruang Kerja AI', 'Diskusi live 45 agen Paperclip, papan Kanban & status routing model'],
     uang: ['Keuangan & Target', 'Anggaran riil (/api/anggaran) & target pertumbuhan PT CBA'],
     media: ['Media & Konten', 'YouTube Katolik Lumen Fidei, Kids Music, Sosmed & Clipping'],

@@ -7,8 +7,9 @@
     { id: 'kiddosia', title: 'Kiddosia', ceo: 'KID-CEO', teamCount: 6, segment: 'Mainan Edukasi D2C', tagline: 'Bundel edukasi anak · katalog & jualan WhatsApp', keywords: ['kiddosia', 'kid-', 'oto-k1', 'metricool'] },
     { id: 'freelance', title: 'Freelance & AI', ceo: 'FRL-CEO', teamCount: 5, segment: 'Jasa Software & AI', tagline: 'Audit, prototipe & retainer proyek untuk klien', keywords: ['freelance', 'frl-', 'worker-f1', 'brief'] },
     { id: 'affiliate', title: 'Affiliate & Digital', ceo: 'AFF-CEO', teamCount: 5, segment: 'Produk Digital & Mitra', tagline: 'Template & produk unduhan + komisi mitra', keywords: ['affiliate', 'aff-', 'produk digital'] },
-    { id: 'youtube', title: 'YouTube & Media', ceo: 'YT-CEO', teamCount: 8, segment: 'Lumen Fidei & Clipping', tagline: 'Seri Katolik Lumen Fidei, 5 akun sosmed & clipping', keywords: ['youtube', 'yt-', 'lumen fidei', 'lost ledger', 'clipping'] },
+    { id: 'youtube', title: 'YouTube & Media', ceo: 'YT-CEO', teamCount: 8, segment: 'Lumen Fidei & Sosmed', tagline: 'Seri Katolik Lumen Fidei & 5 akun sosmed', keywords: ['youtube', 'yt-', 'lumen fidei', 'lost ledger'] },
     { id: 'kids_music', title: 'Kids Music Studio', ceo: 'CBA-CEO', teamCount: 4, segment: 'Lagu & Animasi Anak', tagline: 'Animasi Roblox 3D + lagu anak (ID & EN)', keywords: ['kids-music', 'kids_music', 'kids music', 'suno', 'bloxtunes'] },
+    { id: 'clipping', title: 'ClipForge & Clipping', ceo: 'CLIP-CEO', teamCount: 4, segment: 'AI Viral Clipping & Produk', tagline: '@ViralPodcastClipsFOMO (Whop/ContentRewards) + produk ClipForge AI', keywords: ['clipforge', 'clipping', 'viralpodcast', 'whop', 'contentrewards', 'hardscope', 'aspire', 'buffer'] },
     { id: 'grup', title: 'Holding & Keamanan', ceo: 'CBA-CEO', teamCount: 2, segment: 'PT Connect Base Asia', tagline: 'Keuangan grup, Duitku Holding, hukum & keamanan AI', keywords: ['grp-', 'cyber', 'keamanan', 'model-review', 'grup', 'holding'] },
   ];
 
@@ -24,6 +25,7 @@
     if (tm) {
       const t = tm[1].toLowerCase();
       if (t.startsWith('kids-music') || t.startsWith('kids_music')) return 'kids_music';
+      if (t.startsWith('clip') || t.includes('clipforge') || t.includes('buffer')) return 'clipping';
       if (t.startsWith('grp-') || t.startsWith('cyber') || t.startsWith('keamanan') || t.startsWith('model-')) return 'grup';
       if (t.startsWith('izzi')) return 'izzistack';
       if (t.startsWith('btb') || t.includes('bittybe')) return 'bittybe';
@@ -33,7 +35,7 @@
       if (t.startsWith('yt-') || t.includes('lumen')) return 'youtube';
     }
     // 2. Fallback: check kids_music before youtube so "YouTube Anak" stays in Kids Music Studio
-    const priorityOrder = ['kids_music', 'izzistack', 'bittybe', 'kiddosia', 'freelance', 'affiliate', 'youtube'];
+    const priorityOrder = ['clipping', 'kids_music', 'izzistack', 'bittybe', 'kiddosia', 'freelance', 'affiliate', 'youtube'];
     for (const id of priorityOrder) {
       const u = UNIT_MAP[id];
       if (u && u.keywords.some((k) => low.includes(k))) return id;

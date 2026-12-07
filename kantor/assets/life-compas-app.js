@@ -77,8 +77,8 @@
         </div>
         <div class="lc-kpi-card" data-jump="business">
           <div class="lc-kpi-lbl">Lini bisnis PT CBA</div>
-          <div class="lc-kpi-val">7 <small style="font-size:13px;color:var(--ink-muted)">(${activeUnits} aktif)</small></div>
-          <div class="lc-kpi-sub">Paperclip + MetaGPT per lini</div>
+          <div class="lc-kpi-val">8 <small style="font-size:13px;color:var(--ink-muted)">(${activeUnits} aktif)</small></div>
+          <div class="lc-kpi-sub">termasuk ClipForge AI · Paperclip</div>
         </div>
         <div class="lc-kpi-card" data-jump="business" data-jump-unit="izzistack">
           <div class="lc-kpi-lbl">Toko aktif Izzistack</div>

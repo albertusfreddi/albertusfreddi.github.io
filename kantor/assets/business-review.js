@@ -17,6 +17,21 @@
       promise: 'Toko memakai kasir gratis. Izzistack menerima donasi sukarela dan 1% dari pembayaran berhasil lewat Duitku.',
       steps: ['Toko memakai kasir gratis', 'Pelanggan membayar lewat Duitku', 'Pembayaran berhasil', 'Catat bagian 1% dan pisahkan donasi'],
       checks: [['tenant_aktif', 'Toko aktif'], ['tenant', 'Total toko terdaftar'], ['pengguna', 'Pengguna'], ['faktur_terbuka', 'Faktur terbuka']],
+      readiness: [
+        { label: 'Produk & Server', status: 'ok', note: 'Live · 2.145 tes lulus' },
+        { label: 'Pembayaran Duitku', status: 'warn', note: 'Kurang kunci Sandbox di brankas' },
+        { label: 'Toko & Demo', status: 'ok', note: '9 toko aktif · 5 sel demo 200 OK' },
+        { label: 'Backup Database', status: 'warn', note: 'Kurang role read-only PostgreSQL' },
+      ],
+      missingOwner: [
+        'Isi kredensial Sandbox Duitku di brankas HQ agar tim AI bisa menguji transaksi QRIS/VA pertama.',
+        'Jalankan skrip pembuatan role read-only PostgreSQL (izzistack_backup) agar backup harian berjalan otomatis lagi.',
+        'Opsional: colok USB cadangan untuk memasang kunci cadangan luar PC.',
+      ],
+      aiHandles: [
+        'Menghubungkan UI kasir dengan Duitku dan menguji pencatatan otomatis 1% begitu kunci Sandbox diisi.',
+        'Memantau kesehatan produksi & 5 sel demo (cafe, kantor, hotel, dll.) secara berkala.',
+      ],
       needs: ['Kredensial sandbox Duitku di brankas HQ untuk uji pembayaran.', 'Role backup database read-only agar cadangan harian berjalan lancar.'],
       offer: 'Pembayaran Duitku Rp100.000 menghasilkan bagian Rp1.000 sebelum biaya. Penjualan tunai Rp0 bagi Izzistack.',
       next: ['Isi kunci sandbox Duitku agar tim AI langsung menguji 1 transaksi contoh.', 'Cocokkan pencatatan bagian 1% secara otomatis.', 'Aktifkan pada toko pertama setelah hasil uji bersih.'],
@@ -29,6 +44,21 @@
       promise: 'Tingkatkan interaksi yang aman terlebih dahulu sebelum memperluas penjualan fitur premium.',
       steps: ['Akuisisi dan pendaftaran', 'Verifikasi profil & keamanan', 'Pengguna mulai berinteraksi', 'Tawarkan fitur premium & pantau perpanjangan'],
       checks: [['pengguna', 'Pengguna'], ['premium_aktif', 'Premium aktif'], ['topup_bulan_ini_idr', 'Top-up bulan ini', true], ['laporan_moderasi_terbuka', 'Laporan moderasi']],
+      readiness: [
+        { label: 'Aplikasi Live', status: 'ok', note: 'bittybe.com 200 OK · 33 pengguna' },
+        { label: 'Pembayaran Premium', status: 'fail', note: 'Menunggu KYC merchant Duitku PT' },
+        { label: 'Distribusi Sosmed', status: 'ok', note: 'IG/Threads sudah tersambung' },
+        { label: 'Keamanan Akun', status: 'warn', note: 'Proteksi sandi bocor belum dicentang' },
+      ],
+      missingOwner: [
+        'Selesaikan pendaftaran merchant badan usaha Duitku atas nama PT Connect Base Asia.',
+        'Centang "Leaked password protection" di dashboard Supabase Bittybe (2 menit).',
+        'Lengkapi akses Customer.io jika ingin pengingat email otomatis ke pengguna aktif.',
+      ],
+      aiHandles: [
+        'Memantau uptime bittybe.com, halaman ketentuan pembelian, dan moderasi harian.',
+        'Menyiapkan integrasi top-up premium otomatis begitu merchant Duitku aktif.',
+      ],
       needs: ['Registrasi merchant Duitku atas nama PT Connect Base Asia.', 'Aktifkan proteksi sandi bocor di dashboard Supabase Bittybe.', 'Lengkapi akses Customer.io untuk pengingat email otomatis.'],
       offer: 'Uji satu manfaat premium yang mudah dipahami pada pengguna aktif. Pantau konversi, pengembalian dana, dan moderasi.',
       next: ['Aktifkan proteksi sandi bocor di Supabase (2 menit).', 'Hubungkan pembayaran Duitku setelah KYC merchant PT selesai.', 'Jalankan uji terbatas dan ukur pembelian premium.'],
@@ -41,6 +71,21 @@
       promise: 'Hubungkan konten mainan edukasi ke pesanan WhatsApp dan margin yang tercatat rapi.',
       steps: ['Konten & katalog', 'Tanya produk lewat WhatsApp', 'Konfirmasi stok, ongkir & bayar', 'Kirim, minta ulasan & tawarkan bundel baru'],
       checks: [['formulir_masuk_7_hari', 'Formulir 7 hari'], ['formulir_masuk_total', 'Total formulir'], ['situs_http', 'Status situs']],
+      readiness: [
+        { label: 'Etalase Web', status: 'ok', note: 'kiddosia.netlify.app 200 OK' },
+        { label: 'Harga & Stok', status: 'warn', note: 'Lembar kerja jualan manual kosong' },
+        { label: '48 Konten Batch 2', status: 'warn', note: 'Menunggu ACC visual & sambung IG' },
+        { label: 'Legal & Token', status: 'warn', note: 'Izin patch legal & cek token Netlify' },
+      ],
+      missingOwner: [
+        'Isi harga jual, stok nyata, dan nomor WhatsApp aktif di lembar kerja jualan manual Kiddosia.',
+        'Setujui 48 materi visual Batch 2 dan sambungkan akun Instagram/Threads @kiddosia.id ke penjadwal.',
+        'Beri izin deploy patch legal serta cek/cabut token Netlify lama di dashboard Netlify.',
+      ],
+      aiHandles: [
+        'Menjadwalkan gelombang 1 (24 konten IG) otomatis setelah visual & harga Anda setujui.',
+        'Memantau formulir minat masuk dan ketersediaan halaman produk.',
+      ],
       needs: ['Isi harga jual, stok, dan nomor WhatsApp pada lembar kerja jualan manual.', 'Tinjau dan setujui materi visual 48 konten Batch 2 sebelum dijadwalkan.'],
       offer: 'Jual bundel mainan menurut umur anak (misalnya paket aktivitas akhir pekan). Hitung margin bersih setelah barang, kemasan, dan ongkir.',
       next: ['Pilih 3 bundel utama dan pastikan harga + stoknya.', 'Setujui materi visual dan sambungkan akun Instagram ke penjadwal.', 'Uji 1 alur pesan dari konten → WhatsApp → pengiriman.'],
@@ -53,6 +98,20 @@
       promise: 'Jadikan portofolio dan 72 artikel blog sebagai pintu masuk proyek jasa software & AI.',
       steps: ['Artikel & portofolio', 'Brief & kualifikasi kebutuhan', 'Penawaran lingkup & uang muka', 'Pengerjaan, serah terima & pelunasan'],
       checks: [['url_blog_di_sitemap', 'Artikel di sitemap'], ['situs_http', 'Status situs']],
+      readiness: [
+        { label: 'Web & 72 Artikel SEO', status: 'ok', note: 'Live HTTP 200 di GitHub Pages' },
+        { label: 'Notifikasi Klien', status: 'warn', note: 'Kurang 4 secret Cloudflare Worker' },
+        { label: 'Paket & Proposal', status: 'ok', note: 'Siap tawarkan audit/prototipe' },
+        { label: 'Pembayaran DP', status: 'ok', note: 'Transfer rekening PT siap' },
+      ],
+      missingOwner: [
+        'Pasang 4 secret pada Cloudflare Worker brief-intake agar pesan calon klien langsung masuk Telegram Anda.',
+        'Tentukan 1–3 prospek pilot untuk dikirimi penawaran paket audit/prototipe AI.',
+      ],
+      aiHandles: [
+        'Menulis artikel SEO baru, menyiapkan draf proposal & SOW proyek.',
+        'Memantau status situs portofolio dan sitemap secara otomatis.',
+      ],
       needs: ['Pasang 4 kredensial Worker brief-intake agar pesan calon klien langsung masuk Telegram Anda.', 'Siapkan 1 paket jasa berlingkup tetap (audit / prototipe) beserta batas revisi.'],
       offer: 'Jual paket audit atau prototipe berlingkup tetap dengan uang muka di awal, lalu tawarkan retainer bulanan.',
       next: ['Aktifkan notifikasi Telegram untuk form brief klien.', 'Kirim penawaran paket pilot kepada prospek yang cocok.', 'Catat brief valid, proposal terkirim, dan uang muka masuk.'],
@@ -65,6 +124,19 @@
       promise: 'Buktikan 1 produk digital laku terjual dan komisi mitra bisa dilacak otomatis.',
       steps: ['Pilih produk & halaman beli', 'Buat tautan mitra terukur', 'Pembayaran & pengiriman file', 'Rekonsiliasi penjualan & komisi'],
       checks: [],
+      readiness: [
+        { label: 'Produk Digital', status: 'ok', note: 'Paket Catat Jualan Rapi siap uji' },
+        { label: 'Halaman Bayar', status: 'fail', note: 'Alur bayar & kirim file belum diuji' },
+        { label: 'Status Lini', status: 'warn', note: 'Masih Persiapan (tunggu izin rilis)' },
+        { label: 'Aturan Komisi', status: 'ok', note: 'Skema atribusi & mitra sudah dirancang' },
+      ],
+      missingOwner: [
+        'Tinjau isi paket produk digital (ZIP/Excel) hasil AI di bagian Analisa Founder.',
+        'Beri izin membuka status lini dari Persiapan menjadi Aktif setelah halaman bayar siap.',
+      ],
+      aiHandles: [
+        'Menyempurnakan aset produk digital, halaman penawaran, dan SOP pelacakan komisi mitra.',
+      ],
       needs: ['Status lini masih Persiapan (hanya kerja internal sampai Anda izinkan rilis).', 'Uji alur bayar dan kirim file otomatis + aturan komisi mitra.'],
       offer: 'Mulai dengan menjual langsung 1 paket produk digital (mis. Paket Catat Jualan Rapi), lalu buka mitra terbatas setelah pencatatan komisi lulus uji.',
       next: ['Tinjau isi paket produk digital hasil AI.', 'Uji transaksi dan pengiriman file otomatis.', 'Undang 3–5 mitra awal setelah alur bayar siap.'],
@@ -72,12 +144,25 @@
     },
     {
       id: 'youtube', sector: 'youtube', title: 'YouTube & Media', ceo: 'YT-CEO', teamCount: 8,
-      segment: 'Lumen Fidei, Sosmed & Clipping', window: '7–14 hari', unit: 'episode / sponsor', stage: 4,
+      segment: 'Lumen Fidei & 5 Akun Sosmed', window: '7–14 hari', unit: 'episode / sponsor', stage: 4,
       targetText: 'Selesaikan koneksi OAuth kanal YouTube Lumen Fidei dan beri izin unggah perdana Episode S1E01.',
-      promise: 'Bangun kanal YouTube Katolik Lumen Fidei (32 episode) beserta 5 akun sosmed & kanal Clipping.',
-      steps: ['Riset topik & naskah', 'Produksi video & klip lokal gratis', 'Tinjau pemilik sebelum tayang', 'Unggah & ukur retensi penonton'],
+      promise: 'Bangun kanal YouTube Katolik Lumen Fidei (32 episode) beserta 5 akun sosmed lokal gratis.',
+      steps: ['Riset topik & naskah', 'Produksi video lokal gratis', 'Tinjau pemilik sebelum tayang', 'Unggah & ukur retensi penonton'],
       checks: [],
-      needs: ['Siapkan akun Google + OAuth YouTube untuk Lumen Fidei & Clipping.', 'Putuskan nasib arsip lama The Lost Ledger & ACC video perdana S1E01.'],
+      readiness: [
+        { label: 'Produksi Episode', status: 'ok', note: 'Pilot S1E01 final · 32 ep terstruktur' },
+        { label: 'OAuth YouTube', status: 'fail', note: '0 token OAuth Google Cloud terpasang' },
+        { label: 'Izin Tayang Perdana', status: 'warn', note: 'Tunggu ACC S1E01 & nasib The Lost Ledger' },
+        { label: 'Biaya Produksi AI', status: 'ok', note: 'Rp0 (100% perkakas lokal gratis)' },
+      ],
+      missingOwner: [
+        'Verifikasi nomor HP kanal YouTube Lumen Fidei & jalankan login OAuth Google Cloud (auth.mjs).',
+        'Putuskan nasib arsip lama The Lost Ledger dan beri ACC unggah perdana S1E01 (mode private dulu).',
+      ],
+      aiHandles: [
+        'Menyiapkan naskah, karakter 3D konsisten, render lokal, dan jadwal 5 akun sosmed.',
+      ],
+      needs: ['Siapkan akun Google + OAuth YouTube untuk Lumen Fidei.', 'Putuskan nasib arsip lama The Lost Ledger & ACC video perdana S1E01.'],
       offer: 'Tumbuhkan audiens organik dengan 100% alat produksi lokal gratis (Zero Paid API), lalu monetisasi lewat rujukan produk relevan, sponsor, dan AdSense.',
       next: ['Tinjau draf perdana Lumen Fidei S1E01 di tab Media & Konten.', 'Pasang koneksi OAuth kanal YouTube terpilih.', 'Terbitkan secara private untuk cek akhir lalu jadwalkan tayang.'],
       limit: 'Semua produksi memakai jalur lokal gratis tanpa biaya langganan AI.',
@@ -89,10 +174,51 @@
       promise: 'Bangun seri lagu & animasi anak Roblox 3D (16:9 & Shorts 9:16) dalam Bahasa Indonesia & Inggris.',
       steps: ['Tema & lirik pendek berulang', 'Visual Roblox 3D & pratinjau lokal', 'Persetujuan Pemilik & audio Suno', 'Sinkronisasi frame & publikasi'],
       checks: [],
+      readiness: [
+        { label: 'Visual Roblox 3D', status: 'warn', note: 'Revisi lirik pendek & sync frame (PTC-17)' },
+        { label: 'Audio Suno.ai', status: 'warn', note: 'Kredit dikunci sampai ACC visual Anda' },
+        { label: 'Suno OAuth Vault', status: 'ok', note: 'Vault anti-hilang sudah terpasang' },
+        { label: 'Status Lini', status: 'warn', note: 'Persiapan (@BloxTunesID & @BloxTunesKids)' },
+      ],
+      missingOwner: [
+        'Tinjau hasil perbaikan lirik pendek & sinkronisasi frame dari CBA-CEO (tiket PTC-17).',
+        'Beri izin buka kunci generate lagu Suno setelah pratinjau visual lokal 1:1 cocok dengan tema lagu.',
+      ],
+      aiHandles: [
+        'Mengerjakan PTC-17 (lirik pendek berulang + sinkronisasi frame-by-frame) dan pratinjau MP4 lokal gratis.',
+      ],
       needs: ['Status lini Persiapan — kredit Suno dikunci ketat sampai Anda menyetujui visual pratinjau 1:1.', 'Tiket PTC-17 sedang dijalankan CBA-CEO untuk penyempurnaan lirik & sinkronisasi frame.'],
       offer: 'Seri kanal anak jangka panjang (Regular + Shorts) + potensi bundel edukasi setelah hak pakai dan performa kanal terbukti.',
       next: ['Tinjau hasil perbaikan lirik & sinkronisasi frame dari CBA-CEO (PTC-17).', 'Setujui pratinjau visual lokal sebelum membuka izin generate Suno.', 'Susun jadwal seri perdana ID + EN.'],
       limit: 'Dilarang memakai kredit Suno sebelum pratinjau visual lokal disetujui Pemilik.',
+    },
+    {
+      id: 'clipping', sector: 'clipping', title: 'ClipForge & Clipping', ceo: 'CLIP-CEO', teamCount: 4,
+      segment: 'AI Viral Clipping & Produk Desktop/B2B', window: '1–3 hari', unit: 'klip / 1K views', stage: 5,
+      targetText: 'Jalankan 3 klip/hari sinkron (TikTok + YouTube Shorts) dengan Viral Hook Front-Edit di @ViralPodcastClipsFOMO dan submit link sejak 0 views.',
+      promise: 'Mesin cashflow AI Viral Clipping (ContentRewards/Whop) + roadmap produk komersial ClipForge AI Desktop & Agency-in-a-Box B2B.',
+      steps: ['Auto Campaign Hunter & Compliance Audit', 'Whisper + Viral Hook Front-Edit 2–3 dtk', 'Render 9:16 Hormozi + QC Frame', 'Auto-Post Buffer 3/hari & Submit 0 Views'],
+      checks: [],
+      readiness: [
+        { label: 'Mesin ClipForge Windows', status: 'ok', note: 'Aktif di D:\\CBA\\clipforge-ai · 8 klip siap' },
+        { label: 'Viral Hook Front-Edit', status: 'ok', note: 'Cold-Open + Hook Card + Whoosh SFX lulus uji' },
+        { label: 'Auto-Post Buffer Live', status: 'warn', note: 'Kurang BUFFER_API_KEY di .env lokal' },
+        { label: 'Submit & Compliance', status: 'warn', note: 'Wajib submit 0 views & logo campaign tertentu' },
+      ],
+      missingOwner: [
+        'Isi BUFFER_API_KEY di D:\\CBA\\clipforge-ai\\.env agar auto-upload & jadwal 3 klip/hari ke TikTok + YouTube Shorts jalan live.',
+        'Simpan file logo resmi brand campaign (mis. Aspire) di folder branding jika mengikuti campaign yang mewajibkan logo.',
+        'Tempel brief/URL campaign Whop baru ke Campaign Hunter (atau UI :8765) jika halaman Whop meminta login browser.',
+        'Submit link TikTok & YouTube Shorts ke ContentRewards/Whop segera setelah tayang (0 views) & patuhi larangan self-comment (HardScope).',
+      ],
+      aiHandles: [
+        'Auto-ranking campaign (MVR rendah, budget >$2.000) + audit compliance kata terlarang otomatis.',
+        'Transkripsi offline faster-whisper, cari hook faktual paling viral, edit depan 2–3 detik (Cold-Open Flash / Kinetic Zoom + Hook Card + SFX), render 1080×1920 Hormozi, ekstraksi QC frame, & buat caption unik TikTok vs YouTube Shorts.',
+      ],
+      needs: ['BUFFER_API_KEY di .env lokal untuk publish otomatis ke Buffer.', 'Submit link manual di ContentRewards/Whop begitu tayang agar views terhitung sejak 0.'],
+      offer: 'Fase 1: Cashflow ContentRewards/Whop ($1–$3 per 1K views, 3 klip/hari sinkron). Fase 2: Jual lisensi ClipForge AI Desktop (Rp299rb–799rb / $29–$79). Fase 3: Jasa clipping B2B bulanan.',
+      next: ['Isi BUFFER_API_KEY di D:\\CBA\\clipforge-ai\\.env.', 'Jalankan `python -m backend.autopilot run --source <URL> --campaign hardscope_ep6 --clips 3 --publish`.', 'Submit link hasil tayang ke ContentRewards sejak 0 views.'],
+      limit: 'Batas aman 3 klip/hari sinkron (TikTok + YouTube Shorts). Satu pelanggaran aturan campaign (mis. self-comment) berisiko ban permanen.',
     },
     {
       id: 'grup', sector: 'grup', title: 'Holding & Keamanan', ceo: 'CBA-CEO', teamCount: 2,
@@ -101,8 +227,22 @@
       promise: 'Menjaga keuangan holding, kepatuhan hukum, dan keamanan seluruh 45 agen AI PT Connect Base Asia.',
       steps: ['Audit keuangan & hukum PT', 'Pengamanan akses Zero-Trust', 'Koordinasi 6 CEO & 45 agen', 'Laporan eksekutif jujur ke Founder'],
       checks: [],
+      readiness: [
+        { label: 'Backup HQ Google Drive', status: 'ok', note: 'Aktif harian 03:45 (14 file .bak sinkron)' },
+        { label: 'Merchant Duitku PT', status: 'fail', note: 'Menunggu KYC badan usaha oleh Direktur' },
+        { label: 'Buku Besar Keuangan', status: 'warn', note: 'Mutasi rekening koran PT belum dimasukkan' },
+        { label: 'Keamanan Zero-Trust', status: 'warn', note: 'Izin pasang hook & OTP endpoint menunggu ACC' },
+      ],
+      missingOwner: [
+        'Daftar akun merchant badan usaha Duitku atas nama PT Connect Base Asia (membuka monetisasi Izzistack & Bittybe sekaligus!).',
+        'Sediakan mutasi rekening koran PT & saldo awal agar konsolidasi buku besar bisa dijalankan.',
+        'Putuskan izin pemasangan hook Zero-Trust & OTP ulang pada endpoint dasbor.',
+      ],
+      aiHandles: [
+        'Menjaga biaya API AI tetap Rp0 (100% perkakas lokal), backup harian Google Drive, dan audit keamanan berkala.',
+      ],
       needs: ['Daftar akun merchant Duitku badan usaha atas nama PT Connect Base Asia.', 'Mutasi rekening koran PT untuk konsolidasi buku besar.', 'Keputusan kebijakan keamanan sistem & akses agen.'],
-      offer: 'Infrastruktur bersama (pembayaran, keamanan, dan 45 agen AI gratis lokal) yang menopang seluruh 7 lini usaha.',
+      offer: 'Infrastruktur bersama (pembayaran, keamanan, dan 45 agen AI gratis lokal) yang menopang seluruh 8 lini usaha.',
       next: ['Prioritaskan pendaftaran merchant Duitku Holding agar Izzistack & Bittybe bisa menerima uang.', 'Tinjau item keamanan prioritas sedang di kotak keputusan di bawah.'],
       limit: 'Menjaga biaya API AI tetap Rp0 dengan perkakas lokal.',
     },
@@ -152,6 +292,7 @@
       const all = Array.isArray(snapshot?.antrean_kerja) ? snapshot.antrean_kerja : [];
       return all.filter((q) => {
         const key = groupKey(q.business_unit);
+        if (unitId === 'clipping') return key.includes('clip') || key.includes('buffer') || key.includes('whop');
         if (unitId === 'kids_music') return key.includes('kids') || key.includes('musik');
         if (unitId === 'youtube') return key.includes('youtube') || key.includes('media') || key.includes('lumen');
         if (unitId === 'grup') return key.includes('grup') || key.includes('holding');
@@ -231,6 +372,38 @@
                 </li>`;
               }).join('')}
             </ol>
+          </section>
+
+          <!-- 2B. Kurang Apa Aja? (Checklist Kesiapan & PR Nyata Lini Ini) -->
+          <section class="cba-unit-sec cba-gap-box">
+            <div class="cba-sec-head">
+              <div>
+                <h4>Kurang Apa Aja di ${safe(plan.title)}?</h4>
+                <p>Peta jujur hal yang sudah beres vs hal yang masih kurang agar bisnis ini segera menghasilkan uang maksimal.</p>
+              </div>
+              <span class="badge ${(plan.missingOwner || []).length ? 'badge-amber' : 'badge-emerald'}">${(plan.missingOwner || []).length} hal butuh dilengkapi</span>
+            </div>
+            <div class="cba-ready-grid">
+              ${(plan.readiness || []).map((r) => `
+                <div class="cba-ready-card is-${safe(r.status)}">
+                  <div class="cba-ready-top">
+                    <span>${safe(r.label)}</span>
+                    <strong>${r.status === 'ok' ? '✓ Siap' : r.status === 'fail' ? '✕ Belum' : '⚠ Kurang'}</strong>
+                  </div>
+                  <small>${safe(r.note)}</small>
+                </div>
+              `).join('')}
+            </div>
+            <div class="cba-unit-2col">
+              <div class="cba-gap-col is-owner">
+                <div class="cba-sec-lbl">Yang Masih Kurang dari Anda (Pemilik)</div>
+                <ul class="cba-ul">${(plan.missingOwner || []).map((x) => `<li>${safe(x)}</li>`).join('')}</ul>
+              </div>
+              <div class="cba-gap-col is-ai">
+                <div class="cba-sec-lbl">Dikerjakan Otomatis oleh Tim AI (${safe(plan.ceo)})</div>
+                <ul class="cba-ul">${(plan.aiHandles || []).map((x) => `<li>${safe(x)}</li>`).join('')}</ul>
+              </div>
+            </div>
           </section>
 
           <!-- 3. Keputusan & Pertanyaan Lini Ini untuk Founder -->
@@ -410,7 +583,7 @@
             <div class="cba-ut-meta">${safe(plan.ceo)} · ${safe(planStatus(plan.id))}</div>
             <div class="cba-ut-pills">
               ${gCnt ? `<span class="cba-ut-warn">${gCnt} izin</span>` : '<span class="cba-ut-ok">Aman</span>'}
-              <span>${oCnt} tugas</span>
+              <span>${(plan.missingOwner || []).length} kurang</span>
             </div>
           </button>
         `;
@@ -457,8 +630,8 @@
       <div class="cba-biz-banner">
         <div>
           <p class="br-eyebrow">Kerajaan PT Connect Base Asia · Paperclip + MetaGPT</p>
-          <h2>Pusat Kendali 7 Lini Bisnis</h2>
-          <p>Setiap lini dijalankan seperti perusahaan mandiri oleh CEO AI &amp; tim agennya. Pilih satu bisnis di bawah untuk melihat target, apa yang sedang dikerjakan AI, serta memberi jawaban atau arahan langsung.</p>
+          <h2>Pusat Kendali 8 Lini Bisnis</h2>
+          <p>Setiap lini dijalankan seperti perusahaan mandiri oleh CEO AI &amp; tim agennya (termasuk Lini 8: ClipForge AI &amp; Viral Clipping). Pilih satu bisnis untuk melihat apa yang masih kurang, target, kerja AI, serta memberi arahan langsung.</p>
         </div>
         <span class="cba-sync-pill" data-br-date>Menunggu sinkronisasi HQ</span>
       </div>
