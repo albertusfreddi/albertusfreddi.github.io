@@ -101,6 +101,7 @@
     let snapshot = null;
     let paperclip = null;
     let selected = 'freelance';
+    let detailOpen = false;
     let founderReport = null;
     let accessGeneration = 0;
     const scenarios = new Map();
@@ -159,7 +160,9 @@
       const plan = plans.find(item => item.id === selected);
       root.querySelector('[data-br-detail]').innerHTML = panels(plan);
       const founderPanel = root.querySelector('[data-founder-panel]');
-      founderPanel.innerHTML = founderReport ? window.renderFounderReview(founderReport, selected, snapshot, paperclip) : '';
+      founderPanel.innerHTML = founderReport ? window.renderFounderReview(founderReport, detailOpen ? selected : null, snapshot, paperclip) : '';
+      root.querySelector('[data-base-notes]').hidden = Boolean(founderReport) && !detailOpen;
+      download.hidden = Boolean(founderReport) || !workbook;
       root.querySelectorAll('[data-br-id]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.brId === selected));
         button.querySelector('small').textContent = planStatus(button.dataset.brId);
@@ -197,6 +200,7 @@
     const clearFounder = () => {
       accessGeneration++;
       founderReport = null;
+      detailOpen = false;
       paperclip = null;
       root.classList.remove('founder-work-mode');
       root.querySelector('[data-base-notes]').open = true;
@@ -251,6 +255,18 @@
         if (generation === accessGeneration) downloadMessage.textContent = 'Templat belum bisa diunduh dari HQ.';
       } finally { downloadButton.disabled = false; }
     });
+    root.addEventListener('kantor-pilih-bisnis', event => {
+      const id = event.detail;
+      if (id && !plans.some(plan => plan.id === id)) return;
+      const previous = selected;
+      if (id) selected = id;
+      detailOpen = Boolean(id);
+      root.querySelector('[data-base-notes]').open = false;
+      refresh();
+      const focus = id ? root.querySelector('.desk-back') : root.querySelector(`[data-action-line="${previous}"]`);
+      focus?.focus({preventScroll:true});
+      root.querySelector('[data-founder-panel]').scrollIntoView({block:'start'});
+    });
     root.addEventListener('click', event => {
       const button = event.target.closest('[data-br-id]');
       if (!button || button.dataset.brId === selected) return;
@@ -265,12 +281,12 @@
     const update = data => {
       snapshot = data;
       if (data && !attempted) void loadBoard();
-      if (!root.querySelector('input:focus, textarea:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
+      if (!root.querySelector('input:focus, textarea:focus, [data-founder-panel] button:focus') && !root.querySelector('[data-br-detail] details[open], [data-founder-panel] details[open]')) refresh();
     };
     update.clearFounder = clearFounder;
     update.setPaperclip = status => {
       paperclip = { status, recordedAt: new Date().toLocaleTimeString('id-ID', { timeZone:'Asia/Jakarta', hour:'2-digit', minute:'2-digit' }) + ' WIB' };
-      if (founderReport && !root.querySelector('[data-founder-panel] details[open], input:focus, textarea:focus')) refresh();
+      if (founderReport && !root.querySelector('[data-founder-panel] details[open], input:focus, textarea:focus, [data-founder-panel] button:focus')) refresh();
     };
     return update;
   };

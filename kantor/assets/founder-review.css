@@ -77,3 +77,18 @@
 @media(max-width:600px){.founder-two,.founder-ads-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.action-groups,.action-main{grid-template-columns:1fr}body:has(.founder-work-mode) .topbar{position:static}.founder-work-mode [data-founder-panel]{scroll-margin-top:12px}}
 @media print{.founder-jump{display:none}.founder-heading,.founder-target,.founder-evidence{-webkit-print-color-adjust:exact;print-color-adjust:exact}.founder-business{break-before:page}.founder-business:first-of-type{break-before:auto}.founder-two>section,.founder-ads-grid>section{break-inside:avoid}}
+
+.desk-head{padding:clamp(20px,4vw,38px);border-radius:18px;background:#123c37;color:#f6faf7}
+.desk-head h2{font:500 clamp(28px,4vw,46px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:0 0 12px}
+.desk-head p{max-width:62ch;color:#dfede6}
+.desk-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.desk-group{min-width:0;background:var(--bg-surface,#fff);border:1px solid var(--border,#d8e1dc);border-radius:14px;overflow:hidden}
+.desk-group h3{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#e4f1e8;color:#143d30;font-size:18px}
+.desk-group:nth-child(2) h3{background:#e7eef8;color:#273f62}
+.desk-group h3 small{font-size:12px;color:inherit}
+.desk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;border:0;border-top:1px solid var(--border,#d8e1dc);background:transparent;color:inherit;padding:13px 16px;font:inherit;cursor:pointer}
+.desk-row strong,.desk-row small{display:block}.desk-row strong{line-height:1.4;margin-top:3px}
+.desk-row:hover,.desk-back:hover{background:var(--bg-subtle,#edf3ed)}
+.desk-row:focus-visible{outline:2px solid #478c79;outline-offset:-3px}
+.desk-back{justify-self:start;background:transparent;color:inherit;border:1px solid var(--border,#cad5cf);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+@media(max-width:720px){.desk-columns{grid-template-columns:1fr}}

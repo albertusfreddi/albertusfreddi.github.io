@@ -57,7 +57,7 @@
   };
 
   const work = (p, index, line, snapshot) => `<div class="founder-quick action-sheet">
-    <div class="action-now"><strong>Posisi bisnis</strong><p>${safe(businessFact(index, line, snapshot))}</p></div>
+    <div class="action-now"><strong>Kondisi sekarang</strong><p>${safe(businessFact(index, line, snapshot))}</p></div>
     <div class="action-main">
       <section class="action-next">
         <div class="action-next-head"><h4>Langkah berikutnya</h4><span class="action-who ${line.who === 'AI' ? 'action-who-ai' : ''}">${safe(line.who)}</span></div>
@@ -86,7 +86,7 @@
     </header>
     ${line ? work(p, index, line, snapshot) : p.quick ? quick(p, index) : ''}
     <details class="founder-details" ${line || p.quick ? '' : 'open'}>
-      <summary>Lihat target uang, cara jual, dan rincian iklan</summary>
+      <summary>Cara bisnis ini menghasilkan uang</summary>
       <div class="founder-body">
       ${line ? target(p) : ''}
       <div class="founder-evidence"><h4>Posisi dan hambatan</h4><p>${safe(p.evidence)}</p><p><strong>Yang menahan penjualan</strong> · ${safe(p.blocker)}</p></div>
@@ -96,7 +96,7 @@
       </div>
       <div class="founder-two">
         <section><h4>Dikerjakan pemilik</h4>${list(p.owner, true)}</section>
-        <section><h4>Dikerjakan tim AI dalam 24 jam</h4><ol>${p.team.map(([task, result]) => `<li>${safe(task)}<small>Hasil yang dicek · ${safe(result)}</small></li>`).join('')}</ol></section>
+        <section><h4>Rencana kerja AI</h4><ol>${p.team.map(([task, result]) => `<li>${safe(task)}<small>Hasil yang dicek · ${safe(result)}</small></li>`).join('')}</ol></section>
       </div>
       <p class="founder-risk"><strong>Tanda bahaya</strong> · ${safe(p.risk)} <strong>Keyakinan</strong> · ${safe(p.confidence)}</p>
       </div>
@@ -105,42 +105,36 @@
 
   const target = p => p.title === 'Izzistack' ? `<div class="founder-target"><span>Contoh bagian Izzistack</span><strong>Rp100.000</strong><p>1% dari Rp10 juta pembayaran berhasil lewat Duitku, sebelum biaya. Donasi dihitung terpisah.</p></div>` : `<div class="founder-target"><span>Target uji 30 hari</span><strong>${safe(rupiah.format(p.target.units * p.target.price))}</strong><p>${safe(p.target.units)} ${safe(p.target.unit)} × ${safe(rupiah.format(p.target.price))}</p></div>`;
 
-  const statusGroups = (report, selected, paperclip) => {
+  const overview = (report, paperclip) => {
     const board = report.board;
-    const groups = ['Anda', 'AI'].map(who => {
-      const items = Object.entries(board.lines).filter(([, line]) => line.who === who);
-      return `<div><strong>${who === 'AI' ? 'Berikutnya untuk AI' : 'Perlu tindakan Anda'}</strong><div class="action-line-links">${items.map(([id]) =>
-        selected
-          ? `<button type="button" data-action-line="${safe(id)}" aria-pressed="${id === selected}">${safe(report.businesses[id].title)}</button>`
-          : `<a href="#founder-title-${safe(id)}">${safe(report.businesses[id].title)}</a>`
-      ).join('')}</div></div>`;
-    }).join('');
+    const group = (who, title) => {
+      const entries = Object.entries(board.lines).filter(([, line]) => line.who === who);
+      return `<section class="desk-group"><h3>${title}<small>${entries.length} bisnis</small></h3>
+        ${entries.map(([id,line]) => `<button type="button" class="desk-row" data-action-line="${safe(id)}">
+          <span><small>${safe(report.businesses[id].title)}</small><strong>${safe(line.headline || line.next)}</strong></span><span aria-hidden="true">→</span>
+        </button>`).join('')}</section>`;
+    };
     const live = paperclip?.status?.online && Number.isInteger(paperclip.status.running_agents);
-    return `<div class="action-overview">
-      <div class="action-priority"><h3>Prioritas hari ini</h3><p>${safe(board.priority)}</p></div>
-      <div class="action-groups">${groups}</div>
-      <p class="action-snapshot">${live
-        ? `Paperclip · ${safe(paperclip.recordedAt)} · ${paperclip.status.running_agents} agen sedang menjalankan tugas.`
-        : `${safe(board.observed)} · ${safe(board.paperclip)}`}</p>
+    return `<div class="founder-review desk">
+      <header class="desk-head"><h2>Apa yang perlu dilakukan?</h2><p>${safe(board.priority)}</p></header>
+      <div class="desk-columns">${group('Anda','Giliran Anda')}${group('AI','Antrean AI')}</div>
+      <p class="action-snapshot">${live ? `Paperclip · ${safe(paperclip.recordedAt)} · ${paperclip.status.running_agents} agen sedang bekerja.` : `${safe(board.observed)} · ${safe(board.paperclip)}`}</p>
     </div>`;
   };
 
   window.renderFounderReview = (report, selected, snapshot, paperclip) => {
-    const picks = selected ? [[selected, report.businesses[selected]]].filter(([, p]) => p) : Object.entries(report.businesses);
-    const summary = report.board ? statusGroups(report, selected, paperclip) : !selected
-      ? `<nav class="founder-jump" aria-label="Lini bisnis">${picks.map(([id, p]) => `<a href="#founder-title-${safe(id)}">${safe(p.title)}</a>`).join('')}</nav>` : '';
-    return `<div class="founder-review"><header class="founder-lead"><span class="br-eyebrow">PT Connect Base Asia</span><h2>${report.board ? 'Papan Kerja' : 'Jalur menuju penjualan'}</h2><p>${report.board ? 'Hasil AI yang sudah ada, keadaan bisnis, dan satu langkah berikutnya per lini.' : safe(report.vision || report.intro)}</p></header>${summary}
-      ${picks.map(([id, p]) => business(p, id, report.board?.lines[id], snapshot)).join('')}${ads(report)}
-      ${report.board && report.vision ? `<details class="founder-ads"><summary>Arah bisnis ke depan</summary><p>${safe(report.vision)}</p></details>` : ''}
-      <details class="founder-ads"><summary>Dasar perhitungan dan sumber</summary><p>${safe(report.targetNote)}</p><ul>${report.sources.map(src => `<li>${links(src.label, src.url)}</li>`).join('')}</ul><p>Posisi internal berasal dari metrik HQ, papan kantor, dan catatan Founder 6 Desember 2026.</p></details></div>`;
+    if (report.board && !selected) return overview(report, paperclip);
+    const p = report.businesses[selected] || Object.values(report.businesses)[0];
+    const line = report.board?.lines[selected];
+    return `<div class="founder-review desk-detail"><button type="button" class="desk-back" data-action-line="">← Semua bisnis</button>
+      ${business(p, selected, line, snapshot)}
+      <details class="founder-ads"><summary>Panduan iklan dan sumber</summary>${ads(report)}<p>${safe(report.targetNote)}</p><ul>${report.sources.map(src => `<li>${links(src.label,src.url)}</li>`).join('')}</ul></details></div>`;
   };
 
   document.addEventListener('click', async event => {
     const lineButton = event.target.closest('[data-action-line]');
     if (lineButton) {
-      const topButton = [...document.querySelectorAll('[data-br-id]')].find(b => b.dataset.brId === lineButton.dataset.actionLine);
-      topButton?.click();
-      [...document.querySelectorAll('[data-action-line]')].find(b => b.dataset.actionLine === lineButton.dataset.actionLine)?.focus();
+      lineButton.dispatchEvent(new CustomEvent('kantor-pilih-bisnis', {bubbles:true, detail:lineButton.dataset.actionLine}));
       return;
     }
     const proofButton = event.target.closest('[data-action-proof]');
