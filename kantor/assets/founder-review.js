@@ -39,6 +39,7 @@
   </div>`;
 
   const businessFact = (id, line, snapshot) => {
+    if (id === 'bittybe' && line.result?.state === 'done') return line.business;
     const m = snapshot?.metrik?.[id];
     const allNumbers = (...keys) => keys.every(key => typeof m?.[key] === 'number' && Number.isFinite(m[key]));
     if (id === 'izzistack' && allNumbers('tenant_aktif','tenant')) {
