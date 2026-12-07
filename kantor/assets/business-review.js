@@ -200,16 +200,14 @@
       steps: ['Auto Campaign Hunter & Compliance Audit', 'Whisper + Viral Hook Front-Edit 2–3 dtk', 'Render 9:16 Hormozi + QC Frame', 'Auto-Post Buffer 3/hari & Submit 0 Views'],
       checks: [],
       readiness: [
-        { label: 'Mesin ClipForge Windows', status: 'ok', note: 'Aktif di D:\\CBA\\clipforge-ai · 8 klip siap' },
-        { label: 'Viral Hook Front-Edit', status: 'ok', note: 'Cold-Open + Hook Card + Whoosh SFX lulus uji' },
-        { label: 'Auto-Post Buffer Live', status: 'warn', note: 'Kurang BUFFER_API_KEY di .env lokal' },
-        { label: 'Submit & Compliance', status: 'warn', note: 'Wajib submit 0 views & logo campaign tertentu' },
+        { label: 'Mesin & Viral Hook Edit', status: 'ok', note: 'Aktif di D:\\CBA\\clipforge-ai · Cold-Open + Hormozi' },
+        { label: 'Campaign Hunter Live', status: 'ok', note: 'Terhubung ContentRewards (79 campaign live)' },
+        { label: 'Auto-Post Buffer API', status: 'ok', note: 'Terhubung YT @ViralPodcastClipsFOMO + TT @viralpodcastclipfomo' },
+        { label: 'Submit Link & Sesi', status: 'warn', note: 'Submit 0 views & refresh cookie saat expired' },
       ],
       missingOwner: [
-        'Isi BUFFER_API_KEY di D:\\CBA\\clipforge-ai\\.env agar auto-upload & jadwal 3 klip/hari ke TikTok + YouTube Shorts jalan live.',
-        'Simpan file logo resmi brand campaign (mis. Aspire) di folder branding jika mengikuti campaign yang mewajibkan logo.',
-        'Tempel brief/URL campaign Whop baru ke Campaign Hunter (atau UI :8765) jika halaman Whop meminta login browser.',
-        'Submit link TikTok & YouTube Shorts ke ContentRewards/Whop segera setelah tayang (0 views) & patuhi larangan self-comment (HardScope).',
+        'Submit link TikTok & YouTube Shorts ke ContentRewards/Whop segera saat 0 views & patuhi larangan self-comment.',
+        'Perbarui sesi login ContentRewards/Whop (atau pakai profil browser tetap) jika token akses 24 jam kedaluwarsa, serta simpan PNG logo resmi untuk campaign wajib logo.',
       ],
       aiHandles: [
         'Auto-ranking campaign (MVR rendah, budget >$2.000) + audit compliance kata terlarang otomatis.',
