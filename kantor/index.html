@@ -11,12 +11,12 @@
   <link rel="apple-touch-icon" href="assets/logo-cba.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/hq-v2.css">
-  <link rel="stylesheet" href="assets/workflow.css?v=20261207-chat">
+  <link rel="stylesheet" href="assets/workflow.css?v=20261207-lc2">
   <link rel="stylesheet" href="assets/business-review.css?v=20261207-tiket">
   <link rel="stylesheet" href="assets/founder-review.css?v=20261207-tiket">
-  <link rel="stylesheet" href="assets/life-compas-theme.css?v=20261207-lc">
+  <link rel="stylesheet" href="assets/life-compas-theme.css?v=20261207-lc2">
 </head>
 <body class="auth-locked theme-dark">
   <!-- Zero-Trust Auth Gate -->
@@ -61,10 +61,12 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigasi Kantor">
       <div class="sidebar-brand">
-        <img src="assets/logo-cba.png" alt="Logo PT CBA">
-        <div>
-          <div class="brand-title">PT CONNECT BASE ASIA</div>
-          <div class="brand-sub">Executive HQ · Kadu, Banten</div>
+        <button id="btn-collapse-sidebar" class="lc-rail-toggle" type="button" title="Lipat / Buka Sidebar" aria-label="Lipat Sidebar">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><line x1="7.5" y1="3.5" x2="7.5" y2="16.5"/></svg>
+        </button>
+        <div class="lc-brand-text">
+          <div class="brand-title">CBA Kantor</div>
+          <div class="brand-sub">Executive HQ</div>
         </div>
       </div>
 
@@ -75,24 +77,24 @@
 
       <nav class="nav-rail" aria-label="Menu Utama">
         <button class="nav-btn active" data-tab="overview" type="button">
-          <span class="nav-dot"></span>
-          <span>Ringkasan Eksekutif</span>
+          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9.5L10 3.5l7 6V16.5a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9.5z"/></svg>
+          <span class="lc-nav-label">Beranda</span>
         </button>
         <button class="nav-btn" data-tab="board" type="button">
-          <span class="nav-dot"></span>
-          <span>Keputusan &amp; Antrean</span>
+          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M7 10l2 2 4-4"/></svg>
+          <span class="lc-nav-label">Tugas &amp; Keputusan</span>
         </button>
         <button class="nav-btn" data-tab="business" type="button">
-          <span class="nav-dot"></span>
-          <span>Ruang Kerja</span>
+          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="14" height="10" rx="2.5"/><path d="M7 17l3-3h4"/><circle cx="7.5" cy="9" r="1" fill="currentColor"/><circle cx="12.5" cy="9" r="1" fill="currentColor"/></svg>
+          <span class="lc-nav-label">Chat Agen Paperclip</span>
         </button>
         <button class="nav-btn" data-tab="media" type="button">
-          <span class="nav-dot"></span>
-          <span>YouTube Katolik, Sosmed &amp; Clipping</span>
+          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M8.5 7.5l4.5 2.5-4.5 2.5V7.5z"/></svg>
+          <span class="lc-nav-label">Media &amp; Konten</span>
         </button>
         <button class="nav-btn" data-tab="org" type="button">
-          <span class="nav-dot"></span>
-          <span>Organisasi AI &amp; Model</span>
+          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="5.5" r="2.2"/><circle cx="5" cy="14.5" r="2"/><circle cx="15" cy="14.5" r="2"/><path d="M10 7.7v2.3M10 10L5.8 12.7M10 10l4.2 2.7"/></svg>
+          <span class="lc-nav-label">Organisasi AI</span>
         </button>
       </nav>
 
@@ -102,8 +104,14 @@
           <strong id="user-pill">CEO</strong>
         </div>
         <div class="sidebar-actions">
-          <button id="btn-theme" class="btn btn-sm" type="button">Tema Gelap/Terang</button>
-          <button id="btn-logout" class="btn btn-sm btn-rose" type="button">Keluar</button>
+          <button id="btn-theme" class="btn btn-sm lc-foot-btn" type="button">
+            <svg class="lc-ico" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></svg>
+            <span class="lc-nav-label">Tema terang</span>
+          </button>
+          <button id="btn-logout" class="btn btn-sm btn-rose lc-foot-btn" type="button">
+            <svg class="lc-ico" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7.5 16.5H4.5a1.5 1.5 0 0 1-1.5-1.5V5a1.5 1.5 0 0 1 1.5-1.5h3"/><path d="M12.5 13.5L16.5 10l-4-3.5M16.5 10H7.5"/></svg>
+            <span class="lc-nav-label">Keluar</span>
+          </button>
         </div>
       </div>
     </aside>
@@ -111,19 +119,27 @@
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-left">
-          <h2 id="page-title" class="page-title">Ringkasan Eksekutif</h2>
-          <p id="page-subtitle" class="page-subtitle">Pantauan real-time seluruh lini usaha, media Katolik, sosmed, dan agen AI PT CBA</p>
+          <h2 id="page-title" class="page-title">Beranda</h2>
+          <p id="page-subtitle" class="page-subtitle">Ringkasan eksekutif &amp; ruang kendali agen AI PT Connect Base Asia</p>
         </div>
         <div class="topbar-actions">
-          <button id="btn-refresh" class="btn" type="button">Segarkan Data</button>
-          <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus Kantor</button>
+          <button id="btn-refresh" class="btn" type="button">Segarkan</button>
           <button id="btn-toggle-office" class="btn" type="button">Jeda / Lanjut</button>
+          <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus</button>
         </div>
       </header>
 
       <main class="container">
-        <!-- Panel 1: Ringkasan Eksekutif -->
+        <!-- Panel 1: Ringkasan Eksekutif (Beranda ala Life Compas) -->
         <section id="panel-overview" class="view-panel active">
+          <div class="lc-hero">
+            <div class="lc-hero-mark" aria-hidden="true">✳</div>
+            <div class="lc-hero-copy">
+              <h1 id="lc-greeting" class="lc-greeting">Selamat bekerja, CEO. Semua agen siap jalan.</h1>
+              <p id="lc-date-line" class="lc-date-line">PT Connect Base Asia · Command Center</p>
+            </div>
+            <button id="btn-jump-chat" class="btn btn-primary" type="button">💬 Buka Chat Agen</button>
+          </div>
           <div id="kpi-strip" class="kpi-grid"></div>
 
           <div class="card cmd-card">
@@ -350,7 +366,32 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="assets/founder-review.js?v=20261207-rekap" defer></script>
-  <script src="assets/workflow.js?v=20261207-chat" defer></script>
+  <button id="lc-fab-agent" class="lc-fab" type="button" title="Buka Chat Semua Agen Paperclip" aria-label="Buka Chat Semua Agen Paperclip">✳</button>
+  <script src="assets/workflow.js?v=20261207-lc2" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const shell = document.querySelector('.app-shell');
+      const colBtn = document.getElementById('btn-collapse-sidebar');
+      colBtn?.addEventListener('click', () => shell?.classList.toggle('is-collapsed'));
+      const openChat = () => document.querySelector('.nav-btn[data-tab="business"]')?.click();
+      document.getElementById('btn-jump-chat')?.addEventListener('click', openChat);
+      document.getElementById('lc-fab-agent')?.addEventListener('click', openChat);
+      const now = new Date();
+      const hr = Number(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false }));
+      const sapa = hr < 11 ? 'Pagi' : hr < 15 ? 'Siang' : hr < 18 ? 'Sore' : 'Malam';
+      const g = document.getElementById('lc-greeting');
+      if (g) g.textContent = `${sapa}, CEO. Semua agen siap jalan.`;
+      const d = document.getElementById('lc-date-line');
+      if (d) d.textContent = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const tb = document.getElementById('btn-theme');
+      const syncThemeLabel = () => {
+        const lbl = tb?.querySelector('.lc-nav-label');
+        if (lbl) lbl.textContent = document.body.classList.contains('theme-dark') ? 'Tema terang' : 'Tema gelap';
+      };
+      syncThemeLabel();
+      tb?.addEventListener('click', () => setTimeout(syncThemeLabel, 0));
+    });
+  </script>
   <script src="assets/ticket-discussion.js?v=20261207-workflow" defer></script>
   <script src="assets/executive-desk.js?v=20261207-workflow" defer></script>
   <script src="assets/business-review.js?v=20261207-workflow" defer></script>
