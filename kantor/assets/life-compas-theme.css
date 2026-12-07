@@ -624,3 +624,38 @@ body:not(.theme-dark) .office-workflow .wf-form label {
 body:not(.theme-dark) .office-workflow .wf-code {
   color: #0f6b47;
 }
+
+/* PT CBA Kingdom: Plain-Indonesian multi-paragraph gates & readable tasks */
+.is-amber {
+  color: #fbbf24 !important;
+}
+.lc-radio.is-warn {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.16);
+}
+.awam-p {
+  margin: 0 0 8px;
+  line-height: 1.65;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.awam-p:last-child {
+  margin-bottom: 0;
+}
+.lc-gate-card {
+  border-left: 3px solid #fbbf24 !important;
+  padding: 16px 18px !important;
+  margin-bottom: 12px;
+}
+.lc-gate-detail {
+  margin: 10px 0 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.lc-task-cell {
+  white-space: normal;
+  min-width: 260px;
+  vertical-align: top;
+}

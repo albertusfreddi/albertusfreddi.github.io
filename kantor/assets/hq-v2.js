@@ -16,21 +16,16 @@
 
   const TAB_META = {
     overview: ['Beranda', ''],
-    board: ['Tugas', 'Keputusan pemilik, papan antrean kerja, dan perintah langsung'],
-    catatan: ['Catatan', ''],
-    screenshot: ['Screenshot', ''],
-    kalender: ['Kalender', ''],
-    chat: ['Agent · Chat Paperclip', 'Percakapan & aktivitas live semua agen Codex / AGY'],
-    buku: ['Buku', ''],
-    uang: ['Uang', ''],
-    habit: ['Habit', ''],
-    target: ['Target', ''],
-    review: ['Review mingguan', ''],
-    business: ['Peta Bisnis', 'Posisi lini usaha & anggaran PT Connect Base Asia'],
-    media: ['Media & Konten', 'YouTube Katolik Lumen Fidei, semua akun sosmed, & Clipping'],
+    board: ['Keputusan & Tugas', 'Persetujuan pemilik & antrean kerja PT CBA dengan bahasa yang jelas'],
+    chat: ['Agent · Paperclip', 'Percakapan & aktivitas live semua agen Codex / AGY'],
+    business: ['Lini Bisnis', 'Posisi 7 unit usaha PT Connect Base Asia'],
+    uang: ['Keuangan & Target', 'Anggaran riil (/api/anggaran) & target pertumbuhan PT CBA'],
+    media: ['Media & Konten', 'YouTube Katolik Lumen Fidei, Kids Music, Sosmed & Clipping'],
+    kalender: ['Kalender', 'Jadwal operasional bulanan PT Connect Base Asia'],
+    catatan: ['Catatan & Ide', 'Catatan strategi, rapat, dan ide pengembangan lini usaha'],
     org: ['Organisasi AI', 'Status Paperclip Workforce (45 agen / 6 CEO) & routing model'],
-    sampah: ['Sampah', ''],
-    setelan: ['Setelan & backup', ''],
+    review: ['Review Mingguan', 'Rekap tugas selesai vs terbuka lintas seluruh lini usaha'],
+    setelan: ['Setelan & Backup', 'Backup catatan & sesi keamanan eksekutif'],
   };
   let paperclipChat = null;
 
@@ -243,6 +238,7 @@
       const res = await apiFetch('/api/state');
       if (!res.ok || !res.state) return;
       STATE.data = res.state;
+      window.cbaSyncRealDashboard?.(res.state);
       renderOverview(res.state);
       renderBusinessUnits(res.state);
       renderGatesAndBoard(res.state);
@@ -390,26 +386,46 @@
     updateBusinessReview(state);
   }
 
+  function formatAwamHtml(raw) {
+    const txt = String(raw || '').trim();
+    if (!txt) return '';
+    const rawLines = txt.split(/\r?\n+/).map((l) => l.trim()).filter(Boolean);
+    const paragraphs = [];
+    for (const line of rawLines) {
+      if (line.length > 130 && /[.!?]\s+/.test(line)) {
+        const sentences = line.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+        for (let i = 0; i < sentences.length; i += 2) {
+          paragraphs.push(sentences.slice(i, i + 2).join(' '));
+        }
+      } else if (line.includes(' — ') && line.length > 110) {
+        line.split(' — ').map((p) => p.trim()).filter(Boolean).forEach((p) => paragraphs.push(p));
+      } else {
+        paragraphs.push(line);
+      }
+    }
+    return paragraphs.map((p) => `<p class="awam-p">${escapeHtml(p)}</p>`).join('');
+  }
+
   function renderGatesAndBoard(s) {
     const gates = s.approval_gates || [];
     const gatesEl = $('gates-list');
     if (gatesEl) {
       if (!gates.length) {
-        gatesEl.innerHTML = '<p class="card-sub">Tidak ada item menunggu keputusan pemilik.</p>';
+        gatesEl.innerHTML = '<p class="card-sub">Belum ada keputusan yang menunggu persetujuan Anda saat ini.</p>';
       } else {
         gatesEl.innerHTML = gates.map((g) => `
-          <div class="gate-item">
+          <div class="gate-item lc-gate-card">
             <div class="gate-head">
               <div>
                 <div class="gate-title">${escapeHtml(g.title)}</div>
-                <div class="card-sub">${escapeHtml(g.description || '')}</div>
               </div>
-              <span class="badge badge-amber">${escapeHtml(g.id)}</span>
+              <span class="badge badge-amber">Perlu Izin Anda · ${escapeHtml(g.id)}</span>
             </div>
-            <div class="gate-detail">${escapeHtml(g.detail || '')}</div>
+            ${g.description ? `<div class="lc-gate-detail">${formatAwamHtml(g.description)}</div>` : ''}
+            ${g.detail ? `<div class="lc-gate-detail">${formatAwamHtml(g.detail)}</div>` : ''}
             <div class="gate-actions">
-              <button class="btn btn-sm btn-emerald" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="approve">Setujui</button>
-              <button class="btn btn-sm btn-rose" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="reject">Tolak</button>
+              <button class="btn btn-sm btn-emerald" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="approve">✓ Setujui &amp; Jalankan</button>
+              <button class="btn btn-sm btn-rose" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="reject">✕ Tunda / Tolak</button>
             </div>
           </div>
         `).join('');
@@ -424,9 +440,9 @@
         <tr>
           <td><span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? 'Selesai' : 'Terbuka'}</span></td>
           <td><strong>${escapeHtml(q.business_unit)}</strong></td>
-          <td>${escapeHtml(q.task)}</td>
+          <td class="lc-task-cell">${formatAwamHtml(q.task)}</td>
         </tr>
-      `).join('') || '<tr><td colspan="3" class="card-sub">Tidak ada item.</td></tr>';
+      `).join('') || '<tr><td colspan="3" class="card-sub">Tidak ada tugas terbuka saat ini.</td></tr>';
     }
   }
 
