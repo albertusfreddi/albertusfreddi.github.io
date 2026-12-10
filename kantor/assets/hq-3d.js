@@ -1,33 +1,17 @@
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
-export const BUSINESS_LINES_3D = [
-  { id: 'izzistack', label: 'Izzistack', sub: 'B2B SaaS ERP', color: 0x2563eb, hex: '#2563eb', x: -3.4, z: -1.6 },
-  { id: 'bittybe', label: 'Bittybe', sub: 'App Sosial 18+', color: 0xe11d48, hex: '#e11d48', x: 0.0, z: -2.4 },
-  { id: 'clipforge', label: 'ClipForge AI', sub: 'Auto-Clipper', color: 0x7c3aed, hex: '#7c3aed', x: 3.4, z: -1.6 },
-  { id: 'media_yt', label: 'Media & YouTube', sub: '8 Akun + 3 Kanal', color: 0x0891b2, hex: '#0891b2', x: 3.4, z: 1.8 },
-  { id: 'freelance', label: 'Konsultasi IT', sub: 'Jasa & 72 SEO', color: 0x059669, hex: '#059669', x: 0.0, z: 2.5 },
-  { id: 'kiddosia_com', label: 'Kiddosia & Store', sub: 'Inkubasi D2C', color: 0xd97706, hex: '#d97706', x: -3.4, z: 1.8 },
+const assetUrl = (rel) => new URL(rel, import.meta.url).href;
+
+export const OFFICE_DESKS = [
+  { id: 'izzistack', label: 'Izzistack', sub: 'B2B SaaS ERP', color: 0x2563eb, hex: '#2563eb', x: -3.2, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-ara.glb') },
+  { id: 'bittybe', label: 'Bittybe', sub: 'App Sosial 18+', color: 0xe11d48, hex: '#e11d48', x: 0.0, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-yena.glb') },
+  { id: 'clipforge', label: 'ClipForge AI', sub: 'Auto-Clipper', color: 0x7c3aed, hex: '#7c3aed', x: 3.2, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-chan.glb') },
+  { id: 'media_yt', label: 'Media & YouTube', sub: '8 Akun + 3 Kanal', color: 0x0891b2, hex: '#0891b2', x: -3.2, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-haena.glb') },
+  { id: 'freelance', label: 'Konsultasi IT', sub: 'Jasa & 72 SEO', color: 0x059669, hex: '#059669', x: 0.0, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-jiho.glb') },
+  { id: 'kiddosia_com', label: 'Kiddosia & Store', sub: 'Persiapan D2C', color: 0xd97706, hex: '#d97706', x: 3.2, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-tae.glb') },
 ];
-
-function computeLineHeight(id, m) {
-  switch (id) {
-    case 'izzistack':
-      return (m.izzistack?.ok ? 2.1 : 1.0) + Math.min(1.0, (m.izzistack?.tenant_aktif || 0) / 10);
-    case 'bittybe':
-      return (m.bittybe?.ok ? 1.9 : 1.0) + Math.min(0.9, (m.bittybe?.pengguna || 0) / 50);
-    case 'clipforge':
-      return 1.6 + Math.min(1.4, ((m.clipper?.link_submit_ok || 0) * 0.14) + ((m.clipper?.verified_views_total || 0) / 200));
-    case 'media_yt':
-      return 1.7 + Math.min(1.3, ((m.media_sosmed?.video_terender || 0) / 250));
-    case 'freelance':
-      return 1.5 + Math.min(1.0, (m.freelance?.url_blog_di_sitemap || 0) / 100);
-    case 'kiddosia_com':
-      return 1.05 + Math.min(0.55, (m.digital_commerce?.modul_tersedia || 0) * 0.1);
-    default:
-      return 1.4;
-  }
-}
 
 export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
   if (!container) return null;
@@ -35,7 +19,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paused = Boolean(reducedMotion);
-  let selectedId = opts.selectedId || 'all';
+  let selectedId = opts.selectedId || 'izzistack';
   const blockersMap = opts.blockersMap || {};
   const onSelectLine = typeof opts.onSelectLine === 'function' ? opts.onSelectLine : () => {};
 
@@ -47,7 +31,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
     glOk = false;
   }
   if (!glOk) {
-    container.innerHTML = '<div class="viz3d-fallback">Mode grafis 2D aktif (WebGL tidak tersedia). Pilih salah satu dari 6 lini bisnis di samping untuk melihat rincian.</div>';
+    container.innerHTML = '<div class="viz3d-fallback">Mode 2D aktif (WebGL tidak tersedia). Pilih salah satu dari 6 lini bisnis di samping.</div>';
     return null;
   }
 
@@ -55,11 +39,11 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
   hud.className = 'viz3d-hud';
   hud.innerHTML = `
     <div class="viz3d-hud-left">
-      <span class="viz3d-chip">3D Kampus 6 Lini PT CBA</span>
-      <span id="viz3d-focus-label" class="viz3d-focus">Klik menara 3D untuk membedah lini bisnis</span>
+      <span class="viz3d-chip">Kantor Virtual 3D PT CBA</span>
+      <span id="viz3d-focus-label" class="viz3d-focus">Klik meja divisi untuk melihat status &amp; detail</span>
     </div>
     <div class="viz3d-hud-actions">
-      <button type="button" class="btn btn-sm viz3d-btn" data-3d-action="toggle">${paused ? 'Putar 3D' : 'Jeda 3D'}</button>
+      <button type="button" class="btn btn-sm viz3d-btn" data-3d-action="toggle">${paused ? 'Putar' : 'Jeda'}</button>
       <button type="button" class="btn btn-sm viz3d-btn" data-3d-action="reset">Reset Kamera</button>
     </div>
   `;
@@ -74,147 +58,273 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
   container.appendChild(labelsLayer);
 
   const w = Math.max(300, stage.clientWidth || container.clientWidth || 640);
-  const h = Math.max(240, stage.clientHeight || 310);
+  const h = Math.max(250, stage.clientHeight || 340);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-  camera.position.set(0, 5.8, 9.8);
+  scene.background = new THREE.Color(0x26354d);
+  scene.fog = new THREE.Fog(0x26354d, 18, 36);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 60);
+  camera.position.set(0, 5.4, 7.8);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(w, h);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   stage.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
   controls.enablePan = false;
-  controls.minDistance = 6.2;
-  controls.maxDistance = 15.5;
+  controls.minDistance = 4.8;
+  controls.maxDistance = 14.0;
   controls.maxPolarAngle = Math.PI * 0.45;
-  controls.minPolarAngle = Math.PI * 0.15;
-  controls.target.set(0, 0.7, 0);
+  controls.minPolarAngle = Math.PI * 0.14;
+  controls.target.set(0, 0.65, 0);
 
-  scene.add(new THREE.AmbientLight(0xe2e8f0, 0.95));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
-  keyLight.position.set(6, 12, 8);
-  scene.add(keyLight);
-  const fillLight = new THREE.PointLight(0x38bdf8, 1.2, 24);
-  fillLight.position.set(-6, 5, -4);
-  scene.add(fillLight);
+  // Warm Bright Studio Office Lighting
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x64748b, 1.9));
+  const frontFill = new THREE.DirectionalLight(0xe0f2fe, 0.9);
+  frontFill.position.set(-5, 6, 8);
+  scene.add(frontFill);
+  const sun = new THREE.DirectionalLight(0xfffbeb, 1.7);
+  sun.position.set(6, 11, 6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 25;
+  sun.shadow.camera.left = -7;
+  sun.shadow.camera.right = 7;
+  sun.shadow.camera.top = 7;
+  sun.shadow.camera.bottom = -7;
+  scene.add(sun);
 
-  const campusGroup = new THREE.Group();
-  scene.add(campusGroup);
+  const roomGroup = new THREE.Group();
+  scene.add(roomGroup);
 
-  const grid = new THREE.GridHelper(13, 13, 0x334155, 0x1e293b);
-  grid.position.y = -0.02;
-  grid.material.opacity = 0.42;
-  grid.material.transparent = true;
-  campusGroup.add(grid);
+  // Oak Wood Floor + Subtle Walls
+  const texLoader = new THREE.TextureLoader();
+  const oakTex = texLoader.load(assetUrl('./deskrpg/shared/surfaces/oak-color.webp'), (tx) => {
+    tx.wrapS = THREE.RepeatWrapping;
+    tx.wrapT = THREE.RepeatWrapping;
+    tx.repeat.set(6, 5);
+    tx.colorSpace = THREE.SRGBColorSpace;
+  });
+  const floorMat = new THREE.MeshStandardMaterial({ map: oakTex, color: 0xf8fafc, roughness: 0.72, metalness: 0.05 });
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.16, 8.6), floorMat);
+  floor.position.y = -0.08;
+  floor.receiveShadow = true;
+  roomGroup.add(floor);
 
-  // Central Holding Core Disc
-  const hubPad = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.95, 1.1, 0.22, 32),
-    new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x1e40af, emissiveIntensity: 0.4, metalness: 0.65, roughness: 0.25 })
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(12.2, 2.8, 0.18), wallMat);
+  backWall.position.set(0, 1.4, -4.3);
+  backWall.receiveShadow = true;
+  roomGroup.add(backWall);
+
+  // Glass Accent Strip on Back Wall
+  const glassStrip = new THREE.Mesh(
+    new THREE.BoxGeometry(8.8, 0.08, 0.22),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
   );
-  hubPad.position.y = 0.11;
-  campusGroup.add(hubPad);
+  glassStrip.position.set(0, 2.2, -4.28);
+  roomGroup.add(glassStrip);
 
-  const hubCrystal = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.45, 0),
-    new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.5, metalness: 0.75, roughness: 0.2 })
-  );
-  hubCrystal.position.y = 0.85;
-  campusGroup.add(hubCrystal);
-
+  const gltfLoader = new GLTFLoader();
+  const mixers = [];
   const clickableObjects = [];
-  const towerVisuals = [];
+  const deskRings = {};
   const labelEntries = [];
+  const staticCache = new Map();
+  const pendingQueue = [];
+  let activeLoads = 0;
 
-  BUSINESS_LINES_3D.forEach((ln) => {
-    const towerH = computeLineHeight(ln.id, metrikData || {});
-    const blockerCnt = Number(blockersMap[ln.id] || 0);
+  function pumpQueue() {
+    while (activeLoads < 2 && pendingQueue.length > 0) {
+      const job = pendingQueue.shift();
+      activeLoads += 1;
+      gltfLoader.load(
+        job.url,
+        (gltf) => {
+          activeLoads -= 1;
+          job.resolve(gltf);
+          pumpQueue();
+        },
+        undefined,
+        () => {
+          activeLoads -= 1;
+          job.resolve(null);
+          pumpQueue();
+        }
+      );
+    }
+  }
 
-    // Subtle ground cable to Holding Hub
-    const curve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(0, 0.08, 0),
-      new THREE.Vector3(ln.x * 0.5, 0.14, ln.z * 0.5),
-      new THREE.Vector3(ln.x, 0.08, ln.z)
-    );
-    const cable = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 16, 0.028, 6, false),
-      new THREE.MeshBasicMaterial({ color: ln.color, transparent: true, opacity: 0.45 })
-    );
-    campusGroup.add(cable);
-
-    // Base plinth
-    const plinth = new THREE.Mesh(
-      new THREE.BoxGeometry(1.45, 0.16, 1.45),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4, roughness: 0.55 })
-    );
-    plinth.position.set(ln.x, 0.08, ln.z);
-    campusGroup.add(plinth);
-
-    // Glass-metal main business tower
-    const towerMat = new THREE.MeshStandardMaterial({
-      color: ln.color,
-      emissive: ln.color,
-      emissiveIntensity: 0.3,
-      roughness: 0.2,
-      metalness: 0.55,
+  function loadGltfQueued(url) {
+    return new Promise((resolve) => {
+      pendingQueue.push({ url, resolve });
+      pumpQueue();
     });
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.95, towerH, 0.95), towerMat);
-    tower.position.set(ln.x, 0.16 + towerH * 0.5, ln.z);
-    tower.userData = { lineId: ln.id, title: ln.label };
-    campusGroup.add(tower);
-    clickableObjects.push(tower);
+  }
 
-    // Status halo ring at tower crown (amber/rose if waiting owner, emerald if clear)
-    const haloColor = blockerCnt > 0 ? 0xf59e0b : 0x10b981;
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.58, 0.045, 12, 32),
-      new THREE.MeshStandardMaterial({ color: haloColor, emissive: haloColor, emissiveIntensity: 0.6, roughness: 0.3 })
+  function loadStaticCached(url) {
+    if (!staticCache.has(url)) {
+      staticCache.set(url, loadGltfQueued(url));
+    }
+    return staticCache.get(url);
+  }
+
+  function enableShadows(obj) {
+    obj.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+  }
+
+  function loadProp(url, x, y, z, scale = 1, rotY = 0) {
+    loadStaticCached(url).then((gltf) => {
+      if (!gltf) return;
+      const model = gltf.scene.clone(true);
+      model.position.set(x, y, z);
+      model.scale.setScalar(scale);
+      model.rotation.y = rotY;
+      enableShadows(model);
+      roomGroup.add(model);
+    });
+  }
+
+  // Load Center Executive Lounge & Server Rack
+  loadProp(assetUrl('./deskrpg/shared/furniture/woven-rug-v1.glb'), 0, 0.01, 0, 1.1, 0);
+  loadProp(assetUrl('./deskrpg/shared/furniture/round-table-v1.glb'), 0, 0, 0, 0.95, 0);
+  loadProp(assetUrl('./deskrpg/shared/landscape/ficus-v1.glb'), -5.2, 0, -3.5, 1.15, 0);
+  loadProp(assetUrl('./deskrpg/shared/landscape/ficus-v1.glb'), 5.2, 0, -3.5, 1.15, 0.6);
+  loadProp(assetUrl('./deskrpg/shared/tech/tech-server-rack-v1.glb'), -5.2, 0, 0.2, 1.0, Math.PI * 0.5);
+  loadProp(assetUrl('./deskrpg/shared/furniture/mobile-board-v1.glb'), 5.1, 0, 0.2, 1.0, -Math.PI * 0.5);
+
+  // Build 6 Real Business Unit Workstations + Animated Office Staff
+  OFFICE_DESKS.forEach((d, idx) => {
+    const deskGroup = new THREE.Group();
+    deskGroup.position.set(d.x, 0, d.z);
+    deskGroup.rotation.y = d.rotY;
+    roomGroup.add(deskGroup);
+
+    // Colored Floor Zone Mat (clickable hit target)
+    const matGeo = new THREE.BoxGeometry(2.2, 0.03, 1.9);
+    const matMaterial = new THREE.MeshStandardMaterial({
+      color: d.color,
+      emissive: d.color,
+      emissiveIntensity: 0.16,
+      roughness: 0.6,
+    });
+    const zoneMat = new THREE.Mesh(matGeo, matMaterial);
+    zoneMat.position.y = 0.015;
+    zoneMat.receiveShadow = true;
+    zoneMat.userData = { lineId: d.id };
+    deskGroup.add(zoneMat);
+    clickableObjects.push(zoneMat);
+
+    // Selection Outline Ring
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(1.05, 1.15, 32),
+      new THREE.MeshBasicMaterial({ color: d.color, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
     );
-    halo.rotation.x = Math.PI * 0.5;
-    halo.position.set(ln.x, 0.25 + towerH + 0.18, ln.z);
-    campusGroup.add(halo);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.035;
+    deskGroup.add(ring);
+    deskRings[d.id] = ring;
 
-    towerVisuals.push({ lineId: ln.id, tower, halo, baseHaloY: halo.position.y, phase: ln.x + ln.z });
+    // Status Beacon above desk (green if smooth, amber if waiting owner)
+    const blockerCnt = Number(blockersMap[d.id] || 0);
+    const beaconColor = blockerCnt > 0 ? 0xf59e0b : 0x10b981;
+    const beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 16, 16),
+      new THREE.MeshStandardMaterial({ color: beaconColor, emissive: beaconColor, emissiveIntensity: 0.8 })
+    );
+    beacon.position.set(0, 1.85, 0);
+    deskGroup.add(beacon);
 
-    // Clean anchored label button
+    // Invisible larger click collider so clicking avatar/desk is effortless
+    const hitBox = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 2.0, 1.8),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    hitBox.position.y = 1.0;
+    hitBox.userData = { lineId: d.id };
+    deskGroup.add(hitBox);
+    clickableObjects.push(hitBox);
+
+    // Load Real Workstation + Chair (cached/cloned) + Staff GLB (queued)
+    loadStaticCached(assetUrl('./deskrpg/shared/furniture/workstation-v1.glb')).then((g) => {
+      if (!g) return;
+      const m = g.scene.clone(true);
+      m.position.set(0, 0, -0.15);
+      m.scale.setScalar(0.92);
+      enableShadows(m);
+      deskGroup.add(m);
+    });
+    loadStaticCached(assetUrl('./deskrpg/shared/furniture/office-chair-v1.glb')).then((g) => {
+      if (!g) return;
+      const m = g.scene.clone(true);
+      m.position.set(0, 0, 0.48);
+      m.scale.setScalar(0.9);
+      m.rotation.y = Math.PI;
+      enableShadows(m);
+      deskGroup.add(m);
+    });
+    loadGltfQueued(d.avatar).then((g) => {
+      if (!g) return;
+      const av = g.scene;
+      av.position.set(0, 0.02, 0.45);
+      av.scale.setScalar(0.95);
+      av.rotation.y = Math.PI;
+      enableShadows(av);
+      deskGroup.add(av);
+      if (g.animations && g.animations.length) {
+        const mixer = new THREE.AnimationMixer(av);
+        const action = mixer.clipAction(g.animations[0]);
+        action.play();
+        action.time = idx * 0.7;
+        mixers.push(mixer);
+      }
+    });
+
+    // Label Tag
     const anchor = new THREE.Object3D();
-    anchor.position.set(ln.x, 0.35 + towerH + 0.45, ln.z);
-    campusGroup.add(anchor);
+    anchor.position.set(d.x, 2.55, d.z);
+    roomGroup.add(anchor);
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'viz3d-tag';
-    btn.dataset.lineId = ln.id;
-    btn.style.setProperty('--tag-accent', ln.hex);
-    btn.innerHTML = `<span class="viz3d-tag-dot"></span><span>${ln.label}</span>`;
+    btn.dataset.lineId = d.id;
+    btn.style.setProperty('--tag-accent', d.hex);
+    btn.innerHTML = `<span class="viz3d-tag-dot"></span><span>${d.label}</span>`;
     btn.addEventListener('click', () => {
-      selectedId = ln.id;
+      selectedId = d.id;
       syncHighlight();
       onSelectLine(selectedId);
     });
     labelsLayer.appendChild(btn);
-    labelEntries.push({ el: btn, obj: anchor, lineId: ln.id });
+    labelEntries.push({ el: btn, obj: anchor, lineId: d.id });
   });
 
   function syncHighlight() {
     const lbl = hud.querySelector('#viz3d-focus-label');
-    const activeObj = BUSINESS_LINES_3D.find((x) => x.id === selectedId);
+    const activeObj = OFFICE_DESKS.find((x) => x.id === selectedId);
     if (lbl) {
       lbl.textContent = activeObj
-        ? `Dipilih: ${activeObj.label} (${activeObj.sub})`
-        : 'Menampilkan 6 Lini Mandiri PT CBA';
+        ? `Meja Aktif: ${activeObj.label} (${activeObj.sub})`
+        : 'Menampilkan 6 Meja Divisi PT CBA';
     }
-    clickableObjects.forEach((mesh) => {
-      const match = selectedId === 'all' || mesh.userData.lineId === selectedId;
-      if (mesh.material) {
-        mesh.material.opacity = match ? 1 : 0.35;
-        mesh.material.transparent = !match;
-      }
+    Object.entries(deskRings).forEach(([id, ring]) => {
+      const active = selectedId === 'all' || selectedId === id;
+      ring.material.opacity = active ? 0.95 : 0.18;
+      ring.scale.setScalar(selectedId === id ? 1.12 : 1.0);
     });
     labelEntries.forEach((entry) => {
       entry.el.classList.toggle('is-active', selectedId === entry.lineId);
@@ -250,9 +360,9 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
     const act = btn.dataset['3dAction'];
     if (act === 'toggle') {
       paused = !paused;
-      btn.textContent = paused ? 'Putar 3D' : 'Jeda 3D';
+      btn.textContent = paused ? 'Putar' : 'Jeda';
     } else if (act === 'reset') {
-      camera.position.set(0, 5.8, 9.8);
+      camera.position.set(0, 6.8, 9.6);
       controls.target.set(0, 0.7, 0);
       controls.update();
     }
@@ -280,13 +390,10 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
   function animate() {
     if (disposed) return;
     rafId = requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
+    const dt = clock.getDelta();
     if (!paused) {
-      campusGroup.rotation.y += 0.0018;
-      hubCrystal.rotation.y += 0.012;
-      towerVisuals.forEach((tv) => {
-        tv.halo.position.y = tv.baseHaloY + Math.sin(t * 2.1 + tv.phase) * 0.04;
-      });
+      roomGroup.rotation.y += 0.0008;
+      mixers.forEach((m) => m.update(dt));
     }
     controls.update();
     updateLabels();
@@ -297,7 +404,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
   const ro = new ResizeObserver(() => {
     if (disposed) return;
     const nw = Math.max(280, stage.clientWidth || container.clientWidth);
-    const nh = Math.max(220, stage.clientHeight || 310);
+    const nh = Math.max(240, stage.clientHeight || 340);
     camera.aspect = nw / nh;
     camera.updateProjectionMatrix();
     renderer.setSize(nw, nh);
@@ -306,7 +413,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
 
   return {
     setSelected(id) {
-      selectedId = id || 'all';
+      selectedId = id || 'izzistack';
       syncHighlight();
     },
     dispose() {

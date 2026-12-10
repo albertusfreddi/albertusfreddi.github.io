@@ -723,16 +723,75 @@ code { overflow-wrap: anywhere; word-break: break-word; }
 /* Gates, Tables, Filters */
 .gate-item {
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  background: var(--bg-subtle);
-  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  background: var(--bg-surface);
+  margin-bottom: 14px;
   min-width: 0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-.gate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
-.gate-title { font-weight: 700; font-size: 13.5px; overflow-wrap: break-word; min-width: 0; }
-.gate-detail { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 10px; overflow-wrap: break-word; }
-.gate-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.gate-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.gate-title { font-weight: 800; font-size: 15px; line-height: 1.4; color: var(--ink); overflow-wrap: break-word; min-width: 0; }
+.gate-human-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.gate-human-body p { margin: 0; }
+.gate-steps {
+  margin: 4px 0 2px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--ink);
+}
+.gate-steps li { line-height: 1.55; }
+.gate-details { margin-bottom: 12px; }
+.gate-details summary { font-size: 12px; color: var(--ink-dim); cursor: pointer; font-weight: 600; }
+.gate-detail { font-size: 12px; color: var(--ink-muted); margin-top: 8px; padding: 10px; background: var(--bg-subtle); border-radius: var(--radius-sm); overflow-wrap: break-word; line-height: 1.5; }
+.gate-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.gate-answer-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.gate-answer-row .input { flex: 1 1 220px; }
+
+/* Infografis Progres & Prioritas Dampak */
+.infog-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.infog-stage-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.infog-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.infog-stage-title { font-weight: 800; font-size: 13.5px; color: var(--ink); }
+.infog-unit-list { display: flex; flex-direction: column; gap: 6px; }
+.infog-unit-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+}
+.infog-dots { display: inline-flex; gap: 4px; align-items: center; }
+.infog-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+.infog-dot.done { background: var(--emerald); }
+.infog-dot.wait { background: var(--amber); }
 
 .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
 .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }

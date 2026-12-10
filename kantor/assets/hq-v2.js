@@ -742,10 +742,42 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       </article>
     `).join('');
 
-    // Real Comparison Matrix Infographic (No fake percentages!)
+    // Infografis Progres & Prioritas Dampak (Tanpa angka fiktif)
     const matrixEl = $('biz-infographic-readiness');
     if (matrixEl) {
+      const stage1 = units.filter((u) => u.id === 'izzistack' || u.id === 'bittybe');
+      const stage2 = units.filter((u) => u.id === 'clipforge' || u.id === 'media_yt');
+      const stage3 = units.filter((u) => u.id === 'freelance' || u.id === 'kiddosia_com');
+      const renderStageBox = (title, badgeCls, badgeText, list) => `
+        <div class="infog-stage-card">
+          <div class="infog-stage-head">
+            <span class="infog-stage-title">${title}</span>
+            <span class="badge ${badgeCls}">${badgeText}</span>
+          </div>
+          <div class="infog-unit-list">
+            ${list.map((u) => `
+              <div class="infog-unit-pill">
+                <div>
+                  <strong>${escapeHtml(u.name)}</strong>
+                  <div class="card-sub">${escapeHtml(u.headline)}</div>
+                </div>
+                <div class="infog-dots" title="${u.blockers.total ? `${u.blockers.total} item menunggu pemilik` : 'Lancar'}">
+                  <span class="infog-dot done"></span>
+                  <span class="infog-dot done"></span>
+                  <span class="infog-dot ${u.blockers.total ? 'wait' : 'done'}"></span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
       matrixEl.innerHTML = `
+        <div class="infog-stage-grid">
+          ${renderStageBox('1. Produk Utama & Monetisasi', 'badge-emerald', 'Live', stage1)}
+          ${renderStageBox('2. Mesin Konten & Traffic', 'badge-violet', 'Aktif Harian', stage2)}
+          ${renderStageBox('3. Jasa B2B & Toko Baru', 'badge-amber', 'Ekspansi', stage3)}
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1258,6 +1290,88 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
   /* ==================== MENU 5: KEPUTUSAN & ANTREAN ==================== */
 
+  function friendlyUnitName(gateId) {
+    const up = String(gateId || '').toUpperCase();
+    if (up.includes('IZZI')) return 'Izzistack';
+    if (up.includes('BITTYBE')) return 'Bittybe';
+    if (up.includes('YT') || up.includes('METRICOOL') || up.includes('FABLE')) return 'YouTube & Sosmed';
+    if (up.includes('CYBER') || up.includes('KEAMANAN')) return 'Keamanan & Server';
+    if (up.includes('DUITKU')) return 'Pembayaran PT CBA';
+    if (up.includes('PASANG') || up.includes('OTO')) return 'Otomasi & Server';
+    return 'Operasional';
+  }
+
+  function cleanJargon(text) {
+    return String(text || '')
+      .replace(/\[PENDING-[^\]]+\]/gi, '')
+      .replace(/[A-Z]:\\[^\s,);]+/g, 'dokumen internal tim')
+      .replace(/\/[\w./-]+\.(?:py|js|mjs|ts|md|json|bat|sh)\b/g, 'berkas sistem')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\bizin\s+OAuth\b/gi, 'izin akses akun')
+      .replace(/\bOAuth\b/gi, 'izin akses akun')
+      .replace(/\bwebhook\b/gi, 'notifikasi pembayaran otomatis')
+      .replace(/\bakun\s+merchant\b/gi, 'akun pembayaran bisnis')
+      .replace(/\bmerchant\b/gi, 'akun pembayaran bisnis')
+      .replace(/\bkredensial\b/gi, 'kunci akses')
+      .replace(/\benv\b/gi, 'pengaturan rahasia')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function humanizeGate(g) {
+    const rawTitle = String(g.title || '').trim();
+    const rawDesc = String(g.description || '').trim();
+    let headline = rawTitle;
+    let bodyText = rawDesc;
+
+    // Many papan.md items store "Judul: penjelasan panjang" inside title when there is no '|'
+    const colonIdx = rawTitle.indexOf(': ');
+    if (colonIdx > 10 && colonIdx < 110) {
+      headline = rawTitle.slice(0, colonIdx).trim();
+      const afterColon = rawTitle.slice(colonIdx + 2).trim();
+      bodyText = bodyText ? `${afterColon}. ${bodyText}` : afterColon;
+    }
+
+    headline = cleanJargon(headline).replace(/\.$/, '');
+    const cleaned = cleanJargon(bodyText);
+
+    // Extract numbered steps (1) ... (2) ... (3) ...
+    const stepMatches = [...cleaned.matchAll(/\(\d+\)\s*([^()]+?)(?=\s*\(\d+\)|$)/g)];
+    let introText = cleaned;
+    const steps = [];
+    if (stepMatches.length >= 2) {
+      const firstIdx = cleaned.indexOf(stepMatches[0][0]);
+      introText = cleaned.slice(0, firstIdx).replace(/\s*(Tindakan pemilik|Langkah|Caranya)\s*:?\s*$/i, '').trim();
+      stepMatches.forEach((m) => {
+        const s = m[1].trim().replace(/[.;]+$/, '');
+        if (s) steps.push(s);
+      });
+    }
+
+    // Split introText into comfortable readable paragraphs (around 1-2 sentences each)
+    const sentences = introText
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9])/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const paragraphs = [];
+    for (let i = 0; i < sentences.length; i += 2) {
+      paragraphs.push(sentences.slice(i, i + 2).join(' '));
+    }
+    if (!paragraphs.length && !steps.length) {
+      paragraphs.push('Tim sudah menyiapkan seluruh bagian teknisnya dan hanya menunggu keputusan Anda agar langkah berikutnya bisa langsung dijalankan.');
+    }
+
+    const rawTechnical = [g.id, g.title, g.description, g.detail].filter(Boolean).join('\n');
+    return {
+      headline,
+      unit: friendlyUnitName(g.id),
+      paragraphs,
+      steps,
+      rawTechnical,
+    };
+  }
+
   function renderGatesAndBoard(s) {
     const gates = s.approval_gates || [];
     const fKey = (STATE.gatesFilter || '').toUpperCase();
@@ -1280,26 +1394,40 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       if (!filteredGates.length) {
         gatesEl.innerHTML = '<p class="card-sub">Tidak ada item menunggu keputusan pemilik untuk filter ini.</p>';
       } else {
-        gatesEl.innerHTML = filteredGates.map((g) => `
-          <div class="gate-item">
-            <div class="gate-head">
-              <div>
-                <div class="gate-title">${escapeHtml(g.title)}</div>
-                <div class="card-sub">${escapeHtml(g.description || '')}</div>
+        gatesEl.innerHTML = filteredGates.map((g) => {
+          const h = humanizeGate(g);
+          return `
+            <div class="gate-item">
+              <div class="gate-head">
+                <div>
+                  <div class="gate-title">${escapeHtml(h.headline)}</div>
+                </div>
+                <span class="badge badge-amber">${escapeHtml(h.unit)}</span>
               </div>
-              <span class="badge badge-amber">${escapeHtml(g.id)}</span>
+              <div class="gate-human-body">
+                ${h.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+                ${h.steps.length ? `
+                  <p><strong>Yang perlu Anda lakukan:</strong></p>
+                  <ol class="gate-steps">
+                    ${h.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}
+                  </ol>
+                ` : ''}
+              </div>
+              <details class="gate-details">
+                <summary>Lihat catatan teknis tim (${escapeHtml(g.id)})</summary>
+                <div class="gate-detail">${escapeHtml(h.rawTechnical)}</div>
+              </details>
+              <div class="gate-actions">
+                <button class="btn btn-sm btn-emerald" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="approved" type="button">Setujui</button>
+                <button class="btn btn-sm btn-rose" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="rejected" type="button">Tolak</button>
+              </div>
+              <div class="gate-answer-row">
+                <input type="text" class="input input-sm" placeholder="Atau tulis jawaban langsung dengan bahasa Anda..." data-gate-input="${escapeHtml(g.id)}" aria-label="Jawaban untuk ${escapeHtml(g.id)}">
+                <button class="btn btn-sm btn-primary" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="answer" type="button">Kirim Jawaban</button>
+              </div>
             </div>
-            ${g.detail ? `<details class="gate-details"><summary>Lihat rincian lengkap</summary><div class="gate-detail">${escapeHtml(g.detail)}</div></details>` : ''}
-            <div class="gate-actions">
-              <button class="btn btn-sm btn-emerald" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="approved" type="button">Setujui</button>
-              <button class="btn btn-sm btn-rose" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="rejected" type="button">Tolak</button>
-            </div>
-            <div class="gate-answer-row">
-              <input type="text" class="input input-sm" placeholder="Atau tulis jawaban langsung untuk ${escapeHtml(g.id)}..." data-gate-input="${escapeHtml(g.id)}" aria-label="Jawaban untuk ${escapeHtml(g.id)}">
-              <button class="btn btn-sm btn-primary" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="answer" type="button">Kirim Jawaban</button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
 
