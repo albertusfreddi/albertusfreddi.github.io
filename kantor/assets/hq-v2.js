@@ -934,19 +934,28 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     const seenPostUrls = new Set(liveSubList.map((x) => x.post_url).filter(Boolean));
     const activeClips = [...liveSubList];
     for (const c of clips) {
-      const isUploadedAndSubmitted = Boolean(c.submitted_ok) && Boolean(c.post_url);
-      if (isUploadedAndSubmitted && !seenPostUrls.has(c.post_url)) {
+      // Tampilkan semua klip yang SUDAH ter-upload (punya post_url nyata), baik sudah submit maupun belum submit
+      if (c.post_url && !seenPostUrls.has(c.post_url)) {
         seenPostUrls.add(c.post_url);
         activeClips.push(c);
       }
     }
 
-    const filteredClips = activeClips;
+    const filteredClips = activeClips.filter((c) => {
+      const st = String(c.submit_status || '').toLowerCase();
+      if (STATE.clipFilter === 'submitted') return Boolean(c.submitted_ok);
+      if (STATE.clipFilter === 'pending') return !c.submitted_ok && !st.includes('lewat');
+      if (STATE.clipFilter === 'expired') return st.includes('lewat') || (!c.submitted_ok && st.includes('belum submit'));
+      return true;
+    });
     const activeViews = activeClips.reduce((acc, c) => acc + Number(c.views || 0), 0);
+    const ytUploaded = activeClips.filter((c) => String(c.platform || '').toUpperCase().includes('YOUTUBE')).length;
+    const ttUploaded = activeClips.filter((c) => String(c.platform || '').toUpperCase().includes('TIKTOK')).length;
+    const activeSubOk = activeClips.filter((c) => Boolean(c.submitted_ok)).length;
 
     const subLbl = $('clipper-table-sub');
     if (subLbl) {
-      subLbl.textContent = `Menampilkan ${filteredClips.length} klip yang sudah upload & submit · ${activeViews.toLocaleString('id-ID')} views · ${formatIdr(clp.est_idr_earned ?? 0)} ($${(clp.est_usd_earned ?? 0).toFixed(2)})`;
+      subLbl.textContent = `Menampilkan ${filteredClips.length} dari ${activeClips.length} klip ter-upload (${ytUploaded} YouTube · ${ttUploaded} TikTok · ${activeSubOk} sudah submit) · ${activeViews.toLocaleString('id-ID')} views · ${formatIdr(clp.est_idr_earned ?? 0)} ($${(clp.est_usd_earned ?? 0).toFixed(2)})`;
     }
 
     const tableEl = $('media-youtube-arsip');
