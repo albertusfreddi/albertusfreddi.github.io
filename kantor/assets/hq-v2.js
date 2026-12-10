@@ -747,6 +747,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
                       ${hq.paragraphs.slice(0, 2).map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
                       ${hq.steps.length ? `<ol class="gate-steps">${hq.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>` : ''}
                     </div>
+                    ${hq.paragraphs.length > 2 ? `
+                      <details class="gate-details" style="margin-top:6px;margin-bottom:0">
+                        <summary>Lihat lanjutan catatan antrean</summary>
+                        <div class="gate-detail">${hq.paragraphs.slice(2).map((p) => `<p style="margin:0 0 6px">${escapeHtml(p)}</p>`).join('')}</div>
+                      </details>
+                    ` : ''}
                   </div>
                 `;
               }).join('')}
@@ -1362,23 +1368,42 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       combined = combined ? `${combined} | ${extra}` : extra;
     }
 
-    // Strip leading [TAG] badges like [GRP-DUITKU-MERCHANT], [LANJUT-167-...]
-    const stripped = combined.replace(/^(?:\[[A-Z0-9_./ -]+\]\s*)+/i, '').trim();
+    // Strip leading [TAG] badges and any leading long parenthetical like "(perintah #167, ...): "
+    let stripped = combined.replace(/^(?:\[[A-Z0-9_./ -]+\]\s*)+/i, '').trim();
+    const leadingParenMatch = stripped.match(/^\(([^)]{15,})\)\s*:\s*([\s\S]+)$/);
+    if (leadingParenMatch) {
+      const tagNote = leadingParenMatch[1].trim();
+      const rest = leadingParenMatch[2].trim();
+      // Move long leading paren context into bodyText so headline stays short & clear
+      stripped = `${rest} (${tagNote})`;
+    }
 
     let headline = stripped;
     let bodyText = '';
 
     // 1. Prefer splitting on top-level ' | ' outside parentheses
     const pipeIdx = findSplitIndexOutsideParens(stripped, ' | ');
-    if (pipeIdx > 8) {
+    if (pipeIdx > 8 && pipeIdx < 240) {
       headline = stripped.slice(0, pipeIdx).trim();
       bodyText = stripped.slice(pipeIdx + 3).trim();
     } else {
-      // 2. Otherwise split on top-level ': ' up to 300 chars
+      // 2. Otherwise split on top-level ': ' up to 240 chars
       const colonIdx = findSplitIndexOutsideParens(stripped, ': ');
-      if (colonIdx > 10 && colonIdx < 300) {
+      if (colonIdx > 10 && colonIdx < 240) {
         headline = stripped.slice(0, colonIdx).trim();
         bodyText = stripped.slice(colonIdx + 2).trim();
+      } else {
+        // 3. Fallback: split at first sentence or semicolon if text is very long
+        const firstBreak = stripped.search(/[.;]\s+/);
+        if (firstBreak > 15 && firstBreak < 180) {
+          headline = stripped.slice(0, firstBreak).trim();
+          bodyText = stripped.slice(firstBreak + 1).trim();
+        } else if (stripped.length > 140) {
+          const cut = stripped.lastIndexOf(' ', 110);
+          const idx = cut > 30 ? cut : 110;
+          headline = stripped.slice(0, idx).trim() + '...';
+          bodyText = stripped;
+        }
       }
     }
 
@@ -1391,6 +1416,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     // Clean bodyText & strip remaining inline [TAG] markers outside headlines
     let cleaned = cleanJargon(bodyText)
       .replace(/\[[A-Z0-9_.-]{3,}\]/g, '')
+      .replace(/\s*\|\s*(?:Grup|Izzistack|Bittybe|Kiddosia|Media|ClipForge|Freelance)\s*$/i, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
 
@@ -1412,9 +1438,10 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       .replace(/\s*(?:Tindakan pemilik|Yang perlu Anda lakukan|Langkah(?:\s+pemilik)?|Caranya|Tugas)\s*:?\s*$/i, '')
       .trim();
 
-    // Force fresh paragraph breaks before key transition words
+    // Force fresh paragraph breaks before key transition words and long semicolons
     introText = introText
-      .replace(/\s+(Rekomendasi:|Catatan:|CATATAN PENUNDAAN|Opsi:|Dampak:|Agar\s+dapat|Pendaftaran\s+akun|Tambahan\s+dari)/g, '\n$1');
+      .replace(/\s+(Rekomendasi:|Catatan:|CATATAN PENUNDAAN|Opsi:|Dampak:|Tugas:|Untuk cadangan|Setelah pemilik|Perbaikan sementara|Agar\s+dapat|Pendaftaran\s+akun|Tambahan\s+dari)/g, '\n$1')
+      .replace(/;\s+(?=[a-zA-Z0-9])/g, '.\n');
 
     const paragraphs = [];
     introText.split('\n').forEach((chunk) => {
