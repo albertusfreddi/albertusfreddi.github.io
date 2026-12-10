@@ -4,21 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta name="description" content="PT CONNECT BASE ASIA — Executive Command Center, Lini Bisnis, YouTube Katolik Lumen Fidei, Sosmed & Clipping">
+  <meta name="description" content="PT CONNECT BASE ASIA: Dasbor Eksekutif, Peta 4 Pilar Lini Bisnis 3D, Auto-Clipper, Media Sosial, YouTube Studio, dan Agen AI">
   <meta name="cba-api-base" content="https://shepherd-cheaper-highways-probe.trycloudflare.com">
-  <title>PT CONNECT BASE ASIA — Executive Command Center</title>
+  <title>PT CONNECT BASE ASIA | Executive Command Center</title>
   <link rel="icon" type="image/png" href="assets/favicon-cba.png">
   <link rel="apple-touch-icon" href="assets/logo-cba.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/hq-v2.css">
-  <link rel="stylesheet" href="assets/workflow.css?v=20261210-scrollfix">
-  <link rel="stylesheet" href="assets/business-review.css?v=20261207-tiket">
-  <link rel="stylesheet" href="assets/founder-review.css?v=20261207-tiket">
-  <link rel="stylesheet" href="assets/life-compas-theme.css?v=20261207-cba3">
 </head>
-<body class="auth-locked theme-dark">
+<body class="auth-locked">
   <!-- Zero-Trust Auth Gate -->
   <div id="auth-security-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="auth-card">
@@ -61,145 +57,104 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Navigasi Kantor">
       <div class="sidebar-brand">
-        <button id="btn-collapse-sidebar" class="lc-rail-toggle" type="button" title="Lipat / Buka Sidebar" aria-label="Lipat Sidebar">
-          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><line x1="7.5" y1="3.5" x2="7.5" y2="16.5"/></svg>
-        </button>
-        <div class="lc-brand-text">
-          <div class="brand-title">PT CBA HQ</div>
+        <img src="assets/logo-cba.png" alt="Logo PT CBA">
+        <div>
+          <div class="brand-title">PT CONNECT BASE ASIA</div>
+          <div class="brand-sub">Executive HQ · Kadu, Banten</div>
         </div>
+      </div>
+
+      <div class="sidebar-status">
+        <span id="office-status-badge" class="badge badge-muted">Memuat...</span>
+        <span id="clock-wib" class="mono muted-xs">--:-- WIB</span>
       </div>
 
       <nav class="nav-rail" aria-label="Menu Utama">
         <button class="nav-btn active" data-tab="overview" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9.5L10 3.5l7 6V16.5a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9.5z"/></svg>
-          <span class="lc-nav-label">Beranda</span>
-        </button>
-        <button class="nav-btn" data-tab="board" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M7 10l2 2 4-4"/></svg>
-          <span class="lc-nav-label">Keputusan Anda</span>
-          <span id="lc-badge-tugas" class="lc-nav-badge"></span>
+          <span class="nav-dot"></span>
+          <span>Ringkasan Eksekutif</span>
         </button>
         <button class="nav-btn" data-tab="business" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5.5" width="14" height="10.5" rx="2"/><path d="M7.5 5.5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5"/></svg>
-          <span class="lc-nav-label">Lini Bisnis</span>
+          <span class="nav-dot"></span>
+          <span>Lini Bisnis (6 Unit)</span>
         </button>
-        <button class="nav-btn" data-tab="chat" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="14" height="9.5" rx="2.5"/><path d="M7 17l3-3h4"/><circle cx="7.5" cy="9.2" r="1" fill="currentColor"/><circle cx="12.5" cy="9.2" r="1" fill="currentColor"/></svg>
-          <span class="lc-nav-label">Ruang Kerja AI</span>
-        </button>
-
-        <div class="lc-nav-sep"></div>
-        <button class="nav-btn" data-tab="uang" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="15" height="10" rx="2"/><circle cx="10" cy="10" r="2"/></svg>
-          <span class="lc-nav-label">Keuangan &amp; Target</span>
+        <button class="nav-btn" data-tab="clipper" type="button">
+          <span class="nav-dot"></span>
+          <span>Auto-Clipper &amp; Portal</span>
         </button>
         <button class="nav-btn" data-tab="media" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M8.5 7.5l4.5 2.5-4.5 2.5V7.5z"/></svg>
-          <span class="lc-nav-label">Media &amp; Konten</span>
+          <span class="nav-dot"></span>
+          <span>Media, Berita &amp; YouTube</span>
         </button>
-        <button class="nav-btn" data-tab="catatan" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3.5h8l3 3V16.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><path d="M7 9h6M7 12.5h4"/></svg>
-          <span class="lc-nav-label">Catatan &amp; Review</span>
+        <button class="nav-btn" data-tab="board" type="button">
+          <span class="nav-dot"></span>
+          <span>Keputusan &amp; Antrean</span>
+        </button>
+        <button class="nav-btn" data-tab="org" type="button">
+          <span class="nav-dot"></span>
+          <span>Organisasi AI &amp; Model</span>
         </button>
       </nav>
 
-      <div class="sidebar-foot lc-sidebar-foot">
-        <button id="btn-theme" class="nav-btn lc-foot-link" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></svg>
-          <span class="lc-nav-label">Tema terang</span>
-        </button>
-        <button class="nav-btn lc-foot-link" data-tab="setelan" type="button">
-          <svg class="lc-ico" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="7" r="3"/><path d="M4.5 16.5c.8-2.7 3-4 5.5-4s4.7 1.3 5.5 4"/></svg>
-          <span class="lc-nav-label">Setelan &amp; backup</span>
-        </button>
-        <button id="btn-logout" hidden type="button"><span id="user-pill">CEO</span></button>
+      <div class="sidebar-foot">
+        <div class="user-card">
+          <span class="muted-xs">Masuk sebagai</span>
+          <strong id="user-pill">CEO</strong>
+        </div>
+        <div class="sidebar-actions">
+          <button id="btn-theme" class="btn btn-sm" type="button">Tema Gelap/Terang</button>
+          <button id="btn-logout" class="btn btn-sm btn-rose" type="button">Keluar</button>
+        </div>
       </div>
     </aside>
 
     <div class="workspace">
-      <header class="topbar lc-topbar">
+      <header class="topbar">
         <div class="topbar-left">
-          <h2 id="page-title" class="page-title">Beranda</h2>
-          <p id="page-subtitle" class="page-subtitle" hidden></p>
+          <h2 id="page-title" class="page-title">Ringkasan Eksekutif</h2>
+          <p id="page-subtitle" class="page-subtitle">Pantauan terpisah per kategori usaha PT CBA, Auto-Clipper, Media, dan Agen AI</p>
         </div>
-        <form id="lc-quick-form" class="lc-quickbar">
-          <span class="lc-qb-pills">
-            <button type="button" class="is-on" data-qb-mode="perintah">Perintah Agen</button>
-            <button type="button" data-qb-mode="catatan">Catatan</button>
-            <button type="button" data-qb-mode="target">Target</button>
-          </span>
-          <input id="lc-qb-input" class="lc-qb-input" type="text" placeholder="Tulis perintah langsung ke agen / HQ PT CBA…">
-          <button class="btn btn-primary lc-qb-btn" type="submit">Kirim</button>
-        </form>
-        <div class="topbar-actions lc-mini-actions">
-          <button id="btn-refresh" class="lc-ico-btn" type="button" title="Segarkan Data" aria-label="Segarkan Data">↻</button>
-          <button id="btn-cycle" class="lc-ico-btn" type="button" title="Picu Siklus Kantor" aria-label="Picu Siklus Kantor">▶</button>
-          <button id="btn-toggle-office" class="lc-ico-btn" type="button" title="Jeda / Lanjut Kantor" aria-label="Jeda atau Lanjut">⏯</button>
+        <div class="topbar-actions">
+          <button id="btn-refresh" class="btn" type="button">Segarkan Data</button>
+          <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus Kantor</button>
+          <button id="btn-toggle-office" class="btn" type="button">Jeda / Lanjut</button>
         </div>
       </header>
 
       <main class="container">
-        <!-- Panel 1: Beranda (1:1 Life Compas + Ringkasan Eksekutif CBA utuh di bawah) -->
+        <!-- Panel 1: Ringkasan Eksekutif -->
         <section id="panel-overview" class="view-panel active">
-          <div class="lc-hero">
-            <div class="lc-hero-mark" aria-hidden="true">✳</div>
-            <div class="lc-hero-copy">
-              <h1 id="lc-greeting" class="lc-greeting">Sore, CEO. Semua agen siap jalan.</h1>
-              <p class="lc-date-line"><span id="lc-date-line">PT Connect Base Asia</span> · <span id="office-status-badge" class="lc-status-inline">Aktif</span> · <span id="clock-wib" class="mono">--:-- WIB</span></p>
-            </div>
-            <div class="lc-hero-art" aria-hidden="true">☕</div>
-          </div>
-
-          <div id="lc-home-kpis" class="lc-kpi-4"></div>
-
-          <div class="lc-bento-3">
-            <div class="card lc-bento-card">
-              <div class="lc-bento-head">
-                <strong>Keputusan Terpenting <span id="lc-today-count" class="lc-cnt">0</span></strong>
-                <button type="button" class="lc-arrow" data-jump-tab="board" title="Buka Keputusan Anda">→</button>
-              </div>
-              <div id="lc-today-tasks" class="lc-task-list"></div>
-            </div>
-
-            <div class="card lc-bento-card">
-              <div class="lc-bento-head">
-                <strong>8 Lini Bisnis PT CBA</strong>
-                <button type="button" class="lc-arrow" data-jump-tab="business" title="Buka Lini Bisnis">→</button>
-              </div>
-              <div id="lc-units-pulse" class="cba-pulse-list"></div>
-            </div>
-
-            <div class="card lc-bento-card">
-              <div class="lc-bento-head">
-                <strong>Aktivitas Kantor &amp; Agen <span id="lc-ideas-count" class="lc-cnt">0</span></strong>
-                <button type="button" class="lc-arrow" data-jump-tab="chat" title="Buka Ruang Kerja AI">→</button>
-              </div>
-              <div id="lc-home-ideas" class="lc-ideas-list"></div>
-            </div>
-          </div>
-
-          <div class="lc-bento-4">
-            <button type="button" class="card lc-quick-tile" data-jump-tab="board"><strong>Keputusan Anda</strong><span>→</span></button>
-            <button type="button" class="card lc-quick-tile" data-jump-tab="business"><strong>Lini Bisnis (8 Unit)</strong><span>→</span></button>
-            <button type="button" class="card lc-quick-tile" data-jump-tab="chat"><strong>Ruang Kerja AI (45 Agen)</strong><span>→</span></button>
-            <button type="button" class="card lc-quick-tile" data-jump-tab="uang"><strong>Keuangan &amp; Target</strong><span>→</span></button>
-          </div>
-
-          <!-- Ringkasan Eksekutif PT CBA tetap utuh di bawah -->
           <div id="kpi-strip" class="kpi-grid"></div>
-          <form id="form-command" class="card cmd-card" style="padding:14px 16px;margin-bottom:16px">
-            <div class="cmd-bar">
-              <input id="cmd-input" class="input" type="text" placeholder="Kirim perintah langsung ke HQ / Paperclip…">
-              <button class="btn btn-primary" type="submit">Kirim ke HQ</button>
+
+          <div class="card cmd-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Perintah Cepat ke Kantor</div>
+                <div class="card-sub">Pilih tujuan divisi. Paperclip memberi nomor tiket, antrean lokal HQ memberi nomor perintah.</div>
+              </div>
             </div>
-          </form>
+            <form id="form-command" class="cmd-bar">
+              <select id="cmd-target" class="input input-sm" aria-label="Tujuan perintah">
+                <option value="holding">CBA-CEO · Paperclip</option>
+                <option value="izzistack">Izzistack · Paperclip</option>
+                <option value="bittybe">Bittybe · Paperclip</option>
+                <option value="kiddosia">Kiddosia · Paperclip</option>
+                <option value="digital">Digital &amp; Freelance · Paperclip</option>
+                <option value="media">Media &amp; YouTube · Paperclip</option>
+                <option value="local">COO Grup · Antrean lokal HQ</option>
+              </select>
+              <input id="cmd-input" class="input" type="text" required aria-label="Isi perintah" placeholder="Contoh: Periksa status Izzistack dan sertakan bukti.">
+              <button class="btn btn-primary" type="submit">Kirim Perintah</button>
+            </form>
+            <p id="cmd-result" role="status" aria-live="polite" hidden></p>
+          </div>
 
           <div class="grid-2">
             <div class="card">
               <div class="card-head">
                 <div>
-                  <div class="card-title">Infografis Portofolio &amp; Skala Lini</div>
-                  <div class="card-sub">Distribusi metrik aktif lintas unit usaha PT CBA</div>
+                  <div class="card-title">Infografis Arus Bisnis &amp; Monetisasi PT CBA</div>
+                  <div class="card-sub">Bagaimana traffic media, produk SaaS/App, dan Auto-Clipper terpisah serta menghasilkan nilai</div>
                 </div>
               </div>
               <div id="infographic-portfolio"></div>
@@ -208,8 +163,8 @@
             <div class="card">
               <div class="card-head">
                 <div>
-                  <div class="card-title">Kesehatan Layanan &amp; Tugas Terjadwal</div>
-                  <div class="card-sub">Status real-time proses latar belakang &amp; otomasi</div>
+                  <div class="card-title">Kesehatan Otomasi &amp; Layanan</div>
+                  <div class="card-sub">Dikelompokkan antara jadwal konten harian, sistem HQ, dan produk produksi</div>
                 </div>
               </div>
               <div id="infographic-tasks"></div>
@@ -218,106 +173,238 @@
 
           <div class="card">
             <div class="card-head">
-              <div>
-                <div class="card-title">Ringkasan Ekosistem Media (YouTube Katolik, Sosmed &amp; Clipping)</div>
-                <div class="card-sub">Klik tab <strong>Media &amp; Konten</strong> untuk detail episode, karakter, dan filter jadwal</div>
-              </div>
+              <div class="card-title">Aktivitas Kantor Terbaru (Live)</div>
             </div>
-            <div id="overview-media-strip" class="media-mini-grid"></div>
+            <div id="recent-actions-list"></div>
           </div>
         </section>
 
-        <!-- Panel Ruang Kerja AI: Live Paperclip Chat + Kanban + 45 Agen & Routing Model -->
-        <section id="panel-chat" class="view-panel">
-          <div class="cba-role-strip">
-            <div>
-              <strong>Ruang Kerja Live 45 Agen AI (Paperclip)</strong>
-              <p>Untuk memantau target &amp; keputusan per perusahaan, buka <strong>Lini Bisnis</strong>. Di sini Anda melihat percakapan real-time antar agen Codex/AGY, papan tiket Kanban, serta status 45 agen &amp; routing model lokal.</p>
-            </div>
-            <div class="cba-subtabs" data-subtab-group="ai">
-              <button type="button" class="lc-pill is-on" data-subtab="live">Diskusi Live &amp; Kanban</button>
-              <button type="button" class="lc-pill" data-subtab="org">45 Agen &amp; Routing Model</button>
-            </div>
-          </div>
-
-          <div data-subpanel-group="ai" data-subpanel="live">
-            <div id="paperclip-chat-root" class="office-workflow"></div>
-          </div>
-
-          <div data-subpanel-group="ai" data-subpanel="org" hidden>
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-head"><div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div></div>
-                <div id="org-paperclip"></div>
-              </div>
-              <div class="card">
-                <div class="card-head"><div class="card-title">Routing Model &amp; Kuota Lokal</div></div>
-                <div id="org-model"></div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
-              <div id="org-agents"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Panel Catatan & Review (Gabungan Catatan 3-Kolom, Review Mingguan & Kalender) -->
-        <section id="panel-catatan" class="view-panel">
-          <div class="cba-subtabs" data-subtab-group="notes" style="margin-bottom:14px">
-            <button type="button" class="lc-pill is-on" data-subtab="notes">Catatan &amp; Ide PT CBA</button>
-            <button type="button" class="lc-pill" data-subtab="review">Review Mingguan</button>
-            <button type="button" class="lc-pill" data-subtab="cal">Kalender</button>
-          </div>
-          <div data-subpanel-group="notes" data-subpanel="notes"><div id="lc-notes-root"></div></div>
-          <div data-subpanel-group="notes" data-subpanel="review" hidden><div id="lc-review-root"></div></div>
-          <div data-subpanel-group="notes" data-subpanel="cal" hidden><div id="lc-calendar-full"></div></div>
-        </section>
-
-        <section id="panel-uang" class="view-panel">
-          <div class="card" style="margin-bottom:16px">
+        <!-- Panel 2: Lini Bisnis (Kampus 3D + Pemilih 6 Lini + Bedah Detail) -->
+        <section id="panel-business" class="view-panel">
+          <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Anggaran &amp; Pengeluaran Riil (/api/anggaran)</div>
-                <div class="card-sub">Zero Paid API Policy — 100% perkakas lokal gratis</div>
+                <div class="card-title">Peta 6 Lini Bisnis Mandiri PT Connect Base Asia</div>
+                <div class="card-sub">Pilih satu lini pada menara 3D atau daftar di samping untuk membedah metrik, sub-unit, dan hambatan tanpa campur aduk</div>
+              </div>
+              <button id="btn-biz-show-all" class="btn btn-sm" type="button">Lihat Ringkasan 6 Lini</button>
+            </div>
+            <div class="biz-master-grid">
+              <div id="biz-3d-stage" class="viz3d-stage" aria-label="Visualisasi 3D Kampus 6 Lini Bisnis PT CBA"></div>
+              <div id="biz-selector-list" class="biz-selector-list" role="listbox" aria-label="Daftar 6 Lini Bisnis"></div>
+            </div>
+          </div>
+
+          <div id="business-cards"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Infografis Matriks Perbandingan Nyata (6 Lini)</div>
+                <div class="card-sub">Perbandingan jujur status produksi, aset aktif, pendapatan/views, dan item yang menunggu keputusan Anda</div>
+              </div>
+            </div>
+            <div id="biz-infographic-readiness"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Anggaran &amp; Kebijakan Zero Paid API (/api/anggaran)</div>
+                <div class="card-sub">Seluruh produksi konten, clipping, dan visualisasi berjalan dengan perkakas lokal gratis</div>
               </div>
             </div>
             <div id="budget-summary"></div>
           </div>
-          <div id="lc-money-root"></div>
         </section>
-        <section id="panel-setelan" class="view-panel"><div id="lc-backup-root"></div></section>
-        <div id="recent-actions-list" hidden></div>
 
-        <!-- Panel 2: Keputusan Anda & Antrean Tugas -->
-        <section id="panel-board" class="view-panel">
-          <div class="card" style="margin-bottom:16px">
+        <!-- Panel 3: Auto-Clipper & Portal (Khusus ClipForge AI, Terpisah Total) -->
+        <section id="panel-clipper" class="view-panel">
+          <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Menunggu Izin &amp; Jawaban Anda</div>
-                <div class="card-sub">Setiap item sudah dipecah per paragraf &amp; poin. Anda bisa langsung menyetujui, menunda, atau menulis arahan sendiri untuk tim AI.</div>
+                <div class="card-title">Infografis Funnel &amp; Estimasi Pendapatan ClipForge AI</div>
+                <div class="card-sub">Alur lengkap dari render MP4, upload Buffer anti-duplikat (TikTok vs YT Shorts), submit ke portal, hingga views nyata</div>
               </div>
+              <button id="btn-clipper-sync-now" class="btn btn-primary" type="button">Cek &amp; Submit Klip Sekarang</button>
             </div>
-            <div id="gates-filter-bar" class="lc-pills"></div>
-            <div id="gates-list" class="cba-dec-stack"></div>
+            <div id="clipper-funnel-svg"></div>
           </div>
 
-          <div class="card" style="margin-bottom:16px">
+          <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Daftar Tugas Berjalan per Lini Bisnis</div>
-                <div class="card-sub">Dikelompokkan per perusahaan agar mudah dipindai tanpa 1 paragraf padat</div>
+                <div class="card-title">Koneksi 6 Website Portal Clipper (Global &amp; Indonesia)</div>
+                <div class="card-sub">Status sesi login terpisah dari akun media sosial biasa</div>
+              </div>
+            </div>
+            <div id="clipper-portals-grid" class="media-mini-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Tracker Klip Selesai, Upload, Website Campaign, Analitik &amp; Submit</div>
+                <div class="card-sub" id="clipper-table-sub">Memuat daftar klip...</div>
+              </div>
+              <div id="clipper-filter-bar" class="pillar-filter-bar" style="margin-top:0">
+                <button class="pill-btn active" data-clip-filter="all" type="button">Semua</button>
+                <button class="pill-btn" data-clip-filter="submitted" type="button">Sudah Submit</button>
+                <button class="pill-btn" data-clip-filter="pending" type="button">Terjadwal / Siap Upload</button>
+                <button class="pill-btn" data-clip-filter="expired" type="button">Lewat 30m</button>
+              </div>
+            </div>
+            <div id="media-youtube-arsip"></div>
+          </div>
+        </section>
+
+        <!-- Panel 4: Media, Berita & YouTube Studio -->
+        <section id="panel-media" class="view-panel">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Infografis Kapasitas Produksi Media &amp; YouTube</div>
+                <div class="card-sub">Perbandingan terukur antar akun sosmed harian dan tiga kanal YouTube PT CBA</div>
+              </div>
+            </div>
+            <div id="media-svg-bars"></div>
+            <div id="media-subtabs" class="pillar-filter-bar" role="tablist" aria-label="Sub kategori media" style="margin-top:14px">
+              <button class="pill-btn active" data-media-sub="all" type="button">Semua Bagian</button>
+              <button class="pill-btn" data-media-sub="sosmed" type="button">8 Akun Sosmed &amp; Jadwal</button>
+              <button class="pill-btn" data-media-sub="katolik" type="button">YouTube Lumen Fidei</button>
+              <button class="pill-btn" data-media-sub="kids" type="button">Kids Music Roblox</button>
+              <button class="pill-btn" data-media-sub="blog" type="button">Artikel &amp; SEO Blog</button>
+            </div>
+          </div>
+
+          <div class="media-group" data-media-group="sosmed">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Akun Media Sosial &amp; Spesialisasi Konten (8 Akun)</div>
+                  <div class="card-sub">Pemisahan tema: Berita 5W+1H, BizDev/Militer, Fakta Unik, Katekese, Brand Funnel, dan Clipping</div>
+                </div>
+              </div>
+              <div id="media-accounts-grid" class="accounts-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Jadwal &amp; Antrean Konten Media Sosial</div>
+                  <div class="card-sub" id="sosmed-count-sub">Memuat jadwal...</div>
+                </div>
+                <div class="filter-bar">
+                  <select id="filter-sosmed-akun" class="input input-sm" aria-label="Filter Akun">
+                    <option value="">Semua Akun</option>
+                  </select>
+                  <select id="filter-sosmed-platform" class="input input-sm" aria-label="Filter Platform">
+                    <option value="">Semua Platform</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="threads">Threads</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="linkedin">LinkedIn</option>
+                  </select>
+                </div>
+              </div>
+              <div id="media-sosmed"></div>
+            </div>
+          </div>
+
+          <div class="media-group" data-media-group="katolik">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">YouTube Katolik: Lumen Fidei (Kisah Iman Katolik)</div>
+                  <div class="card-sub" id="yt-katolik-sub">Memuat data seri Katolik...</div>
+                </div>
+                <span id="yt-katolik-badge" class="badge badge-primary">3 Musim</span>
+              </div>
+              <div id="media-youtube-katolik"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Galeri Karakter &amp; Alur Produksi Lumen Fidei</div>
+                  <div class="card-sub">Referensi karakter 3D konsisten untuk produksi episode</div>
+                </div>
+              </div>
+              <div id="media-youtube-karakter"></div>
+            </div>
+          </div>
+
+          <div class="media-group" data-media-group="kids">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">YouTube Kids Music Roblox (@BloxTunesID &amp; @BloxTunesKids)</div>
+                  <div class="card-sub" id="yt-kids-sub">Musik anak-anak Suno + visual Roblox 1:1 (terpisah dari katalog mainan Kiddosia D2C)</div>
+                </div>
+                <span id="yt-kids-badge" class="badge badge-amber">Aturan Baku: Credit Lock</span>
+              </div>
+              <div id="media-kids-music"></div>
+            </div>
+          </div>
+
+          <div class="media-group" data-media-group="blog">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Artikel &amp; SEO Blog Lintas Merek + Arsip Lost Ledger</div>
+                  <div class="card-sub">Daftar artikel terbit, draf per merek, dan arsip storyboard video panjang lama</div>
+                </div>
+              </div>
+              <div id="media-blog"></div>
+              <div id="media-lost-ledger-note" style="margin-top:12px"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 5: Keputusan & Antrean -->
+        <section id="panel-board" class="view-panel">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Menunggu Persetujuan Pemilik (Approval Gates)</div>
+                <div class="card-sub" id="gates-summary-sub">Keputusan strategis, deploy produksi, dan kredensial</div>
+              </div>
+              <select id="filter-gates-unit" class="input input-sm" aria-label="Filter Lini Approval Gates">
+                <option value="">Semua Lini</option>
+                <option value="GRP">Grup &amp; Legal/Merchant</option>
+                <option value="IZZI">Izzistack</option>
+                <option value="BTB">Bittybe</option>
+                <option value="KID">Kiddosia</option>
+                <option value="FRL">Freelance</option>
+                <option value="YT">YouTube &amp; Sosmed</option>
+                <option value="CYBER">Keamanan / Model</option>
+              </select>
+            </div>
+            <div id="gates-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Papan Antrean Kerja per Lini</div>
+                <div class="card-sub">Tugas aktif dan selesai dari papan kantor</div>
               </div>
               <div class="btn-group">
                 <button id="filter-queue-open" class="btn btn-sm active" type="button">Hanya Terbuka</button>
                 <button id="filter-queue-all" class="btn btn-sm" type="button">Semua</button>
               </div>
             </div>
-            <div id="board-queue-cards" class="cba-q-wrap"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Status</th><th>Lini</th><th>Tugas</th></tr></thead>
+                <tbody id="board-queue-body"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="card">
-            <div class="card-head"><div class="card-title">Riwayat Perintah Langsung Anda (/api/queue)</div></div>
+            <div class="card-head"><div class="card-title">Antrean Perintah Langsung (/api/queue)</div></div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>ID</th><th>Status</th><th>Perintah</th></tr></thead>
@@ -327,86 +414,21 @@
           </div>
         </section>
 
-        <!-- Panel 3: Lini Bisnis -->
-        <section id="panel-business" class="view-panel">
-          <div id="business-cards" class="business-review"></div>
-        </section>
-
-        <!-- Panel 4: YouTube Katolik, Sosmed & Clipping -->
-        <section id="panel-media" class="view-panel">
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">YouTube Katolik — Lumen Fidei: Kisah Iman Katolik</div>
-                <div class="card-sub" id="yt-katolik-sub">Memuat data seri Katolik...</div>
-              </div>
-              <span id="yt-katolik-badge" class="badge badge-primary">3 Musim</span>
-            </div>
-            <div id="media-youtube-katolik"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">Galeri Karakter &amp; Alur Produksi Lumen Fidei</div>
-                <div class="card-sub">Referensi karakter 3D konsisten untuk Google Flow + Veo</div>
-              </div>
-            </div>
-            <div id="media-youtube-karakter"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">Akun Media Sosial &amp; Kanal Clipping (ID + EN)</div>
-                <div class="card-sub">Status koneksi, PIC, serta kandidat akun lemah untuk dialihkan ke Clipping</div>
-              </div>
-            </div>
-            <div id="media-accounts-grid" class="accounts-grid"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div class="card-title">Jadwal &amp; Antrean Konten Media Sosial</div>
-                <div class="card-sub" id="sosmed-count-sub">Memuat jadwal...</div>
-              </div>
-              <div class="filter-bar">
-                <select id="filter-sosmed-akun" class="input input-sm" aria-label="Filter Akun">
-                  <option value="">Semua Akun</option>
-                </select>
-                <select id="filter-sosmed-platform" class="input input-sm" aria-label="Filter Platform">
-                  <option value="">Semua Platform</option>
-                  <option value="tiktok">TikTok</option>
-                  <option value="instagram">Instagram</option>
-                  <option value="threads">Threads</option>
-                  <option value="youtube">YouTube</option>
-                  <option value="linkedin">LinkedIn</option>
-                </select>
-              </div>
-            </div>
-            <div id="media-sosmed"></div>
-          </div>
-
+        <!-- Panel 6: Organisasi AI & Keamanan -->
+        <section id="panel-org" class="view-panel">
           <div class="grid-2">
             <div class="card">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">Pipeline Clipping Gratis (Lokal) &amp; Arsip YouTube</div>
-                  <div class="card-sub">Alat clipping gratis lokal + catatan kanal lama (The Lost Ledger)</div>
-                </div>
-              </div>
-              <div id="media-youtube-arsip"></div>
+              <div class="card-head"><div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div></div>
+              <div id="org-paperclip"></div>
             </div>
             <div class="card">
-              <div class="card-head">
-                <div>
-                  <div class="card-title">Artikel &amp; SEO Blog</div>
-                  <div class="card-sub">Daftar artikel terbit &amp; draf per merek</div>
-                </div>
-              </div>
-              <div id="media-blog"></div>
+              <div class="card-head"><div class="card-title">Routing Model &amp; Kuota Lokal</div></div>
+              <div id="org-model"></div>
             </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
+            <div id="org-agents"></div>
           </div>
         </section>
       </main>
@@ -428,39 +450,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="assets/cba-humanizer.js?v=20261207-cba3" defer></script>
-  <script src="assets/founder-review.js?v=20261207-rekap" defer></script>
-  <button id="lc-fab-agent" class="lc-fab" type="button" title="Buka Ruang Kerja AI Paperclip" aria-label="Buka Ruang Kerja AI Paperclip">✳</button>
-  <script src="assets/workflow.js?v=20261210-scrollfix" defer></script>
-  <script src="assets/life-compas-app.js?v=20261207-cba3" defer></script>
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      const shell = document.querySelector('.app-shell');
-      document.getElementById('btn-collapse-sidebar')?.addEventListener('click', () => shell?.classList.toggle('is-collapsed'));
-      const openTab = (t) => document.querySelector(`.nav-btn[data-tab="${t}"]`)?.click();
-      document.getElementById('lc-fab-agent')?.addEventListener('click', () => openTab('chat'));
-      document.querySelectorAll('[data-jump-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.jumpTab)));
-
-      const now = new Date();
-      const hr = Number(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta', hour: '2-digit', hour12: false }));
-      const sapa = hr < 11 ? 'Pagi' : hr < 15 ? 'Siang' : hr < 18 ? 'Sore' : 'Malam';
-      const g = document.getElementById('lc-greeting');
-      if (g) g.textContent = `${sapa}, CEO. Semua agen PT CBA siap jalan.`;
-      const d = document.getElementById('lc-date-line');
-      if (d) d.textContent = now.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-      const tb = document.getElementById('btn-theme');
-      const syncThemeLabel = () => {
-        const lbl = tb?.querySelector('.lc-nav-label');
-        if (lbl) lbl.textContent = document.body.classList.contains('theme-dark') ? 'Tema terang' : 'Tema gelap';
-      };
-      syncThemeLabel();
-      tb?.addEventListener('click', () => setTimeout(syncThemeLabel, 0));
-    });
-  </script>
-  <script src="assets/ticket-discussion.js?v=20261207-workflow" defer></script>
-  <script src="assets/executive-desk.js?v=20261207-workflow" defer></script>
-  <script src="assets/business-review.js?v=20261207-cba3" defer></script>
-  <script src="assets/hq-v2.js?v=20261207-cba3" defer></script>
+  <script type="module" src="assets/hq-v2.js"></script>
 </body>
 </html>

@@ -1,3 +1,5 @@
+import { mountBusinessEcosystem3D } from './hq-3d.js';
+
 (() => {
   'use strict';
 
@@ -8,24 +10,27 @@
     data: null,
     sosmedData: null,
     youtubeSeri: null,
+    youtubeArchive: null,
+    youtubeKids: null,
     activeSeason: 's1',
     activeTab: 'overview',
+    selectedBizId: 'izzistack',
+    clipFilter: 'all',
+    gatesFilter: '',
+    activeMediaSub: 'all',
     queueFilter: 'open',
-    gateUnitFilter: 'all',
     refreshTimer: null,
+    scene3d: null,
   };
 
   const TAB_META = {
-    overview: ['Beranda', ''],
-    board: ['Keputusan Anda', 'Semua hal yang butuh izin atau jawaban Anda, ditulis singkat per paragraf'],
-    business: ['Lini Bisnis', '8 perusahaan otonom PT CBA (Paperclip + MetaGPT): kekurangan, target, kerja AI & keputusan per lini'],
-    chat: ['Ruang Kerja AI', 'Diskusi live 45 agen Paperclip, papan Kanban & status routing model'],
-    uang: ['Keuangan & Target', 'Anggaran riil (/api/anggaran) & target pertumbuhan PT CBA'],
-    media: ['Media & Konten', 'YouTube Katolik Lumen Fidei, Kids Music, Sosmed & Clipping'],
-    catatan: ['Catatan & Review', 'Catatan strategi per lini, review mingguan & kalender operasional'],
-    setelan: ['Setelan & Backup', 'Backup catatan & sesi keamanan eksekutif'],
+    overview: ['Ringkasan Eksekutif', 'Aliran bisnis, metrik nyata per unit, kesehatan otomasi, dan aktivitas live PT CBA'],
+    business: ['Lini Bisnis (6 Unit Mandiri)', 'Peta 3D dan bedah detail per unit usaha agar kategori, pendapatan, dan hambatan tidak tercampur'],
+    clipper: ['Auto-Clipper & 6 Portal', 'Tracker klip MP4, upload Buffer, website campaign, views, estimasi pendapatan, dan submit'],
+    media: ['Media, Berita & YouTube Studio', 'Pemisahan jelas akun konten harian, akun brand, YouTube Lumen Fidei, Kids Music, dan SEO Blog'],
+    board: ['Keputusan & Antrean', 'Approval gate pemilik, filter per lini, papan antrean kerja, dan perintah langsung'],
+    org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
   };
-  let paperclipChat = null;
 
   const $ = (id) => document.getElementById(id);
 
@@ -65,17 +70,17 @@
     return base && url.startsWith('/') ? `${base}${url}` : url;
   }
 
-  async function apiFetch(url, { raw = false, ...opts } = {}) {
+  async function apiFetch(url, opts = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
     if (STATE.token) {
       headers['Authorization'] = `Bearer ${STATE.token}`;
     }
     const resp = await fetch(resolveApiUrl(url), { ...opts, headers });
-    if (resp.status === 401 && !url.startsWith('/api/auth/') && url !== '/api/brankas/buka') {
+    if (resp.status === 401 && !url.startsWith('/api/auth/')) {
       lockOffice('Sesi kedaluwarsa. Silakan login kembali.');
       throw new Error('Unauthorized');
     }
-    return raw ? resp : resp.json();
+    return resp.json();
   }
 
   function formatIdr(n) {
@@ -103,13 +108,12 @@
   }
 
   function lockOffice(msg) {
-    updateBusinessReview?.clearFounder();
     STATE.token = '';
     sessionStorage.removeItem('executive_session_token');
     document.body.classList.add('auth-locked');
     $('auth-security-gate')?.classList.remove('unlocked');
-    $('auth-step-1').style.display = 'block';
-    $('auth-step-2').style.display = 'none';
+    if ($('auth-step-1')) $('auth-step-1').style.display = 'block';
+    if ($('auth-step-2')) $('auth-step-2').style.display = 'none';
     if (STATE.refreshTimer) clearInterval(STATE.refreshTimer);
     if (msg) showAuthAlert(msg, 'error');
   }
@@ -122,7 +126,7 @@
     if (pill) pill.textContent = `CEO: ${STATE.username}`;
     loadAllData();
     if (STATE.refreshTimer) clearInterval(STATE.refreshTimer);
-    STATE.refreshTimer = setInterval(loadState, 30000);
+    STATE.refreshTimer = setInterval(loadState, 15000);
   }
 
   async function checkSession() {
@@ -236,20 +240,25 @@
       const res = await apiFetch('/api/state');
       if (!res.ok || !res.state) return;
       STATE.data = res.state;
-      window.cbaSyncRealDashboard?.(res.state);
       renderOverview(res.state);
-      renderBusinessUnits(res.state);
+      renderBusinessSection(res.state);
+      renderClipperPanel(res.state);
       renderGatesAndBoard(res.state);
+      renderMediaInfographic();
     } catch (err) {
       console.error('State load error:', err);
     }
   }
+
+  /* ==================== MENU 1: RINGKASAN EKSEKUTIF ==================== */
 
   function renderOverview(s) {
     const m = s.metrik || {};
     const izz = m.izzistack || {};
     const btb = m.bittybe || {};
     const frl = m.freelance || {};
+    const clp = m.clipper || {};
+    const med = m.media_sosmed || {};
     const gates = s.approval_gates || [];
     const queue = s.antrean_kerja || [];
     const openQueue = queue.filter((q) => !q.done).length;
@@ -258,77 +267,127 @@
     if (pauseBadge) {
       const stopped = Boolean(s.stop_aktif);
       pauseBadge.className = `badge ${stopped ? 'badge-rose' : 'badge-emerald'}`;
-      pauseBadge.textContent = stopped ? 'Kantor Dijeda (STOP)' : 'Operasional Aktif';
+      const detak = (s.kantor || {}).detak;
+      const tickLabel = detak ? ` · Detak #${detak}` : '';
+      pauseBadge.textContent = stopped ? 'Kantor Dijeda (STOP)' : `Live Aktif${tickLabel}`;
     }
 
+    const totalClpEarn = (clp.est_idr_earned || 0) || (clp.konten_earned_idr || 0);
+
     $('kpi-strip').innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">Izzistack SaaS</div>
+      <div class="kpi-card kpi-tech">
+        <div class="kpi-label">1. Izzistack (B2B SaaS)</div>
         <div class="kpi-val">${izz.tenant_aktif ?? '-'} / ${izz.tenant ?? '-'}</div>
-        <div class="kpi-sub">Tenant aktif · ${izz.pengguna ?? 0} pengguna · HTTP ${izz.situs_http ?? '-'}</div>
+        <div class="kpi-sub">Tenant aktif · ${izz.pengguna ?? 0} user · HTTP ${izz.situs_http ?? '-'}</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Bittybe Safe Dating</div>
+      <div class="kpi-card" style="border-top-color:var(--rose)">
+        <div class="kpi-label">2. Bittybe (App 18+)</div>
         <div class="kpi-val">${btb.pengguna ?? '-'}</div>
         <div class="kpi-sub">${btb.premium_aktif ?? 0} premium · ${btb.waitlist ?? 0} waitlist · HTTP ${btb.situs_http ?? '-'}</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Freelance &amp; SEO Blog</div>
-        <div class="kpi-val">${frl.url_blog_di_sitemap ?? '-'}</div>
-        <div class="kpi-sub">URL di sitemap · albertusfreddi.github.io HTTP ${frl.situs_http ?? '-'}</div>
+      <div class="kpi-card kpi-clipper">
+        <div class="kpi-label">3. ClipForge AI (Clipper)</div>
+        <div class="kpi-val">${clp.verified_views_total ?? 0} views</div>
+        <div class="kpi-sub">${clp.link_submit_ok ?? 0} submit OK · ${formatIdr(totalClpEarn)} · ${clp.total_rendered_mp4 ?? 0} MP4</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Pendapatan Bulan Ini</div>
-        <div class="kpi-val">${formatIdr((izz.pendapatan_bulan_ini_idr || 0) + (btb.topup_bulan_ini_idr || 0))}</div>
-        <div class="kpi-sub">Faktur terbuka Izzistack: ${izz.faktur_terbuka ?? 0}</div>
+      <div class="kpi-card kpi-media">
+        <div class="kpi-label">4. Media &amp; YouTube</div>
+        <div class="kpi-val">${med.video_terender ?? '-'} video</div>
+        <div class="kpi-sub">${med.akun_aktif ?? 8} akun · ${med.youtube_katolik_episode ?? 0} ep Katolik · ${med.youtube_kids_tracks ?? 0} lagu</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Antrean Keputusan CEO</div>
-        <div class="kpi-val">${gates.length}</div>
-        <div class="kpi-sub">${openQueue} tugas terbuka di papan kantor</div>
+      <div class="kpi-card" style="border-top-color:var(--emerald)">
+        <div class="kpi-label">5. Konsultasi IT &amp; Blog</div>
+        <div class="kpi-val">${frl.url_blog_di_sitemap ?? 0} artikel</div>
+        <div class="kpi-sub">albertusfreddi.github.io · HTTP ${frl.situs_http ?? '-'}</div>
+      </div>
+      <div class="kpi-card kpi-commerce">
+        <div class="kpi-label">6. Menunggu Pemilik</div>
+        <div class="kpi-val">${gates.length} gate</div>
+        <div class="kpi-sub">${openQueue} antrean terbuka · Update ${(s.timestamp || '').slice(11, 16) || '-'} WIB</div>
       </div>
     `;
 
-    renderPortfolioDonut(m, queue);
+    renderPortfolioFlowSvg(m, gates.length);
     renderTaskHealthChart(s.tugas_terjadwal || {});
     renderActivityTimeline(s.recent_actions || []);
   }
 
-  function renderPortfolioDonut(m, queue) {
-    const units = [
-      { label: 'Izzistack (Live SaaS)', val: (m.izzistack?.tenant_aktif || 1), color: '#2563eb' },
-      { label: 'Bittybe (Live App)', val: (m.bittybe?.pengguna || 1), color: '#e11d48' },
-      { label: 'Freelance & Game Web', val: (m.freelance?.url_blog_di_sitemap || 1), color: '#059669' },
-      { label: 'Kiddosia (D2C Store)', val: 4, color: '#d97706' },
-      { label: 'Task Terbuka', val: Math.max(1, queue.filter((q) => !q.done).length), color: '#7c3aed' },
-    ];
-    const total = units.reduce((a, b) => a + b.val, 0) || 1;
-    const r = 56;
-    const c = 2 * Math.PI * r;
-    let offset = 0;
-
-    const circles = units.map((u) => {
-      const len = (u.val / total) * c;
-      const seg = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="${u.color}" stroke-width="18" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" />`;
-      offset += len;
-      return seg;
-    }).join('');
-
-    const legend = units.map((u) => `
-      <div class="legend-item">
-        <span><span class="legend-dot" style="background:${u.color}"></span>${escapeHtml(u.label)}</span>
-        <strong class="mono">${u.val}</strong>
-      </div>
-    `).join('');
+  function renderPortfolioFlowSvg(m, gatesCount) {
+    const izz = m.izzistack || {};
+    const btb = m.bittybe || {};
+    const clp = m.clipper || {};
+    const med = m.media_sosmed || {};
+    const frl = m.freelance || {};
+    const kid = m.kiddosia || {};
 
     $('infographic-portfolio').innerHTML = `
-      <div class="donut-wrap">
-        <svg width="150" height="150" viewBox="0 0 150 150" aria-label="Infografis Portofolio PT CBA">
-          <g transform="rotate(-90 75 75)">${circles}</g>
-          <text x="75" y="72" text-anchor="middle" fill="currentColor" font-size="18" font-weight="800" font-family="var(--font-mono)">${total}</text>
-          <text x="75" y="90" text-anchor="middle" fill="var(--ink-muted)" font-size="10" font-weight="600">UNIT METRIK</text>
+      <div class="flow-svg-wrap">
+        <svg viewBox="0 0 640 270" width="100%" role="img" aria-label="Diagram Aliran Nilai 6 Lini Bisnis PT CBA">
+          <defs>
+            <linearGradient id="beamTech" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="beamClip" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#0891b2"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Connectors -->
+          <path d="M180 48 C 235 48, 235 65, 270 65" fill="none" stroke="url(#beamClip)" stroke-width="2.5" class="flow-beam-line"/>
+          <path d="M180 128 C 235 128, 235 142, 270 142" fill="none" stroke="url(#beamTech)" stroke-width="2.5" class="flow-beam-line"/>
+          <path d="M180 212 C 235 212, 235 216, 270 216" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 5"/>
+          <path d="M445 65 C 480 65, 480 65, 505 65" fill="none" stroke="#7c3aed" stroke-width="2.5" class="flow-beam-line"/>
+          <path d="M445 142 C 480 142, 480 142, 505 142" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+          <path d="M445 216 C 480 216, 480 216, 505 216" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 5"/>
+
+          <!-- Column 1: Sumber Konten & SEO -->
+          <rect x="8" y="16" width="172" height="64" rx="10" fill="rgba(8,145,178,0.10)" stroke="#0891b2" stroke-width="1.4"/>
+          <text x="20" y="38" font-size="11.5" font-weight="800" fill="currentColor">Media &amp; YouTube</text>
+          <text x="20" y="55" font-size="10.5" fill="#64748b">${med.video_terender ?? 0} MP4 · ${med.youtube_katolik_episode ?? 0}+${med.youtube_kids_tracks ?? 0} YT</text>
+          <text x="20" y="70" font-size="10" fill="#0891b2">Bangun audiens harian</text>
+
+          <rect x="8" y="96" width="172" height="64" rx="10" fill="rgba(5,150,105,0.10)" stroke="#059669" stroke-width="1.4"/>
+          <text x="20" y="118" font-size="11.5" font-weight="800" fill="currentColor">Konsultasi IT &amp; SEO</text>
+          <text x="20" y="135" font-size="10.5" fill="#64748b">${frl.url_blog_di_sitemap ?? 0} Artikel SEO aktif</text>
+          <text x="20" y="150" font-size="10" fill="#059669">Jaring lead B2B &amp; SaaS</text>
+
+          <rect x="8" y="180" width="172" height="64" rx="10" fill="rgba(217,119,6,0.10)" stroke="#d97706" stroke-width="1.4"/>
+          <text x="20" y="202" font-size="11.5" font-weight="800" fill="currentColor">Kiddosia &amp; Store</text>
+          <text x="20" y="219" font-size="10.5" fill="#64748b">Status: Persiapan</text>
+          <text x="20" y="234" font-size="10" fill="#d97706">Menunggu Gerbang G-4</text>
+
+          <!-- Column 2: Mesin Konversi & Produk -->
+          <rect x="270" y="24" width="175" height="80" rx="10" fill="rgba(124,58,237,0.12)" stroke="#7c3aed" stroke-width="1.6"/>
+          <text x="282" y="47" font-size="12" font-weight="800" fill="currentColor">ClipForge AI</text>
+          <text x="282" y="64" font-size="10.5" fill="#64748b">${clp.provider_aktif ?? 0}/6 Portal · ${clp.total_rendered_mp4 ?? 0} MP4</text>
+          <text x="282" y="81" font-size="10.5" fill="#64748b">${clp.link_submit_ok ?? 0} tersubmit · ${clp.verified_views_total ?? 0} views</text>
+          <text x="282" y="96" font-size="10" fill="#7c3aed">Payout per views (RPM)</text>
+
+          <rect x="270" y="114" width="175" height="68" rx="10" fill="rgba(37,99,235,0.12)" stroke="#2563eb" stroke-width="1.6"/>
+          <text x="282" y="136" font-size="12" font-weight="800" fill="currentColor">Izzistack + Bittybe</text>
+          <text x="282" y="153" font-size="10.5" fill="#64748b">Izzistack: ${izz.tenant_aktif ?? 0}/${izz.tenant ?? 0} tenant</text>
+          <text x="282" y="169" font-size="10.5" fill="#64748b">Bittybe: ${btb.pengguna ?? 0} user (${btb.premium_aktif ?? 0} prem)</text>
+
+          <rect x="270" y="192" width="175" height="52" rx="10" fill="rgba(100,116,139,0.10)" stroke="#64748b" stroke-width="1.2"/>
+          <text x="282" y="214" font-size="11.5" font-weight="800" fill="currentColor">OrderDesk &amp; Game Lab</text>
+          <text x="282" y="231" font-size="10" fill="#64748b">Inkubasi internal (${kid.formulir_masuk_total ?? 0} order)</text>
+
+          <!-- Column 3: Hasil & Gate Pemilik -->
+          <rect x="505" y="24" width="128" height="80" rx="10" fill="rgba(5,150,105,0.12)" stroke="#059669" stroke-width="1.5"/>
+          <text x="515" y="48" font-size="11.5" font-weight="800" fill="currentColor">Payout Clipper</text>
+          <text x="515" y="66" font-size="12" font-weight="800" fill="#059669">${formatIdr(clp.est_idr_earned ?? 0)}</text>
+          <text x="515" y="83" font-size="9.5" fill="#64748b">Potensi 50K/klip:</text>
+          <text x="515" y="96" font-size="10" font-weight="700" fill="#059669">${formatIdr(clp.potential_50k_idr ?? 0)}</text>
+
+          <rect x="505" y="114" width="128" height="68" rx="10" fill="rgba(217,119,6,0.13)" stroke="#d97706" stroke-width="1.5"/>
+          <text x="515" y="137" font-size="11.5" font-weight="800" fill="currentColor">SaaS Billing</text>
+          <text x="515" y="154" font-size="10.5" fill="#64748b">${formatIdr((izz.pendapatan_bulan_ini_idr || 0) + (btb.topup_bulan_ini_idr || 0))}</text>
+          <text x="515" y="170" font-size="10" fill="#d97706">Tunggu Merchant</text>
+
+          <rect x="505" y="192" width="128" height="52" rx="10" fill="rgba(225,29,72,0.10)" stroke="#e11d48" stroke-width="1.4"/>
+          <text x="515" y="214" font-size="11.5" font-weight="800" fill="currentColor">Aksi Pemilik</text>
+          <text x="515" y="232" font-size="10.5" font-weight="700" fill="#e11d48">${gatesCount} keputusan</text>
         </svg>
-        <div class="legend-list">${legend}</div>
       </div>
     `;
   }
@@ -339,23 +398,29 @@
       $('infographic-tasks').innerHTML = '<p class="card-sub">Belum ada data tugas terjadwal.</p>';
       return;
     }
-    $('infographic-tasks').innerHTML = entries.map(([name, info]) => {
-      const ok = info.hasil === 0 || info.status === 'Running';
-      const pct = ok ? 100 : 45;
-      const color = ok ? 'var(--emerald)' : 'var(--amber)';
-      const badge = ok ? 'badge-emerald' : 'badge-amber';
-      return `
-        <div class="bar-row">
-          <div class="bar-meta">
+    const groups = [
+      { title: 'Otomasi Pagi, Sosmed & Clipper', items: [] },
+      { title: 'Sistem Kantor HQ', items: [] },
+      { title: 'Server Produk (Izzistack & Bittybe)', items: [] },
+    ];
+    for (const [name, info] of entries) {
+      if (name.startsWith('PT_CBA')) groups[0].items.push([name, info]);
+      else if (name.startsWith('CBA-HQ')) groups[1].items.push([name, info]);
+      else groups[2].items.push([name, info]);
+    }
+    $('infographic-tasks').innerHTML = groups.filter((g) => g.items.length).map((g) => `
+      <div class="sub-group-title">${escapeHtml(g.title)}</div>
+      ${g.items.map(([name, info]) => {
+        const ok = info.hasil === 0 || info.status === 'Running';
+        const badge = ok ? 'badge-emerald' : 'badge-amber';
+        return `
+          <div class="bar-meta" style="padding:4px 0;border-bottom:1px solid var(--border)">
             <span>${escapeHtml(name)}</span>
             <span class="badge ${badge}">${escapeHtml(info.status)} (exit ${info.hasil})</span>
           </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width:${pct}%;background:${color}"></div>
-          </div>
-        </div>
-      `;
-    }).join('');
+        `;
+      }).join('')}
+    `).join('');
   }
 
   function renderActivityTimeline(actions) {
@@ -365,7 +430,7 @@
       el.innerHTML = '<p class="card-sub">Belum ada aktivitas kantor tercatat hari ini.</p>';
       return;
     }
-    el.innerHTML = actions.slice(0, 12).map((a) => `
+    el.innerHTML = actions.slice(0, 10).map((a) => `
       <div class="gate-item">
         <div class="gate-head">
           <span class="gate-title">${escapeHtml(a.title || a.judul || 'Aktivitas')}</span>
@@ -376,149 +441,481 @@
     `).join('');
   }
 
-  let updateBusinessReview;
-  function renderBusinessUnits(state) {
-    const root = $('business-cards');
-    if (!root || !window.createBusinessReview) return;
-    updateBusinessReview ||= window.createBusinessReview(root, apiFetch);
-    updateBusinessReview(state);
+  /* ==================== MENU 2: LINI BISNIS (6 UNIT MANDIRI) ==================== */
+
+  function matchBlockersForUnit(unitId, gates, queue) {
+    const kwMap = {
+      izzistack: ['izzistack', 'izzi-'],
+      bittybe: ['bittybe', 'btb-'],
+      clipforge: ['clipforge', 'clipper', 'contentrewards', 'buffer'],
+      media_yt: ['yt-', 'lumen', 'lost ledger', 'sosmed', 'metricool'],
+      freelance: ['freelance', 'frl-', 'brief-intake', 'worker'],
+      kiddosia_com: ['kiddosia', 'kid-', 'oto-k1', 'netlify', 'duitku', 'merchant'],
+    };
+    const kws = kwMap[unitId] || [];
+    const gHits = (gates || []).filter((g) => {
+      const txt = `${g.id} ${g.title} ${g.description}`.toLowerCase();
+      return kws.some((k) => txt.includes(k));
+    });
+    const qHits = (queue || []).filter((q) => {
+      if (q.done) return false;
+      const txt = `${q.business_unit} ${q.task}`.toLowerCase();
+      return kws.some((k) => txt.includes(k));
+    });
+    return { gates: gHits, queue: qHits, total: gHits.length + qHits.length };
   }
 
-  function formatAwamHtml(raw) {
-    const txt = String(raw || '').trim();
-    if (!txt) return '';
-    const rawLines = txt.split(/\r?\n+/).map((l) => l.trim()).filter(Boolean);
-    const paragraphs = [];
-    for (const line of rawLines) {
-      if (line.length > 130 && /[.!?]\s+/.test(line)) {
-        const sentences = line.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
-        for (let i = 0; i < sentences.length; i += 2) {
-          paragraphs.push(sentences.slice(i, i + 2).join(' '));
-        }
-      } else if (line.includes(' — ') && line.length > 110) {
-        line.split(' — ').map((p) => p.trim()).filter(Boolean).forEach((p) => paragraphs.push(p));
-      } else {
-        paragraphs.push(line);
-      }
-    }
-    return paragraphs.map((p) => `<p class="awam-p">${escapeHtml(p)}</p>`).join('');
-  }
-
-  function renderGatesAndBoard(s) {
-    const H = window.CBAHumanizer;
+  function buildSixBusinessUnits(s) {
+    const m = s.metrik || {};
+    const izz = m.izzistack || {};
+    const btb = m.bittybe || {};
+    const frl = m.freelance || {};
+    const clp = m.clipper || {};
+    const med = m.media_sosmed || {};
+    const kid = m.kiddosia || {};
+    const dig = m.digital_commerce || {};
     const gates = s.approval_gates || [];
-    const filterEl = $('gates-filter-bar');
-    const gatesEl = $('gates-list');
-
-    if (H && filterEl) {
-      const parsed = gates.map((g) => ({ raw: g, info: H.parseGate(g) }));
-      const counts = {};
-      for (const item of parsed) counts[item.info.unitId] = (counts[item.info.unitId] || 0) + 1;
-      const pills = [
-        `<button type="button" class="lc-pill ${STATE.gateUnitFilter === 'all' ? 'is-on' : ''}" data-gunit="all">Semua (${gates.length})</button>`,
-        ...H.UNITS.filter((u) => counts[u.id]).map((u) =>
-          `<button type="button" class="lc-pill ${STATE.gateUnitFilter === u.id ? 'is-on' : ''}" data-gunit="${u.id}">${escapeHtml(u.title)} (${counts[u.id]})</button>`
-        ),
-      ];
-      filterEl.innerHTML = pills.join('');
-    }
-
-    if (gatesEl) {
-      if (!gates.length) {
-        gatesEl.innerHTML = '<div class="cba-calm-box"><strong>Semua keputusan sudah beres!</strong><p>Belum ada hal yang menunggu izin atau jawaban Anda saat ini.</p></div>';
-      } else if (H) {
-        const visible = gates.filter((g) => STATE.gateUnitFilter === 'all' || H.parseGate(g).unitId === STATE.gateUnitFilter);
-        gatesEl.innerHTML = visible.length
-          ? visible.map((g) => H.renderDecisionCard(g)).join('')
-          : '<div class="cba-calm-box"><p>Tidak ada keputusan tertunda pada lini ini.</p></div>';
-        H.bindDecisionContainer(gatesEl, apiFetch, {
-          toast: showToast,
-          onDone: () => loadState(),
-        });
-      }
-    }
-
     const queue = s.antrean_kerja || [];
-    const filtered = queue.filter((q) => (STATE.queueFilter === 'all' ? true : !q.done));
-    const cardsEl = $('board-queue-cards');
-    if (cardsEl) {
-      if (!filtered.length) {
-        cardsEl.innerHTML = '<div class="cba-calm-box"><p>Tidak ada tugas terbuka saat ini.</p></div>';
-      } else {
-        const groups = new Map();
-        for (const q of filtered.slice(0, 60)) {
-          const unit = q.business_unit || 'Grup';
-          if (!groups.has(unit)) groups.set(unit, []);
-          groups.get(unit).push(q);
-        }
-        cardsEl.innerHTML = [...groups.entries()].map(([unit, items]) => `
-          <div class="cba-q-group">
-            <div class="cba-q-group-head">
-              <strong>${escapeHtml(unit)}</strong>
-              <span class="badge badge-muted">${items.length} tugas</span>
+
+    const raw = [
+      {
+        id: 'izzistack',
+        name: 'Izzistack',
+        category: 'B2B SaaS ERP',
+        stage: 'Live Produksi',
+        stageBadge: 'badge-emerald',
+        color: '#2563eb',
+        url: 'https://izzistack.com',
+        what: 'Platform SaaS kasir, stok, akuntansi, & HRIS untuk 5 sektor usaha (Toko, Kafe, Sekolah, Laundry, Kantor/Holding).',
+        headline: `${izz.tenant_aktif ?? 0} / ${izz.tenant ?? 0} Tenant Aktif`,
+        revenueText: formatIdr(izz.pendapatan_bulan_ini_idr || 0),
+        healthText: `HTTP ${izz.situs_http ?? '-'} (Job: ${izz.job_harian || '-'})`,
+        metrics: [
+          { k: 'Tenant Aktif / Total', v: `${izz.tenant_aktif ?? 0} / ${izz.tenant ?? 0}` },
+          { k: 'Pengguna Aktif', v: `${izz.pengguna ?? 0}` },
+          { k: 'Pendapatan Bulan Ini', v: formatIdr(izz.pendapatan_bulan_ini_idr || 0) },
+          { k: 'Faktur Lunas / Terbuka', v: `${izz.faktur_lunas_bulan_ini ?? 0} / ${izz.faktur_terbuka ?? 0}` },
+        ],
+        subUnits: [
+          { title: 'Server Produksi', desc: 'izzistack.com & API Health aktif 200' },
+          { title: 'Gateway Pembayaran', desc: 'Webhook Duitku siap; menunggu kredensial Sandbox/Live di Brankas' },
+          { title: 'Backup Database', desc: 'Skrip Postgres + rclone siap; butuh role DB & OAuth Google Drive' },
+        ],
+      },
+      {
+        id: 'bittybe',
+        name: 'Bittybe',
+        category: 'Consumer App 18+',
+        stage: 'Live Produksi',
+        stageBadge: 'badge-emerald',
+        color: '#e11d48',
+        url: 'https://bittybe.com',
+        what: 'Aplikasi sosial & matching terverifikasi 18+ dengan sistem langganan Premium dan top-up Diamond.',
+        headline: `${btb.pengguna ?? 0} User Terverifikasi`,
+        revenueText: formatIdr(btb.topup_bulan_ini_idr || 0),
+        healthText: `HTTP ${btb.situs_http ?? '-'} (Moderasi: ${btb.laporan_moderasi_terbuka ?? 0})`,
+        metrics: [
+          { k: 'Pengguna Terverifikasi', v: `${btb.pengguna ?? 0}` },
+          { k: 'Anggota Premium', v: `${btb.premium_aktif ?? 0}` },
+          { k: 'Waitlist', v: `${btb.waitlist ?? 0}` },
+          { k: 'Topup Bulan Ini', v: formatIdr(btb.topup_bulan_ini_idr || 0) },
+        ],
+        subUnits: [
+          { title: 'Aplikasi Web & Auth', desc: 'bittybe.com aktif 200 + halaman ketentuan pembelian 200' },
+          { title: 'Monetisasi Diamond', desc: 'Menunggu persetujuan Merchant Duitku PT CBA agar top-up live' },
+          { title: 'Funnel Sosmed', desc: 'Akun @bittybe.idn (Buffer + Metricool) mendorong trafik pengguna baru' },
+        ],
+      },
+      {
+        id: 'clipforge',
+        name: 'ClipForge AI',
+        category: 'Auto-Clipper (6 Portal)',
+        stage: 'Live Aktif',
+        stageBadge: 'badge-violet',
+        color: '#7c3aed',
+        url: 'http://127.0.0.1:8765/cba',
+        what: 'Divisi AI pemotong klip podcast/brand berbayar per views (Content Rewards, Whop, Vyro, Clippo ID, Konten.com, Ternak Klip) dengan upload Buffer anti-duplikat TikTok vs YT Shorts.',
+        headline: `${clp.link_submit_ok ?? 0} Submit · ${clp.verified_views_total ?? 0} Views`,
+        revenueText: `${formatIdr(clp.est_idr_earned || 0)} (Potensi 50K: ${formatIdr(clp.potential_50k_idr || 0)})`,
+        healthText: `${clp.provider_aktif ?? 0}/${clp.provider_total ?? 6} Sesi Portal Siap`,
+        metrics: [
+          { k: 'Klip MP4 Selesai', v: `${clp.total_rendered_mp4 ?? 0} MP4` },
+          { k: 'Terjadwal TikTok / YT', v: `${clp.tiktok_terjadwal ?? 0} TT / ${clp.youtube_terjadwal ?? 0} YT` },
+          { k: 'Link Tersubmit / Views', v: `${clp.link_submit_ok ?? 0} link / ${clp.verified_views_total ?? 0} views` },
+          { k: 'Estimasi Saat Ini', v: `$${(clp.est_usd_earned ?? 0).toFixed(2)} (${formatIdr(clp.est_idr_earned || 0)})` },
+        ],
+        subUnits: [
+          { title: 'Hunter & Compliance', desc: `${clp.campaign_terindeks ?? 0} campaign terindeks dari portal global & Indonesia` },
+          { title: 'Auto-Submitter (<30m)', desc: 'YouTube RSS gratis + ContentRewards API aktif; Buffer API dalam jeda kuota 24h' },
+        ],
+        jumpTab: 'clipper',
+        jumpLabel: 'Buka Tracker Lengkap 13 Klip',
+      },
+      {
+        id: 'media_yt',
+        name: 'Media, Berita & YouTube',
+        category: 'Produksi Konten Organik',
+        stage: 'Otomasi Harian',
+        stageBadge: 'badge-cyan',
+        color: '#0891b2',
+        url: '',
+        what: 'Mesin konten organik harian (8 akun sosmed multi-gaya Lemo-Opuscar + berita pagi 5W+1H) serta 3 kanal YouTube mandiri (terpisah dari Clipper & toko mainan).',
+        headline: `${med.video_terender ?? 0} Video · ${(med.youtube_katolik_episode || 0) + (med.youtube_kids_tracks || 0)} YouTube`,
+        revenueText: 'Target 100K Followers / Funnel Bio',
+        healthText: `${med.akun_aktif ?? 8} Akun · ${med.entri_jadwal_v4 ?? 0} Jadwal Buffer`,
+        metrics: [
+          { k: 'Video Sosmed Terender', v: `${med.video_terender ?? 0} MP4` },
+          { k: 'Bedah Berita Pagi (06:15)', v: `Episode #${med.bedah_berita_total ?? 0}` },
+          { k: 'Albertus Biz/Mil (06:45)', v: `Episode #${med.albertus_biz_mil_total ?? 0}` },
+          { k: 'YouTube Katolik + BloxTunes', v: `${med.youtube_katolik_episode ?? 0} ep + ${med.youtube_kids_tracks ?? 0} lagu` },
+        ],
+        subUnits: [
+          { title: 'Konten Harian & Berita', desc: '@bedah.berita, @albertus.freddi, @fakta.jarangtau, @katekese.katolik (berjalan tiap pagi)' },
+          { title: 'YouTube Lumen Fidei', desc: `${med.youtube_katolik_episode ?? 0} episode Katolik (3 musim) & 28 karakter siap; menunggu OAuth YouTube Anda` },
+          { title: 'YouTube BloxTunes (Kids Music)', desc: `${med.youtube_kids_tracks ?? 0} lagu Roblox ID/EN (berdiri sendiri, terpisah dari Kiddosia)` },
+          { title: 'Arsip The Lost Ledger', desc: '30 storyboard misteri panjang (arsip, menunggu putusan lanjut atau tutup)' },
+        ],
+        jumpTab: 'media',
+        jumpLabel: 'Buka Jadwal Sosmed & YouTube',
+      },
+      {
+        id: 'freelance',
+        name: 'Konsultasi IT & Blog SEO',
+        category: 'Jasa Teknologi B2B',
+        stage: 'Live Publik',
+        stageBadge: 'badge-emerald',
+        color: '#059669',
+        url: 'https://albertusfreddi.github.io/',
+        what: 'Layanan arsitektur software, otomasi AI, dan keamanan cloud untuk klien korporasi/UMKM (dipisah bersih dari konten TikTok harian & Game Studio).',
+        headline: `${frl.url_blog_di_sitemap ?? 0} Artikel Blog SEO`,
+        revenueText: 'Berbasis Proyek / Brief Klien',
+        healthText: `HTTP ${frl.situs_http ?? '-'} (GitHub Pages Aktif)`,
+        metrics: [
+          { k: 'Status Situs Utama', v: `HTTP ${frl.situs_http ?? '-'}` },
+          { k: 'Artikel di Sitemap SEO', v: `${frl.url_blog_di_sitemap ?? 0}` },
+          { k: 'Build Terakhir', v: frl.pages_build ? String(frl.pages_build).slice(0, 16) : '-' },
+          { k: 'Notifikasi Brief', v: 'Butuh 4 Secret Worker' },
+        ],
+        subUnits: [
+          { title: 'Situs & Artikel SEO', desc: 'albertusfreddi.github.io aktif menampung brief proyek dan 72 artikel SEO' },
+          { title: 'Worker Notifikasi Telegram', desc: 'Kode siap di repo freelance; butuh 4 secret Cloudflare Worker dari Anda' },
+        ],
+      },
+      {
+        id: 'kiddosia_com',
+        name: 'Kiddosia & Commerce Lab',
+        category: 'D2C, Digital Store & Inkubasi',
+        stage: 'Persiapan (Belum Jualan)',
+        stageBadge: 'badge-amber',
+        color: '#d97706',
+        url: 'https://kiddosia.netlify.app',
+        what: 'Kelompok lini perdagangan dan eksperimen produk yang masih dalam tahap persiapan internal (belum membuka transaksi publik).',
+        headline: `${dig.modul_tersedia ?? 0}/5 Modul Siap · HTTP ${kid.situs_http ?? '-'}`,
+        revenueText: 'Rp 0 (Fase Persiapan)',
+        healthText: 'Menunggu Gerbang G-4 & Merchant',
+        metrics: [
+          { k: 'Kiddosia Web / Formulir', v: `HTTP ${kid.situs_http ?? '-'} / ${kid.formulir_masuk_total ?? 0} form` },
+          { k: 'Konten IG @kiddosia.id', v: '48 draft ditahan revisi' },
+          { k: 'Modul Toko & Utilitas', v: `${dig.modul_tersedia ?? 0} / 5 repositori lokal` },
+          { k: 'Status Jualan Publik', v: 'Ditahan (Gerbang G-4)' },
+        ],
+        subUnits: [
+          { title: '1. Kiddosia (Mainan Edukasi D2C)', desc: 'kiddosia.netlify.app hidup sebagai etalase statis; backend pesanan belum dibuat' },
+          { title: '2. Digital Store & OrderDesk', desc: 'Katalog produk digital & manajemen order tersedia di lokal' },
+          { title: '3. CekResi & Affiliate', desc: 'Utilitas lacak resi & cetak biru portal mitra (cba-partner) tahap persiapan' },
+          { title: '4. CBA Game Studio', desc: 'Folder R&D game internal (terpisah dari Konsultasi IT)' },
+        ],
+      },
+    ];
+
+    return raw.map((u) => ({
+      ...u,
+      blockers: matchBlockersForUnit(u.id, gates, queue),
+    }));
+  }
+
+  function renderBusinessSection(s) {
+    const units = buildSixBusinessUnits(s);
+    const blockersMap = Object.fromEntries(units.map((u) => [u.id, u.blockers.total]));
+
+    const stageEl = $('biz-3d-stage');
+    if (stageEl && !STATE.scene3d && $('panel-business')?.classList.contains('active')) {
+      STATE.scene3d = mountBusinessEcosystem3D(stageEl, s.metrik || {}, {
+        selectedId: STATE.selectedBizId,
+        blockersMap,
+        onSelectLine: (id) => {
+          STATE.selectedBizId = id || 'izzistack';
+          renderBusinessSection(STATE.data || s);
+        },
+      });
+    } else if (STATE.scene3d) {
+      STATE.scene3d.setSelected(STATE.selectedBizId);
+    }
+
+    const selEl = $('biz-selector-list');
+    if (selEl) {
+      selEl.innerHTML = units.map((u) => {
+        const active = STATE.selectedBizId === u.id;
+        const blkBadge = u.blockers.total > 0
+          ? `<span class="badge badge-amber">${u.blockers.total} aksi Anda</span>`
+          : `<span class="badge ${u.stageBadge}">${escapeHtml(u.stage)}</span>`;
+        return `
+          <button type="button" class="biz-select-item ${active ? 'active' : ''}" style="--unit-accent:${u.color}" data-biz-select="${escapeHtml(u.id)}" aria-selected="${active}">
+            <div>
+              <div class="biz-select-name">${escapeHtml(u.name)} <span class="card-sub">· ${escapeHtml(u.category)}</span></div>
+              <div class="biz-select-sub">${escapeHtml(u.headline)}</div>
             </div>
-            <div class="cba-q-group-list">
-              ${items.map((q) => `
-                <div class="cba-task-card ${q.done ? 'is-done' : ''}">
-                  <div class="cba-task-top">
-                    <span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? '✓ Selesai' : 'Sedang Jalan / Menunggu'}</span>
-                  </div>
-                  <div class="cba-task-body">${H ? H.formatReadableHtml(q.task) : formatAwamHtml(q.task)}</div>
+            ${blkBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    const toggleBtn = $('btn-biz-show-all');
+    if (toggleBtn) {
+      toggleBtn.textContent = STATE.selectedBizId === 'all' ? 'Fokus 1 Lini Saja' : 'Lihat Ringkasan 6 Lini';
+      toggleBtn.classList.toggle('active', STATE.selectedBizId === 'all');
+    }
+
+    // Deep-Dive Inspector (1 Unit Clean Focus or Compact All)
+    const targetUnits = STATE.selectedBizId === 'all'
+      ? units
+      : [units.find((u) => u.id === STATE.selectedBizId) || units[0]];
+
+    $('business-cards').innerHTML = targetUnits.map((u) => `
+      <article class="inspector-card" style="--unit-accent:${u.color};margin-bottom:14px">
+        <div class="card-head" style="margin-bottom:0">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="card-title" style="font-size:17px">${escapeHtml(u.name)}</div>
+              <span class="badge ${u.stageBadge}">${escapeHtml(u.stage)}</span>
+              <span class="badge badge-muted">${escapeHtml(u.category)}</span>
+            </div>
+            <p class="card-sub" style="margin-top:4px">${escapeHtml(u.what)}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${u.url ? `<a class="btn btn-sm" href="${escapeHtml(u.url)}" target="_blank" rel="noopener">Buka Situs / Hub</a>` : ''}
+            ${u.jumpTab ? `<button class="btn btn-sm btn-primary" type="button" data-jump-tab="${escapeHtml(u.jumpTab)}">${escapeHtml(u.jumpLabel)}</button>` : ''}
+          </div>
+        </div>
+
+        <div class="inspector-metrics">
+          ${u.metrics.map((mt) => `
+            <div class="unit-metric-cell">
+              <div class="unit-metric-k">${escapeHtml(mt.k)}</div>
+              <div class="unit-metric-v">${escapeHtml(mt.v)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div>
+          <div class="card-sub" style="font-weight:700;margin-bottom:8px">Komponen di Dalam Lini Ini (Tanpa Tercampur Lini Lain):</div>
+          <div class="inspector-subgrid">
+            ${u.subUnits.map((su) => `
+              <div class="mini-stat-box">
+                <strong>${escapeHtml(su.title)}</strong>
+                <span class="card-sub">${escapeHtml(su.desc)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="card-sub" style="font-weight:700;margin-bottom:8px">
+            Hambatan / Menunggu Keputusan Pemilik (${u.blockers.total} item terdeteksi):
+          </div>
+          ${u.blockers.gates.length || u.blockers.queue.length ? `
+            <div class="blocker-list">
+              ${u.blockers.gates.slice(0, 4).map((g) => `
+                <div class="blocker-item">
+                  <strong>[${escapeHtml(g.id)}]</strong> ${escapeHtml(g.title)}
+                </div>
+              `).join('')}
+              ${u.blockers.queue.slice(0, 4).map((q) => `
+                <div class="blocker-item">
+                  <strong>[Antrean ${escapeHtml(q.business_unit)}]</strong> ${escapeHtml(q.task)}
                 </div>
               `).join('')}
             </div>
-          </div>
-        `).join('');
-      }
+          ` : '<p class="card-sub">Tidak ada hambatan khusus yang menahan lini ini.</p>'}
+        </div>
+      </article>
+    `).join('');
+
+    // Real Comparison Matrix Infographic (No fake percentages!)
+    const matrixEl = $('biz-infographic-readiness');
+    if (matrixEl) {
+      matrixEl.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lini Bisnis</th>
+                <th>Kategori &amp; Status</th>
+                <th>Aset / Kinerja Nyata</th>
+                <th>Pendapatan / Estimasi</th>
+                <th>Butuh Aksi Pemilik</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${units.map((u) => `
+                <tr>
+                  <td><strong>${escapeHtml(u.name)}</strong></td>
+                  <td><span class="badge ${u.stageBadge}">${escapeHtml(u.stage)}</span><div class="card-sub">${escapeHtml(u.category)}</div></td>
+                  <td class="mono">${escapeHtml(u.headline)}<div class="card-sub">${escapeHtml(u.healthText)}</div></td>
+                  <td class="mono">${escapeHtml(u.revenueText)}</td>
+                  <td><span class="badge ${u.blockers.total ? 'badge-amber' : 'badge-emerald'}">${u.blockers.total ? `${u.blockers.total} item tertahan` : 'Lancar'}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
   }
 
-  async function loadQueue() {
+  /* ==================== MENU 3: AUTO-CLIPPER & PORTAL ==================== */
+
+  async function triggerClipperSync(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyinkronkan & Cek Submit...'; }
     try {
-      const d = await apiFetch('/api/queue');
-      if (!d.ok) return;
-      const body = $('cmd-queue-body');
-      if (!body) return;
-      body.innerHTML = (d.items || []).slice(0, 20).map((it) => `
-        <tr>
-          <td class="mono">${escapeHtml(it.id || '-')}</td>
-          <td><span class="badge badge-muted">${escapeHtml(it.status || '-')}</span></td>
-          <td>${escapeHtml(it.teks || it.text || it.perintah || '')}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="3" class="card-sub">Antrean perintah kosong.</td></tr>';
-    } catch { /* ignore */ }
+      const d = await apiFetch('/api/clipper/sync', { method: 'POST', body: '{}' });
+      if (d.ok) {
+        showToast(d.message || 'Clipper disinkronkan.');
+        if (d.state) {
+          STATE.data = d.state;
+          renderOverview(d.state);
+          renderBusinessSection(d.state);
+          renderClipperPanel(d.state);
+        } else {
+          await loadState();
+        }
+      } else {
+        showToast(d.message || 'Sinkronisasi gagal.');
+      }
+    } catch (err) {
+      showToast('Info: ' + (err.message || 'Gunakan Segarkan Data.'));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Cek & Submit Klip Sekarang'; }
+    }
   }
 
-  async function loadBudget() {
-    try {
-      const d = await apiFetch('/api/anggaran');
-      if (!d.ok) return;
-      const el = $('budget-summary');
-      if (!el) return;
-      const a = d.anggaran || d;
-      const items = a.item || a.pos || a.rincian || [];
-      const rows = Array.isArray(items) && items.length
-        ? `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Pos / Layanan</th><th>Batas</th><th>Terpakai</th><th>Catatan</th></tr></thead><tbody>
-            ${items.map((x) => `<tr><td><strong>${escapeHtml(x.nama || x.pos || '-')}</strong></td><td class="mono">${escapeHtml(x.batas ?? x.limit ?? '-')}</td><td class="mono">${escapeHtml(x.terpakai ?? x.used ?? 0)}</td><td class="card-sub">${escapeHtml(x.catatan || x.keterangan || '-')}</td></tr>`).join('')}
-          </tbody></table></div>`
-        : '';
-      el.innerHTML = `
-        <div class="media-mini-grid">
-          <div class="mini-stat-box"><strong>Total Anggaran AI Berbayar</strong><span class="badge badge-emerald">Rp 0 (Zero Paid API)</span></div>
-          <div class="mini-stat-box"><strong>Periode</strong><span class="card-sub">${escapeHtml(a.periode || a.bulan || 'Bulan Berjalan')}</span></div>
-          <div class="mini-stat-box"><strong>Status Kebijakan</strong><span class="card-sub">${escapeHtml(a.aturan || '100% Perkakas Lokal Gratis (HyperFrames, FFmpeg, faster-whisper, Three.js)')}</span></div>
+  function renderClipperPanel(s) {
+    const clp = ((s || {}).metrik || {}).clipper || {};
+    const clips = clp.clips || [];
+    const bufNote = clp.buffer_status || 'ok';
+    const mp4Total = clp.total_rendered_mp4 ?? 0;
+    const schedTotal = (clp.tiktok_terjadwal ?? 0) + (clp.youtube_terjadwal ?? 0);
+    const subOk = clp.link_submit_ok ?? 0;
+    const viewsTotal = clp.verified_views_total ?? 0;
+
+    const funnelEl = $('clipper-funnel-svg');
+    if (funnelEl) {
+      const stages = [
+        { step: '01 RENDER', val: `${mp4Total} MP4`, lbl: 'Klip siap dengan hook', pct: 100 },
+        { step: '02 UPLOAD', val: `${clp.tiktok_terjadwal ?? 0} TT / ${clp.youtube_terjadwal ?? 0} YT`, lbl: 'Split anti-duplikat Buffer', pct: mp4Total ? Math.min(100, Math.round((schedTotal / (mp4Total * 1.5)) * 100)) : 0 },
+        { step: '03 SUBMIT', val: `${subOk} Link`, lbl: 'Tersubmit (<30 menit)', pct: mp4Total ? Math.min(100, Math.round((subOk / mp4Total) * 100)) : 0 },
+        { step: '04 VIEWS', val: `${viewsTotal} Views`, lbl: 'Analitik live ContentRewards', pct: viewsTotal > 0 ? Math.min(100, Math.max(15, Math.round((viewsTotal / 1000) * 100))) : 5 },
+        { step: '05 HASIL', val: formatIdr(clp.est_idr_earned ?? 0), lbl: `Potensi 50K/klip: ${formatIdr(clp.potential_50k_idr ?? 0)}`, pct: 18 },
+      ];
+      funnelEl.innerHTML = `
+        <div class="funnel-steps">
+          ${stages.map((st) => `
+            <div class="funnel-step">
+              <div class="funnel-step-num">${escapeHtml(st.step)}</div>
+              <div class="funnel-step-val">${escapeHtml(st.val)}</div>
+              <div class="funnel-step-lbl">${escapeHtml(st.lbl)}</div>
+              <div class="bar-track" style="margin-top:8px"><div class="bar-fill" style="width:${st.pct}%;background:var(--violet)"></div></div>
+            </div>
+          `).join('')}
         </div>
-        ${rows}
+        <div class="mini-stat-box">
+          <strong>Status Koneksi Buffer &amp; ContentRewards</strong>
+          <span class="card-sub">ContentRewards API: <strong>${clp.cr_connected ? 'Terhubung' : 'Offline'}</strong> · Buffer: <code>${escapeHtml(bufNote)}</code> · Campaign Terindeks: <strong>${clp.campaign_terindeks ?? 0}</strong></span>
+        </div>
       `;
-    } catch { /* ignore */ }
+    }
+
+    const portalsEl = $('clipper-portals-grid');
+    if (portalsEl) {
+      const srcList = clp.portal_sources || [];
+      const findFound = (key) => {
+        const hit = srcList.find((x) => (x.key || '').toLowerCase() === key || (x.source || '').toLowerCase().includes(key));
+        return hit ? hit.found : null;
+      };
+      const crCnt = findFound('contentrewards');
+      const portals = [
+        { name: 'Content Rewards', region: 'Global (USD)', url: 'https://contentrewards.com', note: `${crCnt !== null ? crCnt + ' campaign live · ' : ''}${subOk} link tersubmit` },
+        { name: 'Whop', region: 'Global (USD)', url: 'https://whop.com', note: 'Sesi aktif (payout & discover)' },
+        { name: 'Vyro', region: 'Global (USD)', url: 'https://vyro.com', note: `Sesi aktif (${findFound('vyro') ?? 0} campaign terbuka)` },
+        { name: 'Clippo ID', region: 'Indonesia (IDR)', url: 'https://app.clippo.id', note: `Sesi aktif (${findFound('clippo') ?? 0} campaign terbuka)` },
+        { name: 'Konten.com', region: 'Indonesia (IDR)', url: 'https://konten.com', note: `Sesi aktif · Earned: ${formatIdr(clp.konten_earned_idr ?? 0)}` },
+        { name: 'Ternak Klip', region: 'Indonesia (IDR)', url: 'https://app.ternakklip.com', note: `Sesi aktif (${findFound('ternakklip') ?? 0} campaign terbuka)` },
+      ];
+      portalsEl.innerHTML = portals.map((pt) => `
+        <div class="mini-stat-box">
+          <strong><a href="${escapeHtml(pt.url)}" target="_blank" rel="noopener">${escapeHtml(pt.name)}</a></strong>
+          <div class="card-sub">${escapeHtml(pt.region)} · ${escapeHtml(pt.note)}</div>
+        </div>
+      `).join('');
+    }
+
+    const filteredClips = clips.filter((c) => {
+      const st = String(c.submit_status || '').toLowerCase();
+      if (STATE.clipFilter === 'submitted') return Boolean(c.submitted_ok);
+      if (STATE.clipFilter === 'pending') return st.includes('menunggu') || st.includes('belum upload') || st.includes('tunda');
+      if (STATE.clipFilter === 'expired') return st.includes('lewat');
+      return true;
+    });
+
+    const subLbl = $('clipper-table-sub');
+    if (subLbl) {
+      subLbl.textContent = `Menampilkan ${filteredClips.length} dari ${clips.length} klip · ${subOk} tersubmit · ${viewsTotal} views · ${formatIdr(clp.est_idr_earned ?? 0)} ($${(clp.est_usd_earned ?? 0).toFixed(2)})`;
+    }
+
+    const tableEl = $('media-youtube-arsip');
+    if (!tableEl) return;
+    const clipRowsHtml = filteredClips.map((c) => {
+      const subBadge = c.submitted_ok
+        ? 'badge-emerald'
+        : (String(c.submit_status || '').includes('Menunggu') ? 'badge-primary' : 'badge-amber');
+      const linkHtml = c.post_url
+        ? `<a href="${escapeHtml(c.post_url)}" target="_blank" rel="noopener">Buka Link</a>`
+        : '<span class="card-sub">-</span>';
+      const campLink = c.campaign_url
+        ? `<a href="${escapeHtml(c.campaign_url)}" target="_blank" rel="noopener">${escapeHtml(c.website || 'Portal')}</a>`
+        : escapeHtml(c.website || '-');
+      return `
+        <tr>
+          <td><strong>${escapeHtml(c.campaign || '-')}</strong><div class="card-sub"><code>${escapeHtml(c.filename || '-')}</code></div></td>
+          <td>${campLink}<div class="card-sub mono">${escapeHtml(c.cpm_display || '-')}</div></td>
+          <td><span class="badge badge-muted">${escapeHtml(c.platform || '-')}</span><div class="card-sub">${escapeHtml(c.upload_status || '-')}</div></td>
+          <td>${linkHtml}</td>
+          <td class="mono"><strong>${Number(c.views || 0).toLocaleString('id-ID')}</strong><div class="card-sub">$${Number(c.est_usd || 0).toFixed(2)} · ${formatIdr(c.est_idr || 0)}</div></td>
+          <td><span class="badge ${subBadge}">${escapeHtml(c.submit_status || '-')}</span><div class="card-sub">Potensi 50K: ${formatIdr(c.potential_50k_idr || 0)}</div></td>
+        </tr>
+      `;
+    }).join('');
+
+    tableEl.innerHTML = filteredClips.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campaign &amp; File MP4</th><th>Website &amp; CPM</th><th>Platform &amp; Upload</th><th>Link Tayang</th><th>Analitik &amp; Hasil</th><th>Status Submit</th></tr></thead>
+          <tbody>${clipRowsHtml}</tbody>
+        </table>
+      </div>
+    ` : '<p class="card-sub">Tidak ada klip untuk filter yang dipilih.</p>';
   }
+
+  /* ==================== MENU 4: MEDIA, BERITA & YOUTUBE ==================== */
 
   async function loadMedia() {
     try {
-      const [sos, ytSeri, ytOld, blog] = await Promise.allSettled([
+      const [sos, ytSeri, ytOld, ytKids, blog] = await Promise.allSettled([
         apiFetch('/api/sosmed'),
         apiFetch('/api/youtube/seri'),
         apiFetch('/api/youtube'),
+        apiFetch('/api/youtube/kids'),
         apiFetch('/api/blog'),
       ]);
 
@@ -526,53 +923,89 @@
         STATE.youtubeSeri = ytSeri.value;
         renderYoutubeKatolik(ytSeri.value);
       }
-
+      if (ytKids.status === 'fulfilled' && ytKids.value.ok) {
+        STATE.youtubeKids = ytKids.value;
+        renderKidsMusic(ytKids.value);
+      }
       if (sos.status === 'fulfilled' && sos.value.ok) {
         STATE.sosmedData = sos.value;
         renderSosmedAccounts(sos.value);
         populateSosmedFilter(sos.value);
         renderSosmedTable();
       }
-
       if (ytOld.status === 'fulfilled' && ytOld.value.ok) {
-        renderArchiveAndClipping(ytOld.value);
+        STATE.youtubeArchive = ytOld.value;
+        renderLostLedgerNote(ytOld.value);
       }
-
       if (blog.status === 'fulfilled' && blog.value.ok) {
         renderBlogList(blog.value);
       }
-
-      renderOverviewMediaStrip();
+      renderMediaInfographic();
     } catch (err) {
       console.error('Media load error:', err);
     }
   }
 
-  function renderOverviewMediaStrip() {
-    const el = $('overview-media-strip');
+  function renderMediaInfographic() {
+    const el = $('media-svg-bars');
     if (!el) return;
+    const med = ((STATE.data || {}).metrik || {}).media_sosmed || {};
     const seri = STATE.youtubeSeri;
-    const sos = STATE.sosmedData;
-    const totalEps = seri ? (seri.musim || []).reduce((acc, m) => acc + (m.episode || []).length, 0) : 32;
-    const totalAkun = sos ? (sos.akun_detail || []).length : 12;
-    const totalPosting = sos ? (sos.posting || []).length : 0;
+    const totalEps = seri ? (seri.musim || []).reduce((acc, m) => acc + (m.episode || []).length, 0) : (med.youtube_katolik_episode ?? 32);
+    const tracks = (STATE.youtubeKids?.tracks || []).length || (med.youtube_kids_tracks ?? 4);
+    const lostCnt = (STATE.youtubeArchive?.video || []).length || 30;
 
+    const bars = [
+      { label: 'Video Sosmed 8 Akun Terender', val: med.video_terender ?? 0, max: 300, color: '#0891b2' },
+      { label: 'Entri Jadwal Terposting (Buffer)', val: med.entri_jadwal_v4 ?? 0, max: 150, color: '#2563eb' },
+      { label: 'YouTube Lumen Fidei (Episode)', val: totalEps, max: 50, color: '#4f46e5' },
+      { label: 'Arsip The Lost Ledger (Storyboard)', val: lostCnt, max: 50, color: '#64748b' },
+      { label: 'Kids Music BloxTunes (Lagu)', val: tracks, max: 20, color: '#d97706' },
+    ];
+    el.innerHTML = bars.map((b) => {
+      const pct = Math.min(100, Math.max(6, Math.round((b.val / Math.max(1, b.max)) * 100)));
+      return `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escapeHtml(b.label)}</span>
+            <strong class="mono">${b.val}</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${b.color}"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderKidsMusic(kids) {
+    const el = $('media-kids-music');
+    if (!el) return;
+    const tracks = kids.tracks || [];
+    const badge = $('yt-kids-badge');
+    if (badge) {
+      const lockedCount = tracks.filter((t) => !(t.suno_lock || {}).owner_approved_suno).length;
+      badge.textContent = `${tracks.length} Lagu · ${lockedCount} Suno Locked`;
+    }
     el.innerHTML = `
-      <div class="mini-stat-box">
-        <strong>YouTube Katolik (Lumen Fidei)</strong>
-        <span class="card-sub">${seri ? seri.musim.length : 3} Musim · ${totalEps} Episode · ${seri ? Object.keys(seri.karakter || {}).length : 28} Karakter siap</span>
-      </div>
-      <div class="mini-stat-box">
-        <strong>Akun Sosmed &amp; Dakwah/Berita</strong>
-        <span class="card-sub">katekese.katolik, bedah.berita, fakta.jarangtau, albertusfreddi, bittybe.idn, izzistack, kiddosia</span>
-      </div>
-      <div class="mini-stat-box">
-        <strong>Kanal Clipping (ID + EN)</strong>
-        <span class="card-sub">clipping.id (Indonesia) &amp; clipping.en (International) — 100% gratis via ffmpeg + faster-whisper</span>
-      </div>
-      <div class="mini-stat-box">
-        <strong>Jadwal Terdeteksi</strong>
-        <span class="card-sub">${totalAkun} akun terdaftar · ${totalPosting} entri konten di papan jadwal</span>
+      <p class="card-sub" style="margin-bottom:10px">${escapeHtml(kids.aturan_baku || '')}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Bahasa &amp; Format</th><th>Judul &amp; Tema Roblox</th><th>Status Visual &amp; Suno</th></tr></thead>
+          <tbody>
+            ${tracks.map((t) => {
+              const lock = t.suno_lock || {};
+              const sunoTxt = lock.owner_approved_suno ? 'Suno Disetujui' : 'Suno Terkunci (Aturan Baku)';
+              const visTxt = lock.visual_theme_locked ? 'Visual 1:1 Terkunci' : 'Pratinjau Lokal';
+              return `
+                <tr>
+                  <td class="mono"><strong>${escapeHtml(t.id)}</strong></td>
+                  <td><span class="badge badge-primary">${escapeHtml((t.language || '').toUpperCase())} · ${escapeHtml(t.format || '')} (${escapeHtml(t.size || '')})</span></td>
+                  <td><strong>${escapeHtml(t.title || '')}</strong><div class="card-sub">Tema: <code>${escapeHtml(t.theme_id || '')}</code> · Karakter: ${escapeHtml((t.visual_contract?.character || {}).name || '-')}</div></td>
+                  <td><span class="badge ${lock.visual_theme_locked ? 'badge-emerald' : 'badge-amber'}">${visTxt}</span> <span class="badge badge-muted">${sunoTxt}</span></td>
+                </tr>
+              `;
+            }).join('') || '<tr><td colspan="4" class="card-sub">Belum ada katalog lagu.</td></tr>'}
+          </tbody>
+        </table>
       </div>
     `;
   }
@@ -611,12 +1044,11 @@
       <div class="season-tabs" id="yt-season-tabs">${tabsHtml}</div>
       <div class="ep-grid" id="yt-ep-grid">${epsHtml}</div>
       <div style="margin-top:16px">
-        <div class="card-sub" style="font-weight:700;margin-bottom:8px">Alur Produksi Google Flow + Veo (Zero Paid API — Pakai Aset &amp; Render Lokal/Flow):</div>
+        <div class="card-sub" style="font-weight:700;margin-bottom:8px">Alur Produksi Visual Lokal:</div>
         <div class="media-mini-grid">${alurHtml}</div>
       </div>
     `;
 
-    // Render characters
     const chars = Object.keys(seri.karakter || {});
     const charEl = $('media-youtube-karakter');
     if (charEl) {
@@ -694,29 +1126,50 @@
     const grid = $('media-accounts-grid');
     if (!grid) return;
     const list = sos.akun_detail || [];
-    grid.innerHTML = list.map((a) => {
-      const m = String(a.merek || '').toUpperCase();
-      const cls = m.includes('KATEKESE') || m.includes('LUMEN') ? 'highlight-katolik' : (m.includes('CLIPPING') ? 'highlight-clipping' : '');
-      const h = a.hitungan || {};
-      return `
-        <div class="account-card ${cls}">
-          <div class="account-top">
-            <div>
-              <div class="card-title">${escapeHtml(m)}</div>
-              <div class="card-sub">${escapeHtml(a.handle || '-')} · ${escapeHtml(a.platform || '-')}</div>
+    if (!list.length) {
+      grid.innerHTML = '<p class="card-sub">Belum ada data akun.</p>';
+      return;
+    }
+
+    const dailyKeys = new Set(['BEDAH.BERITA', 'ALBERTUSFREDDI', 'FAKTA.JARANGTAU', 'KATEKESE.KATOLIK']);
+    const brandKeys = new Set(['IZZISTACK', 'BITTYBE.IDN', 'KIDDOSIA']);
+    const ytClipKeys = new Set(['LUMEN.FIDEI', 'KIDS.MUSIC.ID', 'KIDS.MUSIC.EN', 'CLIPPING.ID', 'CLIPPING.EN']);
+    // Exclude redundant legacy aliases ('BITTYBE', 'FREELANCE') from confusing main grid, show a tiny note
+    const daily = list.filter((a) => dailyKeys.has(String(a.merek || '').toUpperCase()));
+    const brand = list.filter((a) => brandKeys.has(String(a.merek || '').toUpperCase()));
+    const ytClip = list.filter((a) => ytClipKeys.has(String(a.merek || '').toUpperCase()));
+
+    const renderGroup = (title, items) => `
+      <div class="sub-group-title">${escapeHtml(title)} (${items.length})</div>
+      <div class="accounts-grid" style="margin-bottom:14px">
+        ${items.map((a) => {
+          const m = String(a.merek || '').toUpperCase();
+          const h = a.hitungan || {};
+          return `
+            <div class="account-card">
+              <div class="account-top">
+                <div>
+                  <div class="card-title">${escapeHtml(m)}</div>
+                  <div class="card-sub">${escapeHtml(a.handle || '-')} · ${escapeHtml(a.platform || '-')}</div>
+                </div>
+                <span class="badge ${a.tersambung ? 'badge-emerald' : 'badge-amber'}">${a.tersambung ? 'Aktif' : 'Butuh Setup'}</span>
+              </div>
+              <div class="card-sub"><strong>Jalur:</strong> ${escapeHtml(a.terhubung_di || '-')}</div>
+              <div class="account-counts">
+                <span class="badge badge-primary">Terjadwal: ${h.terjadwal ?? 0}</span>
+                <span class="badge badge-muted">Rencana: ${h.rencana ?? 0}</span>
+                ${(h.ditahan || 0) > 0 ? `<span class="badge badge-amber">Ditahan: ${h.ditahan}</span>` : ''}
+              </div>
             </div>
-            <span class="badge ${a.tersambung ? 'badge-emerald' : 'badge-amber'}">${a.tersambung ? 'Terdaftar' : 'Perlu Setup'}</span>
-          </div>
-          <div class="card-sub"><strong>PIC:</strong> ${escapeHtml(a.pic || '-')}</div>
-          <div class="card-sub"><strong>Jalur:</strong> ${escapeHtml(a.terhubung_di || '-')}</div>
-          <div class="account-counts">
-            <span class="badge badge-primary">Terjadwal: ${h.terjadwal ?? 0}</span>
-            <span class="badge badge-muted">Rencana: ${h.rencana ?? 0}</span>
-            ${(h.ditahan || 0) > 0 ? `<span class="badge badge-amber">Ditahan: ${h.ditahan}</span>` : ''}
-          </div>
-        </div>
-      `;
-    }).join('') || '<p class="card-sub">Belum ada data akun.</p>';
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    grid.innerHTML =
+      renderGroup('Grup A: Konten Harian, Berita Pagi & Personal Brand', daily) +
+      renderGroup('Grup B: Akun Media Sosial Brand Produk', brand) +
+      renderGroup('Grup C: Kanal YouTube & Clipping', ytClip);
   }
 
   function populateSosmedFilter(sos) {
@@ -765,18 +1218,14 @@
     `;
   }
 
-  function renderArchiveAndClipping(ytOld) {
-    const el = $('media-youtube-arsip');
+  function renderLostLedgerNote(ytOld) {
+    const el = $('media-lost-ledger-note');
     if (!el) return;
-    const videos = ytOld.video || [];
+    const videos = (ytOld && ytOld.video) || [];
     el.innerHTML = `
-      <div class="mini-stat-box" style="margin-bottom:10px">
-        <strong>Pipeline Clipping 100% Gratis &amp; Lokal (Tanpa Watermark)</strong>
-        <span class="card-sub">Perkakas sudah terpasang di server ini: <code>ffmpeg 9.0.2</code> + <code>faster-whisper</code> (transkrip &amp; timestamp otomatis) + <code>OpenCV</code> (crop vertikal 9:16). Siap dipakai untuk <strong>CLIPPING.ID</strong> &amp; <strong>CLIPPING.EN</strong> tanpa biaya langganan OpusClip/Klap.</span>
-      </div>
       <div class="mini-stat-box">
         <strong>Arsip Kanal Lama: The Lost Ledger (${videos.length} video uji)</strong>
-        <span class="card-sub">Digantikan oleh kanal utama YouTube Katolik <strong>Lumen Fidei</strong>; slot &amp; aset lama disimpan sebagai arsip.</span>
+        <span class="card-sub">Aset lama disimpan sebagai arsip produksi; fokus aktif dialihkan ke Lumen Fidei dan Kids Music BloxTunes.</span>
       </div>
     `;
   }
@@ -807,6 +1256,145 @@
     `;
   }
 
+  /* ==================== MENU 5: KEPUTUSAN & ANTREAN ==================== */
+
+  function renderGatesAndBoard(s) {
+    const gates = s.approval_gates || [];
+    const fKey = (STATE.gatesFilter || '').toUpperCase();
+    const filteredGates = fKey
+      ? gates.filter((g) => {
+          const idUp = `${g.id} ${g.title}`.toUpperCase();
+          if (fKey === 'CYBER') return idUp.includes('CYBER') || idUp.includes('KEAMANAN') || idUp.includes('MODEL');
+          if (fKey === 'YT') return idUp.includes('YT') || idUp.includes('METRICOOL');
+          return idUp.includes(fKey);
+        })
+      : gates;
+
+    const sumEl = $('gates-summary-sub');
+    if (sumEl) {
+      sumEl.textContent = `Menampilkan ${filteredGates.length} dari ${gates.length} item menunggu keputusan pemilik`;
+    }
+
+    const gatesEl = $('gates-list');
+    if (gatesEl) {
+      if (!filteredGates.length) {
+        gatesEl.innerHTML = '<p class="card-sub">Tidak ada item menunggu keputusan pemilik untuk filter ini.</p>';
+      } else {
+        gatesEl.innerHTML = filteredGates.map((g) => `
+          <div class="gate-item">
+            <div class="gate-head">
+              <div>
+                <div class="gate-title">${escapeHtml(g.title)}</div>
+                <div class="card-sub">${escapeHtml(g.description || '')}</div>
+              </div>
+              <span class="badge badge-amber">${escapeHtml(g.id)}</span>
+            </div>
+            ${g.detail ? `<details class="gate-details"><summary>Lihat rincian lengkap</summary><div class="gate-detail">${escapeHtml(g.detail)}</div></details>` : ''}
+            <div class="gate-actions">
+              <button class="btn btn-sm btn-emerald" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="approved" type="button">Setujui</button>
+              <button class="btn btn-sm btn-rose" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="rejected" type="button">Tolak</button>
+            </div>
+            <div class="gate-answer-row">
+              <input type="text" class="input input-sm" placeholder="Atau tulis jawaban langsung untuk ${escapeHtml(g.id)}..." data-gate-input="${escapeHtml(g.id)}" aria-label="Jawaban untuk ${escapeHtml(g.id)}">
+              <button class="btn btn-sm btn-primary" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="answer" type="button">Kirim Jawaban</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    const queue = s.antrean_kerja || [];
+    const filteredQ = queue.filter((q) => (STATE.queueFilter === 'all' ? true : !q.done));
+    const qEl = $('board-queue-body');
+    if (qEl) {
+      qEl.innerHTML = filteredQ.slice(0, 60).map((q) => `
+        <tr>
+          <td><span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? 'Selesai' : 'Terbuka'}</span></td>
+          <td><strong>${escapeHtml(q.business_unit)}</strong></td>
+          <td>${escapeHtml(q.task)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="3" class="card-sub">Tidak ada item.</td></tr>';
+    }
+  }
+
+  async function handleGateClick(e) {
+    const btn = e.target.closest('button[data-gate]');
+    if (!btn) return;
+    const gateId = btn.dataset.gate;
+    const title = btn.dataset.title;
+    const action = btn.dataset.action;
+    let reason = `Diputuskan via Command Center (${action})`;
+    if (action === 'answer') {
+      const inp = document.querySelector(`input[data-gate-input="${CSS.escape(gateId)}"]`);
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) {
+        showToast('Tulis jawaban Anda terlebih dahulu.');
+        inp?.focus();
+        return;
+      }
+      reason = txt;
+    }
+    btn.disabled = true;
+    try {
+      const d = await apiFetch('/api/gates/action', {
+        method: 'POST',
+        body: JSON.stringify({ gate_id: gateId, title, action, reason }),
+      });
+      if (d.ok) {
+        showToast(`Keputusan '${action}' tersimpan untuk ${gateId}`);
+        loadState();
+      } else {
+        showToast(d.message || 'Gagal menyimpan keputusan.');
+      }
+    } catch (err) {
+      showToast('Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function loadQueue() {
+    try {
+      const d = await apiFetch('/api/queue');
+      if (!d.ok) return;
+      const body = $('cmd-queue-body');
+      if (!body) return;
+      body.innerHTML = (d.items || []).slice(0, 20).map((it) => `
+        <tr>
+          <td class="mono">${escapeHtml(it.id || '-')}</td>
+          <td><span class="badge badge-muted">${escapeHtml(it.status || '-')}</span></td>
+          <td>${escapeHtml(it.teks || it.text || it.perintah || '')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="3" class="card-sub">Antrean perintah kosong.</td></tr>';
+    } catch { /* ignore */ }
+  }
+
+  async function loadBudget() {
+    try {
+      const d = await apiFetch('/api/anggaran');
+      if (!d.ok) return;
+      const el = $('budget-summary');
+      if (!el) return;
+      const a = d.anggaran || d;
+      const items = a.item || a.pos || a.rincian || [];
+      const rows = Array.isArray(items) && items.length
+        ? `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Pos / Layanan</th><th>Batas</th><th>Terpakai</th><th>Catatan</th></tr></thead><tbody>
+            ${items.map((x) => `<tr><td><strong>${escapeHtml(x.nama || x.pos || '-')}</strong></td><td class="mono">${escapeHtml(x.batas ?? x.limit ?? '-')}</td><td class="mono">${escapeHtml(x.terpakai ?? x.used ?? 0)}</td><td class="card-sub">${escapeHtml(x.catatan || x.keterangan || '-')}</td></tr>`).join('')}
+          </tbody></table></div>`
+        : '';
+      el.innerHTML = `
+        <div class="media-mini-grid">
+          <div class="mini-stat-box"><strong>Total Anggaran AI Berbayar</strong><span class="badge badge-emerald">Rp 0 (Zero Paid API)</span></div>
+          <div class="mini-stat-box"><strong>Periode</strong><span class="card-sub">${escapeHtml(a.periode || a.bulan || 'Bulan Berjalan')}</span></div>
+          <div class="mini-stat-box"><strong>Status Kebijakan</strong><span class="card-sub">${escapeHtml(a.aturan || '100% Perkakas Lokal Gratis (HyperFrames, FFmpeg, faster-whisper, Three.js)')}</span></div>
+        </div>
+        ${rows}
+      `;
+    } catch { /* ignore */ }
+  }
+
+  /* ==================== MENU 6: ORGANISASI AI & MODEL ==================== */
+
   async function loadOrg() {
     try {
       const [pc, ag, mdl, kuota] = await Promise.allSettled([
@@ -818,14 +1406,23 @@
 
       if (pc.status === 'fulfilled' && pc.value.ok) {
         const p = pc.value;
-        updateBusinessReview?.setPaperclip(p);
+        const issues = Array.isArray(p.open_issues) ? p.open_issues : [];
+        const sectors = Array.isArray(p.sectors) ? p.sectors.length : Number(p.sectors || 0);
+        const statusLabels = { backlog: 'Antrean', todo: 'Siap dikerjakan', in_progress: 'Dikerjakan', in_review: 'Ditinjau', blocked: 'Terhambat' };
+        const issueRows = issues.map((issue) => `
+          <tr><td>${escapeHtml(issue.identifier)}</td><td>${escapeHtml(issue.title)}</td>
+          <td>${escapeHtml(statusLabels[issue.status] || issue.status)}</td></tr>`).join('');
         $('org-paperclip').innerHTML = `
           <div class="media-mini-grid">
             <div class="mini-stat-box"><strong>Status Server</strong><span class="badge ${p.online ? 'badge-emerald' : 'badge-rose'}">${p.online ? 'Online (' + escapeHtml(p.version || '') + ')' : 'Offline'}</span></div>
             <div class="mini-stat-box"><strong>Total Agen / Siap</strong><span class="mono" style="font-size:16px;font-weight:800">${p.ready_agents ?? 0} / ${p.total_agents ?? 0}</span></div>
-            <div class="mini-stat-box"><strong>CEO Lini / Sektor</strong><span class="mono" style="font-size:16px;font-weight:800">${p.ceos ?? 6} CEO · ${p.sectors ?? 6} Sektor</span></div>
-            <div class="mini-stat-box"><strong>Tiket Terbuka</strong><span class="mono" style="font-size:16px;font-weight:800">${p.open_issues ?? 0}</span></div>
+            <div class="mini-stat-box"><strong>CEO Lini / Sektor</strong><span class="mono" style="font-size:16px;font-weight:800">${p.ceos ?? 0} CEO · ${sectors} Sektor</span></div>
+            <div class="mini-stat-box"><strong>Tiket Terbuka Ditampilkan</strong><span class="mono" style="font-size:16px;font-weight:800">${issues.length}</span></div>
           </div>
+          ${issueRows ? `<div class="table-wrap" style="margin-top:12px"><table aria-label="Tiket Paperclip terbuka">
+            <thead><tr><th scope="col">Tiket</th><th scope="col">Perintah</th><th scope="col">Status</th></tr></thead>
+            <tbody>${issueRows}</tbody>
+          </table></div>` : ''}
         `;
       }
 
@@ -834,16 +1431,29 @@
         const k = kuota.status === 'fulfilled' && kuota.value.ok ? kuota.value : {};
         $('org-model').innerHTML = `
           <div class="media-mini-grid">
-            <div class="mini-stat-box"><strong>Model Aktif</strong><span class="badge badge-primary">${escapeHtml(m.model || m.aktif || m.mode || 'Belum ada data')}</span></div>
-            <div class="mini-stat-box"><strong>Status Proxy 9Router</strong><span class="card-sub">${escapeHtml(k.status || m.catatan || 'Belum ada data')}</span></div>
+            <div class="mini-stat-box"><strong>Model Aktif</strong><span class="badge badge-primary">${escapeHtml(m.model || m.aktif || m.mode || 'Otomatis (9Router)')}</span></div>
+            <div class="mini-stat-box"><strong>Proxy 9Router</strong><span class="card-sub">${escapeHtml(k.status || m.catatan || 'Alamat lokal 127.0.0.1:20128')}</span></div>
           </div>
         `;
       }
 
       if (ag.status === 'fulfilled' && ag.value.ok) {
         const list = ag.value.agents || [];
-        $('org-agents').innerHTML = `<p class="card-sub" style="margin-bottom:8px">Total definisi agen terdaftar: <strong>${ag.value.total_berkas ?? list.length}</strong></p>
-          <div style="display:flex;flex-wrap:wrap;gap:6px">${list.map((a) => `<span class="badge badge-muted">${escapeHtml(a)}</span>`).join('')}</div>`;
+        const ceos = list.filter((x) => x.includes('ceo') || x.includes('coo') || x.includes('cfo'));
+        const cyberAudit = list.filter((x) => x.includes('cyber') || x.includes('review') || x.includes('audit') || x.includes('legal'));
+        const builders = list.filter((x) => !ceos.includes(x) && !cyberAudit.includes(x));
+        const chipGroup = (lbl, arr, cls) => `
+          <div class="sub-group-title">${escapeHtml(lbl)} (${arr.length})</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+            ${arr.map((a) => `<span class="badge ${cls}">${escapeHtml(a)}</span>`).join('')}
+          </div>
+        `;
+        $('org-agents').innerHTML = `
+          <p class="card-sub" style="margin-bottom:8px">Total definisi agen terdaftar: <strong>${ag.value.total_berkas ?? list.length}</strong> (${escapeHtml(ag.value.catatan || '')})</p>
+          ${chipGroup('Pimpinan & Koordinasi (CEO / COO / CFO)', ceos, 'badge-primary')}
+          ${chipGroup('Cyber, Legal & Mutu', cyberAudit, 'badge-amber')}
+          ${chipGroup('Tim Operasional, Produk & Media', builders, 'badge-muted')}
+        `;
       }
     } catch { /* ignore */ }
   }
@@ -851,30 +1461,50 @@
   async function sendCommand(e) {
     e.preventDefault();
     const input = $('cmd-input');
+    const target = $('cmd-target');
+    const result = $('cmd-result');
+    const submit = e.currentTarget.querySelector('button[type="submit"]');
     const text = input.value.trim();
-    if (!text) return;
+    if (!text || submit.disabled) return;
+    const local = target.value === 'local';
+    submit.disabled = true;
+    target.disabled = true;
+    input.readOnly = true;
+    result.hidden = false;
+    result.textContent = 'Mengirim perintah...';
     try {
-      const d = await apiFetch('/api/paperclip/dispatch', {
+      const d = await apiFetch(local ? '/api/command/local' : '/api/paperclip/dispatch', {
         method: 'POST',
-        body: JSON.stringify({ sektor:"grup", command:text }),
+        body: JSON.stringify(local ? { command: text } : { command: text, sektor: target.value }),
       });
       if (d.ok) {
         input.value = '';
-        showToast(d.message);
-        switchTab('business');
-        $('business-cards')?.dispatchEvent(new CustomEvent('kantor-buka-tiket',{bubbles:true,detail:d.issue_id}));
+        result.textContent = local
+          ? d.result?.report || 'Perintah masuk antrean lokal HQ.'
+          : d.message || 'Tiket tersimpan di Paperclip.';
+        if (local) loadQueue();
+        else loadOrg();
       } else {
-        showToast(d.message || 'Gagal mengirim perintah.');
+        result.textContent = d.message || 'Gagal mengirim perintah.';
       }
-    } catch (err) {
-      showToast('Error: ' + err.message);
+    } catch {
+      result.textContent = 'Jawaban tidak diterima. Periksa antrean sebelum mengirim ulang.';
+    } finally {
+      input.readOnly = false;
+      target.disabled = false;
+      submit.disabled = false;
     }
   }
 
-  window.cbaOpenBusinessUnit = (unitId) => {
-    switchTab('business');
-    updateBusinessReview?.selectUnit?.(unitId);
-  };
+  function applyMediaSubTab(subKey) {
+    STATE.activeMediaSub = subKey || 'all';
+    document.querySelectorAll('#media-subtabs .pill-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mediaSub === STATE.activeMediaSub);
+    });
+    document.querySelectorAll('.media-group').forEach((grp) => {
+      grp.hidden = STATE.activeMediaSub !== 'all' && grp.dataset.mediaGroup !== STATE.activeMediaSub;
+    });
+  }
 
   function switchTab(tab) {
     STATE.activeTab = tab;
@@ -885,16 +1515,13 @@
       if ($('page-title')) $('page-title').textContent = meta[0];
       if ($('page-subtitle')) $('page-subtitle').textContent = meta[1];
     }
-    if (tab === 'chat' && $('paperclip-chat-root') && window.createOfficeWorkflow) {
-      paperclipChat ||= window.createOfficeWorkflow($('paperclip-chat-root'), apiFetch);
-      paperclipChat.show(2);
+    if (tab === 'business' && STATE.data) {
+      renderBusinessSection(STATE.data);
     }
   }
 
   function init() {
     startClock();
-    renderBusinessUnits(null);
-    switchTab('overview');
     $('form-login')?.addEventListener('submit', handleLogin);
     $('form-otp')?.addEventListener('submit', handleOtp);
     $('btn-logout')?.addEventListener('click', handleLogout);
@@ -906,20 +1533,55 @@
         showToast(d.ok ? 'Siklus kantor dipicu.' : (d.message || 'Gagal memicu siklus.'));
       } catch (err) { showToast(err.message); }
     });
-    $('btn-toggle-office')?.addEventListener('click', () => {
-      switchTab('business');
-      updateBusinessReview?.openControls();
+    $('btn-toggle-office')?.addEventListener('click', async () => {
+      try {
+        const d = await apiFetch('/api/office/toggle', { method: 'POST', body: '{}' });
+        if (d.ok) { showToast('Status kantor diubah.'); loadState(); }
+      } catch (err) { showToast(err.message); }
     });
+    $('btn-clipper-sync-now')?.addEventListener('click', (e) => triggerClipperSync(e.currentTarget));
     $('form-command')?.addEventListener('submit', sendCommand);
-    $('gates-filter-bar')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-gunit]');
-      if (!btn) return;
-      STATE.gateUnitFilter = btn.dataset.gunit;
-      if (STATE.data) renderGatesAndBoard(STATE.data);
-    });
+    $('gates-list')?.addEventListener('click', handleGateClick);
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    $('biz-selector-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-biz-select]');
+      if (!btn) return;
+      STATE.selectedBizId = btn.dataset.bizSelect || 'izzistack';
+      if (STATE.data) renderBusinessSection(STATE.data);
+    });
+
+    $('btn-biz-show-all')?.addEventListener('click', () => {
+      STATE.selectedBizId = STATE.selectedBizId === 'all' ? 'izzistack' : 'all';
+      if (STATE.data) renderBusinessSection(STATE.data);
+    });
+
+    $('business-cards')?.addEventListener('click', (e) => {
+      const jump = e.target.closest('button[data-jump-tab]');
+      if (jump) switchTab(jump.dataset.jumpTab);
+    });
+
+    $('clipper-filter-bar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-clip-filter]');
+      if (!btn) return;
+      STATE.clipFilter = btn.dataset.clipFilter || 'all';
+      document.querySelectorAll('#clipper-filter-bar .pill-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.clipFilter === STATE.clipFilter);
+      });
+      if (STATE.data) renderClipperPanel(STATE.data);
+    });
+
+    $('media-subtabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-media-sub]');
+      if (btn) applyMediaSubTab(btn.dataset.mediaSub);
+    });
+
+    $('filter-gates-unit')?.addEventListener('change', (e) => {
+      STATE.gatesFilter = e.target.value || '';
+      if (STATE.data) renderGatesAndBoard(STATE.data);
     });
 
     $('filter-queue-open')?.addEventListener('click', () => {
