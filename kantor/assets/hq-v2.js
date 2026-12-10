@@ -1095,17 +1095,19 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     $('media-youtube-katolik').innerHTML = `
       <div class="season-tabs" id="yt-season-tabs">${tabsHtml}</div>
       <div class="ep-grid" id="yt-ep-grid">${epsHtml}</div>
-      <div style="margin-top:16px">
-        <div class="card-sub" style="font-weight:700;margin-bottom:8px">Alur Produksi Visual Lokal:</div>
-        <div class="media-mini-grid">${alurHtml}</div>
-      </div>
+      ${alurHtml ? `
+        <div style="margin-top:16px">
+          <div class="card-sub" style="font-weight:700;margin-bottom:8px">Alur Produksi Visual Lokal:</div>
+          <div class="media-mini-grid">${alurHtml}</div>
+        </div>
+      ` : ''}
     `;
 
     const chars = Object.keys(seri.karakter || {});
     const charEl = $('media-youtube-karakter');
     if (charEl) {
       charEl.innerHTML = `
-        <p class="card-sub" style="margin-bottom:10px">Total <strong>${chars.length}</strong> karakter referensi siap di <code>D:\\CBA\\youtube\\katolik\\Karakter</code> (+ <strong>${Object.keys(seri.perlu_dibuat || {}).length}</strong> karakter pendukung).</p>
+        <p class="card-sub" style="margin-bottom:10px">Total <strong>${chars.length}</strong> karakter referensi siap di pustaka karakter lokal (+ <strong>${Object.keys(seri.perlu_dibuat || {}).length}</strong> karakter pendukung).</p>
         <div class="char-grid">
           ${chars.slice(0, 18).map((name) => `
             <div class="char-card">

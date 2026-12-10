@@ -793,7 +793,17 @@ code { overflow-wrap: anywhere; word-break: break-word; }
 .infog-dot.done { background: var(--emerald); }
 .infog-dot.wait { background: var(--amber); }
 
-.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; max-width: 100%; }
+.filter-bar .input, .filter-bar select { flex: 1 1 150px; min-width: 0; }
+.media-accounts-stack { display: flex; flex-direction: column; gap: 14px; }
+.sub-group-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 4px;
+}
 .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
