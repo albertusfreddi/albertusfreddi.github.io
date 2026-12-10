@@ -270,10 +270,24 @@
             <div id="media-svg-bars"></div>
             <div id="media-subtabs" class="pillar-filter-bar" role="tablist" aria-label="Sub kategori media" style="margin-top:14px">
               <button class="pill-btn active" data-media-sub="all" type="button">Semua Bagian</button>
+              <button class="pill-btn" data-media-sub="clipforge" type="button">Klip Ter-Submit</button>
               <button class="pill-btn" data-media-sub="sosmed" type="button">8 Akun Sosmed &amp; Jadwal</button>
               <button class="pill-btn" data-media-sub="katolik" type="button">YouTube Lumen Fidei</button>
               <button class="pill-btn" data-media-sub="kids" type="button">Kids Music Roblox</button>
               <button class="pill-btn" data-media-sub="blog" type="button">Artikel &amp; SEO Blog</button>
+            </div>
+          </div>
+
+          <div class="media-group" data-media-group="clipforge">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Klip Ter-Upload &amp; Ter-Submit (ClipForge AI Live)</div>
+                  <div class="card-sub" id="clipforge-submitted-sub">Menampilkan khusus klip yang sudah tayang dan sudah masuk ContentRewards</div>
+                </div>
+                <span id="clipforge-submitted-badge" class="badge badge-emerald">0 klip</span>
+              </div>
+              <div id="media-clipforge-submitted"></div>
             </div>
           </div>
 
@@ -352,12 +366,11 @@
             <div class="card">
               <div class="card-head">
                 <div>
-                  <div class="card-title">Artikel &amp; SEO Blog Lintas Merek + Arsip Lost Ledger</div>
-                  <div class="card-sub">Daftar artikel terbit, draf per merek, dan arsip storyboard video panjang lama</div>
+                  <div class="card-title">Artikel &amp; SEO Blog Lintas Merek</div>
+                  <div class="card-sub">Daftar artikel terbit dan draf aktif per merek</div>
                 </div>
               </div>
               <div id="media-blog"></div>
-              <div id="media-lost-ledger-note" style="margin-top:12px"></div>
             </div>
           </div>
         </section>
@@ -450,6 +463,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261210-clips"></script>
 </body>
 </html>

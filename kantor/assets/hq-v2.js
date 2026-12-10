@@ -243,6 +243,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       renderOverview(res.state);
       renderBusinessSection(res.state);
       renderClipperPanel(res.state);
+      renderSubmittedClips(res.state.clipforge_submitted || {});
       renderGatesAndBoard(res.state);
       renderMediaInfographic();
     } catch (err) {
@@ -912,17 +913,40 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       `).join('');
     }
 
-    const filteredClips = clips.filter((c) => {
-      const st = String(c.submit_status || '').toLowerCase();
-      if (STATE.clipFilter === 'submitted') return Boolean(c.submitted_ok);
-      if (STATE.clipFilter === 'pending') return st.includes('menunggu') || st.includes('belum upload') || st.includes('tunda');
-      if (STATE.clipFilter === 'expired') return st.includes('lewat');
-      return true;
-    });
+    // Tampilkan KHUSUS klip yang sudah ter-upload & ter-submit (buang klip lama/belum upload/expired)
+    const liveSubList = (((s || {}).clipforge_submitted || {}).clips || []).map((c) => ({
+      campaign: c.campaign || '-',
+      filename: (c.url || '').split('/').pop() || 'live-post',
+      website: 'Content Rewards',
+      campaign_url: 'https://contentrewards.com',
+      cpm_display: 'Live API',
+      platform: (c.platform || '-').toUpperCase(),
+      upload_status: 'Sudah Upload',
+      post_url: c.url || '',
+      views: Number(c.views || 0),
+      est_usd: Number(c.est_usd || 0),
+      est_idr: Math.round(Number(c.est_usd || 0) * 16000),
+      potential_50k_idr: 0,
+      submitted_ok: true,
+      submit_status: `Submit OK (${c.status || 'tracking'})`,
+    }));
+
+    const seenPostUrls = new Set(liveSubList.map((x) => x.post_url).filter(Boolean));
+    const activeClips = [...liveSubList];
+    for (const c of clips) {
+      const isUploadedAndSubmitted = Boolean(c.submitted_ok) && Boolean(c.post_url);
+      if (isUploadedAndSubmitted && !seenPostUrls.has(c.post_url)) {
+        seenPostUrls.add(c.post_url);
+        activeClips.push(c);
+      }
+    }
+
+    const filteredClips = activeClips;
+    const activeViews = activeClips.reduce((acc, c) => acc + Number(c.views || 0), 0);
 
     const subLbl = $('clipper-table-sub');
     if (subLbl) {
-      subLbl.textContent = `Menampilkan ${filteredClips.length} dari ${clips.length} klip · ${subOk} tersubmit · ${viewsTotal} views · ${formatIdr(clp.est_idr_earned ?? 0)} ($${(clp.est_usd_earned ?? 0).toFixed(2)})`;
+      subLbl.textContent = `Menampilkan ${filteredClips.length} klip yang sudah upload & submit · ${activeViews.toLocaleString('id-ID')} views · ${formatIdr(clp.est_idr_earned ?? 0)} ($${(clp.est_usd_earned ?? 0).toFixed(2)})`;
     }
 
     const tableEl = $('media-youtube-arsip');
@@ -985,13 +1009,10 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         populateSosmedFilter(sos.value);
         renderSosmedTable();
       }
-      if (ytOld.status === 'fulfilled' && ytOld.value.ok) {
-        STATE.youtubeArchive = ytOld.value;
-        renderLostLedgerNote(ytOld.value);
-      }
       if (blog.status === 'fulfilled' && blog.value.ok) {
         renderBlogList(blog.value);
       }
+      renderSubmittedClips((STATE.data || {}).clipforge_submitted || {});
       renderMediaInfographic();
     } catch (err) {
       console.error('Media load error:', err);
@@ -1005,13 +1026,13 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     const seri = STATE.youtubeSeri;
     const totalEps = seri ? (seri.musim || []).reduce((acc, m) => acc + (m.episode || []).length, 0) : (med.youtube_katolik_episode ?? 32);
     const tracks = (STATE.youtubeKids?.tracks || []).length || (med.youtube_kids_tracks ?? 4);
-    const lostCnt = (STATE.youtubeArchive?.video || []).length || 30;
+    const submittedCnt = ((STATE.data || {}).clipforge_submitted || {}).total ?? 0;
 
     const bars = [
+      { label: 'Klip Ter-Upload & Ter-Submit (Live)', val: submittedCnt, max: 30, color: '#10b981' },
       { label: 'Video Sosmed 8 Akun Terender', val: med.video_terender ?? 0, max: 300, color: '#0891b2' },
       { label: 'Entri Jadwal Terposting (Buffer)', val: med.entri_jadwal_v4 ?? 0, max: 150, color: '#2563eb' },
       { label: 'YouTube Lumen Fidei (Episode)', val: totalEps, max: 50, color: '#4f46e5' },
-      { label: 'Arsip The Lost Ledger (Storyboard)', val: lostCnt, max: 50, color: '#64748b' },
       { label: 'Kids Music BloxTunes (Lagu)', val: tracks, max: 20, color: '#d97706' },
     ];
     el.innerHTML = bars.map((b) => {
@@ -1272,14 +1293,56 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     `;
   }
 
-  function renderLostLedgerNote(ytOld) {
-    const el = $('media-lost-ledger-note');
+  function renderSubmittedClips(subData) {
+    const el = $('media-clipforge-submitted');
     if (!el) return;
-    const videos = (ytOld && ytOld.video) || [];
+    const clips = Array.isArray(subData?.clips) ? subData.clips : [];
+    const badge = $('clipforge-submitted-badge');
+    const sub = $('clipforge-submitted-sub');
+    if (badge) badge.textContent = `${clips.length} klip`;
+    if (sub) {
+      sub.textContent = subData?.updated_at_wib
+        ? `Khusus klip yang sudah tayang & masuk ContentRewards · diperbarui ${subData.updated_at_wib}`
+        : 'Khusus klip yang sudah tayang dan sudah masuk ContentRewards';
+    }
+    if (!clips.length) {
+      el.innerHTML = '<p class="card-sub">Belum ada klip yang sudah ter-upload dan ter-submit.</p>';
+      return;
+    }
+    const fmtWib = (iso) => {
+      if (!iso) return '-';
+      try {
+        return new Date(iso).toLocaleString('id-ID', {
+          timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        }) + ' WIB';
+      } catch { return iso; }
+    };
     el.innerHTML = `
-      <div class="mini-stat-box">
-        <strong>Arsip Kanal Lama: The Lost Ledger (${videos.length} video uji)</strong>
-        <span class="card-sub">Aset lama disimpan sebagai arsip produksi; fokus aktif dialihkan ke Lumen Fidei dan Kids Music BloxTunes.</span>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Platform</th>
+              <th>Link Klip</th>
+              <th>Views / Like</th>
+              <th>Status</th>
+              <th>Waktu Submit</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${clips.map((c) => `
+              <tr>
+                <td><strong>${escapeHtml(c.campaign || '-')}</strong></td>
+                <td><span class="badge badge-muted">${escapeHtml((c.platform || '-').toUpperCase())}</span></td>
+                <td><a href="${escapeHtml(c.url || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--primary,#34d399);text-decoration:underline">${escapeHtml((c.url || '').replace(/^https?:\/\/(www\.)?/, '').slice(0, 46))}</a></td>
+                <td class="mono">${Number(c.views || 0).toLocaleString('id-ID')} / ${Number(c.likes || 0).toLocaleString('id-ID')}</td>
+                <td><span class="badge badge-emerald">${escapeHtml(c.status || 'submitted')}</span></td>
+                <td class="mono">${escapeHtml(fmtWib(c.submitted_at || c.posted_at))}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
       </div>
     `;
   }
