@@ -738,11 +738,18 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
                   </div>
                 `;
               }).join('')}
-              ${u.blockers.queue.slice(0, 4).map((q) => `
-                <div class="blocker-item">
-                  <strong>[Antrean ${escapeHtml(q.business_unit)}]</strong> ${escapeHtml(cleanJargon(q.task))}
-                </div>
-              `).join('')}
+              ${u.blockers.queue.slice(0, 4).map((q) => {
+                const hq = humanizeTextBlock(q.task, q.business_unit);
+                return `
+                  <div class="blocker-item">
+                    <div><strong>${escapeHtml(hq.headline)}</strong> <span class="badge badge-muted" style="margin-left:6px">Antrean ${escapeHtml(q.business_unit)}</span></div>
+                    <div class="gate-human-body" style="margin-top:6px;margin-bottom:0">
+                      ${hq.paragraphs.slice(0, 2).map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+                      ${hq.steps.length ? `<ol class="gate-steps">${hq.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           ` : '<p class="card-sub">Tidak ada hambatan khusus yang menahan lini ini.</p>'}
         </div>
@@ -1302,19 +1309,21 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     if (up.includes('IZZI')) return 'Izzistack';
     if (up.includes('BITTYBE')) return 'Bittybe';
     if (up.includes('KIDDOSIA')) return 'Kiddosia';
-    if (up.includes('YT') || up.includes('YOUTUBE') || up.includes('METRICOOL') || up.includes('FABLE')) return 'YouTube & Sosmed';
-    if (up.includes('CYBER') || up.includes('KEAMANAN')) return 'Keamanan & Server';
+    if (up.includes('CLAUDE-FABLE') || up.includes('MODEL_REVIEW') || up.includes('MODEL REVIEW')) return 'Organisasi AI';
+    if (up.includes('YT') || up.includes('YOUTUBE') || up.includes('METRICOOL') || up.includes('LUMEN FIDEI')) return 'YouTube & Sosmed';
+    if (up.includes('CYBER') || up.includes('KEAMANAN') || up.includes('ZERO-TRUST')) return 'Keamanan & Server';
     if (up.includes('DUITKU')) return 'Pembayaran PT CBA';
-    if (up.includes('PASANG') || up.includes('OTO')) return 'Otomasi & Server';
+    if (up.includes('CLOUDFLARE') || up.includes('WORKER') || up.includes('PASANG') || up.includes('OTO')) return 'Otomasi & Server';
     return 'Operasional';
   }
 
   function cleanJargon(text) {
     return String(text || '')
       .replace(/\[PENDING-[^\]]+\]/gi, '')
-      .replace(/\[[A-Z0-9_-]{3,}\]/g, (m) => m) // preserve bracketed tags temporarily if any
-      .replace(/[A-Z]:\\[^\s,);`]+/g, 'dokumen internal tim')
-      .replace(/\/[\w./-]+\.(?:py|js|mjs|ts|md|json|bat|sh)\b/g, 'berkas sistem')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/(?:[A-Za-z]:[\\/]|~[\\/]|[\w.-]+\/)[\w.\\/-]+\.(?:py|js|mjs|cjs|ts|tsx|md|json|yaml|yml|sql|bat|sh|local|txt)\b/gi, 'dokumen internal tim')
+      .replace(/[A-Za-z]:\\[^\s,);`]+/g, 'dokumen internal tim')
+      .replace(/~\/[^\s,);`]+/g, 'berkas pengaturan lokal')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/\bizin\s+OAuth\b/gi, 'izin akses akun')
       .replace(/\bOAuth\b/gi, 'izin akses akun')
@@ -1322,62 +1331,91 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       .replace(/\bakun\s+merchant\b/gi, 'akun pembayaran bisnis')
       .replace(/\bmerchant\b/gi, 'akun pembayaran bisnis')
       .replace(/\bkredensial\b/gi, 'kunci akses')
-      .replace(/\benv\b/gi, 'pengaturan rahasia')
+      .replace(/(?<![.\w-])env(?![.\w-])/gi, 'pengaturan rahasia')
+      .replace(/\.env\.production\.local/gi, 'berkas pengaturan produksi')
+      .replace(/\.env\b/gi, 'berkas pengaturan rahasia')
       .replace(/\(\s*,\s*/g, '(')
       .replace(/,\s*\)/g, ')')
       .replace(/\(\s*\)/g, '')
+      .replace(/\s+sesuai\s+(?=(?:agar|untuk|di|,|\.|$))/gi, ' ')
       .replace(/\s{2,}/g, ' ')
       .trim();
   }
 
-  function humanizeGate(g) {
-    const rawTitle = String(g.title || '').trim();
-    const rawDesc = String(g.description || '').trim();
+  function findSplitIndexOutsideParens(str, sep) {
+    let depth = 0;
+    for (let i = 0; i <= str.length - sep.length; i += 1) {
+      const ch = str[i];
+      if (ch === '(') depth += 1;
+      else if (ch === ')' && depth > 0) depth -= 1;
+      else if (depth === 0 && str.slice(i, i + sep.length) === sep) {
+        return i;
+      }
+    }
+    return -1;
+  }
 
-    // Strip leading [TAG] like [GRP-DUITKU-MERCHANT] from the display headline
-    const strippedTitle = rawTitle.replace(/^(?:\[[A-Z0-9_-]+\]\s*)+/i, '').trim();
-
-    let headline = strippedTitle;
-    let bodyText = rawDesc;
-
-    // Split "Judul (...): penjelasan panjang" — allow up to 280 chars for long Indonesian titles
-    const colonIdx = strippedTitle.indexOf(': ');
-    if (colonIdx > 10 && colonIdx < 280) {
-      headline = strippedTitle.slice(0, colonIdx).trim();
-      const afterColon = strippedTitle.slice(colonIdx + 2).trim();
-      bodyText = bodyText ? `${afterColon}. ${bodyText}` : afterColon;
+  function humanizeTextBlock(rawHeadlineText, extraBodyText = '') {
+    let combined = String(rawHeadlineText || '').trim();
+    const extra = String(extraBodyText || '').trim();
+    if (extra) {
+      combined = combined ? `${combined} | ${extra}` : extra;
     }
 
-    // Remove trailing category/pending tags from headline e.g. "(PEMBAYARAN & HUKUM, [PENDING-GRP-01])"
+    // Strip leading [TAG] badges like [GRP-DUITKU-MERCHANT], [LANJUT-167-...]
+    const stripped = combined.replace(/^(?:\[[A-Z0-9_./ -]+\]\s*)+/i, '').trim();
+
+    let headline = stripped;
+    let bodyText = '';
+
+    // 1. Prefer splitting on top-level ' | ' outside parentheses
+    const pipeIdx = findSplitIndexOutsideParens(stripped, ' | ');
+    if (pipeIdx > 8) {
+      headline = stripped.slice(0, pipeIdx).trim();
+      bodyText = stripped.slice(pipeIdx + 3).trim();
+    } else {
+      // 2. Otherwise split on top-level ': ' up to 300 chars
+      const colonIdx = findSplitIndexOutsideParens(stripped, ': ');
+      if (colonIdx > 10 && colonIdx < 300) {
+        headline = stripped.slice(0, colonIdx).trim();
+        bodyText = stripped.slice(colonIdx + 2).trim();
+      }
+    }
+
+    // Remove trailing category/status tags like "(PEMBAYARAN & HUKUM)"
     headline = headline
       .replace(/\(\s*[A-Z0-9 &/_-]+(?:,\s*\[PENDING-[^\]]+\])?\s*\)\s*$/g, '')
       .trim();
     headline = cleanJargon(headline).replace(/\.$/, '');
 
-    // Clean bodyText while stripping internal [TAG] references for plain reading
+    // Clean bodyText & strip remaining inline [TAG] markers outside headlines
     let cleaned = cleanJargon(bodyText)
-      .replace(/\[[A-Z0-9_-]{3,}\]/g, '')
+      .replace(/\[[A-Z0-9_.-]{3,}\]/g, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
 
-    // Extract numbered steps (1) ... (2) ... (3) ... even if steps contain parentheses
+    // Extract numbered steps (1) ... (2) ... (3) ...
     const stepMatches = [...cleaned.matchAll(/\(\d+\)\s*([\s\S]+?)(?=(?:,\s*|\s+)\(\d+\)\s|$)/g)];
     let introText = cleaned;
     const steps = [];
     if (stepMatches.length >= 2) {
       const firstIdx = cleaned.indexOf(stepMatches[0][0]);
-      introText = cleaned.slice(0, firstIdx).replace(/\s*(Tindakan pemilik|Langkah|Caranya)\s*:?\s*$/i, '').trim();
+      introText = cleaned.slice(0, firstIdx).trim();
       stepMatches.forEach((m) => {
         const s = m[1].trim().replace(/[,.;]+$/, '');
         if (s) steps.push(s.charAt(0).toUpperCase() + s.slice(1));
       });
     }
 
-    // Force line breaks before key transition phrases so they always start a fresh paragraph
+    // Remove trailing lead-in phrases so they never duplicate "Yang perlu Anda lakukan:"
     introText = introText
-      .replace(/\s+(Rekomendasi|Catatan|Opsi|Agar\s+dapat|Pendaftaran\s+akun)\b/g, '\n$1');
+      .replace(/\s*(?:Tindakan pemilik|Yang perlu Anda lakukan|Langkah(?:\s+pemilik)?|Caranya|Tugas)\s*:?\s*$/i, '')
+      .trim();
 
-    // Split into crisp 1-sentence paragraphs for comfortable reading
+    // Force fresh paragraph breaks before key transition words
+    introText = introText
+      .replace(/\s+(Rekomendasi:|Catatan:|CATATAN PENUNDAAN|Opsi:|Dampak:|Agar\s+dapat|Pendaftaran\s+akun|Tambahan\s+dari)/g, '\n$1');
+
     const paragraphs = [];
     introText.split('\n').forEach((chunk) => {
       const sentences = chunk
@@ -1388,15 +1426,22 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     });
 
     if (!paragraphs.length && !steps.length) {
-      paragraphs.push('Tim sudah menyiapkan seluruh bagian teknisnya dan hanya menunggu keputusan Anda agar langkah berikutnya bisa langsung dijalankan.');
+      paragraphs.push('Tim sudah menyiapkan seluruh bagian teknisnya dan menunggu keputusan Anda untuk langkah berikutnya.');
     }
 
+    return { headline, paragraphs, steps };
+  }
+
+  function humanizeGate(g) {
+    const rawTitle = String(g.title || '').trim();
+    const rawDesc = String(g.description || '').trim();
+    const parsed = humanizeTextBlock(rawTitle, rawDesc);
     const rawTechnical = [g.id, g.title, g.description, g.detail].filter(Boolean).join('\n');
     return {
-      headline,
-      unit: friendlyUnitName(`${g.id} ${rawTitle}`),
-      paragraphs,
-      steps,
+      headline: parsed.headline,
+      unit: friendlyUnitName(`${g.id} ${rawTitle} ${rawDesc}`),
+      paragraphs: parsed.paragraphs,
+      steps: parsed.steps,
       rawTechnical,
     };
   }
@@ -1464,13 +1509,26 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     const filteredQ = queue.filter((q) => (STATE.queueFilter === 'all' ? true : !q.done));
     const qEl = $('board-queue-body');
     if (qEl) {
-      qEl.innerHTML = filteredQ.slice(0, 60).map((q) => `
-        <tr>
-          <td><span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? 'Selesai' : 'Terbuka'}</span></td>
-          <td><strong>${escapeHtml(q.business_unit)}</strong></td>
-          <td>${escapeHtml(q.task)}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="3" class="card-sub">Tidak ada item.</td></tr>';
+      qEl.innerHTML = filteredQ.slice(0, 60).map((q) => {
+        const hq = humanizeTextBlock(q.task);
+        return `
+          <tr>
+            <td><span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? 'Selesai' : 'Terbuka'}</span></td>
+            <td><strong>${escapeHtml(q.business_unit)}</strong></td>
+            <td>
+              <div style="font-weight:700;margin-bottom:4px">${escapeHtml(hq.headline)}</div>
+              <div class="gate-human-body" style="margin-bottom:4px">
+                ${hq.paragraphs.slice(0, 2).map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+                ${hq.steps.length ? `<ol class="gate-steps">${hq.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>` : ''}
+              </div>
+              <details class="gate-details" style="margin-bottom:0">
+                <summary>Lihat rincian lengkap</summary>
+                <div class="gate-detail">${escapeHtml(q.task)}</div>
+              </details>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="3" class="card-sub">Tidak ada item.</td></tr>';
     }
   }
 
