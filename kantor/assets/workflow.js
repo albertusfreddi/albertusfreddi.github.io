@@ -244,6 +244,7 @@
       composerAgent.hidden = false;
       composerInput.placeholder = 'Beri perintah baru ke agen terpilih… (otomatis buat tiket Paperclip & jalankan)';
 
+      const prevScroll = streamEl.scrollTop;
       streamEl.replaceChildren();
       if (!activity.length && !tickets.length) {
         streamEl.append(el('div', 'wf-stream-empty', 'Belum ada aktivitas agen. Kirim perintah di bawah untuk mulai bekerja.'));
@@ -282,6 +283,7 @@
         feedWrap.append(card);
       }
       streamEl.append(feedWrap);
+      streamEl.scrollTop = prevScroll;
     };
 
     const renderTicketChat = () => {
