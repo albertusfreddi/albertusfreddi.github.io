@@ -726,14 +726,21 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
           </div>
           ${u.blockers.gates.length || u.blockers.queue.length ? `
             <div class="blocker-list">
-              ${u.blockers.gates.slice(0, 4).map((g) => `
-                <div class="blocker-item">
-                  <strong>[${escapeHtml(g.id)}]</strong> ${escapeHtml(g.title)}
-                </div>
-              `).join('')}
+              ${u.blockers.gates.slice(0, 4).map((g) => {
+                const h = humanizeGate(g);
+                return `
+                  <div class="blocker-item">
+                    <div><strong>${escapeHtml(h.headline)}</strong> <span class="badge badge-amber" style="margin-left:6px">${escapeHtml(h.unit)}</span></div>
+                    <div class="gate-human-body" style="margin-top:6px;margin-bottom:0">
+                      ${h.paragraphs.slice(0, 2).map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+                      ${h.steps.length ? `<ol class="gate-steps">${h.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
               ${u.blockers.queue.slice(0, 4).map((q) => `
                 <div class="blocker-item">
-                  <strong>[Antrean ${escapeHtml(q.business_unit)}]</strong> ${escapeHtml(q.task)}
+                  <strong>[Antrean ${escapeHtml(q.business_unit)}]</strong> ${escapeHtml(cleanJargon(q.task))}
                 </div>
               `).join('')}
             </div>
@@ -1290,11 +1297,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
   /* ==================== MENU 5: KEPUTUSAN & ANTREAN ==================== */
 
-  function friendlyUnitName(gateId) {
-    const up = String(gateId || '').toUpperCase();
+  function friendlyUnitName(gateText) {
+    const up = String(gateText || '').toUpperCase();
     if (up.includes('IZZI')) return 'Izzistack';
     if (up.includes('BITTYBE')) return 'Bittybe';
-    if (up.includes('YT') || up.includes('METRICOOL') || up.includes('FABLE')) return 'YouTube & Sosmed';
+    if (up.includes('KIDDOSIA')) return 'Kiddosia';
+    if (up.includes('YT') || up.includes('YOUTUBE') || up.includes('METRICOOL') || up.includes('FABLE')) return 'YouTube & Sosmed';
     if (up.includes('CYBER') || up.includes('KEAMANAN')) return 'Keamanan & Server';
     if (up.includes('DUITKU')) return 'Pembayaran PT CBA';
     if (up.includes('PASANG') || up.includes('OTO')) return 'Otomasi & Server';
@@ -1304,7 +1312,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   function cleanJargon(text) {
     return String(text || '')
       .replace(/\[PENDING-[^\]]+\]/gi, '')
-      .replace(/[A-Z]:\\[^\s,);]+/g, 'dokumen internal tim')
+      .replace(/\[[A-Z0-9_-]{3,}\]/g, (m) => m) // preserve bracketed tags temporarily if any
+      .replace(/[A-Z]:\\[^\s,);`]+/g, 'dokumen internal tim')
       .replace(/\/[\w./-]+\.(?:py|js|mjs|ts|md|json|bat|sh)\b/g, 'berkas sistem')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/\bizin\s+OAuth\b/gi, 'izin akses akun')
@@ -1314,6 +1323,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       .replace(/\bmerchant\b/gi, 'akun pembayaran bisnis')
       .replace(/\bkredensial\b/gi, 'kunci akses')
       .replace(/\benv\b/gi, 'pengaturan rahasia')
+      .replace(/\(\s*,\s*/g, '(')
+      .replace(/,\s*\)/g, ')')
+      .replace(/\(\s*\)/g, '')
       .replace(/\s{2,}/g, ' ')
       .trim();
   }
@@ -1321,43 +1333,60 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   function humanizeGate(g) {
     const rawTitle = String(g.title || '').trim();
     const rawDesc = String(g.description || '').trim();
-    let headline = rawTitle;
+
+    // Strip leading [TAG] like [GRP-DUITKU-MERCHANT] from the display headline
+    const strippedTitle = rawTitle.replace(/^(?:\[[A-Z0-9_-]+\]\s*)+/i, '').trim();
+
+    let headline = strippedTitle;
     let bodyText = rawDesc;
 
-    // Many papan.md items store "Judul: penjelasan panjang" inside title when there is no '|'
-    const colonIdx = rawTitle.indexOf(': ');
-    if (colonIdx > 10 && colonIdx < 110) {
-      headline = rawTitle.slice(0, colonIdx).trim();
-      const afterColon = rawTitle.slice(colonIdx + 2).trim();
+    // Split "Judul (...): penjelasan panjang" — allow up to 280 chars for long Indonesian titles
+    const colonIdx = strippedTitle.indexOf(': ');
+    if (colonIdx > 10 && colonIdx < 280) {
+      headline = strippedTitle.slice(0, colonIdx).trim();
+      const afterColon = strippedTitle.slice(colonIdx + 2).trim();
       bodyText = bodyText ? `${afterColon}. ${bodyText}` : afterColon;
     }
 
+    // Remove trailing category/pending tags from headline e.g. "(PEMBAYARAN & HUKUM, [PENDING-GRP-01])"
+    headline = headline
+      .replace(/\(\s*[A-Z0-9 &/_-]+(?:,\s*\[PENDING-[^\]]+\])?\s*\)\s*$/g, '')
+      .trim();
     headline = cleanJargon(headline).replace(/\.$/, '');
-    const cleaned = cleanJargon(bodyText);
 
-    // Extract numbered steps (1) ... (2) ... (3) ...
-    const stepMatches = [...cleaned.matchAll(/\(\d+\)\s*([^()]+?)(?=\s*\(\d+\)|$)/g)];
+    // Clean bodyText while stripping internal [TAG] references for plain reading
+    let cleaned = cleanJargon(bodyText)
+      .replace(/\[[A-Z0-9_-]{3,}\]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+    // Extract numbered steps (1) ... (2) ... (3) ... even if steps contain parentheses
+    const stepMatches = [...cleaned.matchAll(/\(\d+\)\s*([\s\S]+?)(?=(?:,\s*|\s+)\(\d+\)\s|$)/g)];
     let introText = cleaned;
     const steps = [];
     if (stepMatches.length >= 2) {
       const firstIdx = cleaned.indexOf(stepMatches[0][0]);
       introText = cleaned.slice(0, firstIdx).replace(/\s*(Tindakan pemilik|Langkah|Caranya)\s*:?\s*$/i, '').trim();
       stepMatches.forEach((m) => {
-        const s = m[1].trim().replace(/[.;]+$/, '');
-        if (s) steps.push(s);
+        const s = m[1].trim().replace(/[,.;]+$/, '');
+        if (s) steps.push(s.charAt(0).toUpperCase() + s.slice(1));
       });
     }
 
-    // Split introText into comfortable readable paragraphs (around 1-2 sentences each)
-    const sentences = introText
-      .split(/(?<=[.!?])\s+(?=[A-Z0-9])/)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    // Force line breaks before key transition phrases so they always start a fresh paragraph
+    introText = introText
+      .replace(/\s+(Rekomendasi|Catatan|Opsi|Agar\s+dapat|Pendaftaran\s+akun)\b/g, '\n$1');
 
+    // Split into crisp 1-sentence paragraphs for comfortable reading
     const paragraphs = [];
-    for (let i = 0; i < sentences.length; i += 2) {
-      paragraphs.push(sentences.slice(i, i + 2).join(' '));
-    }
+    introText.split('\n').forEach((chunk) => {
+      const sentences = chunk
+        .split(/(?<=[.!?])\s+(?=[A-Z0-9])/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 2);
+      sentences.forEach((s) => paragraphs.push(s));
+    });
+
     if (!paragraphs.length && !steps.length) {
       paragraphs.push('Tim sudah menyiapkan seluruh bagian teknisnya dan hanya menunggu keputusan Anda agar langkah berikutnya bisa langsung dijalankan.');
     }
@@ -1365,7 +1394,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     const rawTechnical = [g.id, g.title, g.description, g.detail].filter(Boolean).join('\n');
     return {
       headline,
-      unit: friendlyUnitName(g.id),
+      unit: friendlyUnitName(`${g.id} ${rawTitle}`),
       paragraphs,
       steps,
       rawTechnical,
