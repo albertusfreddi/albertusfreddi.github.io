@@ -1093,6 +1093,18 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       const first = songs.find(s=>s.stage!=='Tayang');
       const summary = first ? escapeHtml(first.title)+' · '+escapeHtml(first.stage) : 'Semua lagu sudah tayang.';
       const connection = lang => queue.accounts['kids-music-'+lang] ? 'tersambung' : 'perlu disambungkan';
+      const languages = control.value.flowLanguages || {};
+      const overrides = control.value.flowSongs || {};
+      const aliases = queue.flowAliases || ['utama'];
+      const optionsFor = selected => aliases.map(alias =>
+        `<option value="${escapeHtml(alias)}" ${alias===selected?'selected':''}>${escapeHtml(alias)}</option>`).join('');
+      function songAccount(song) {
+        if(song.flowPinned)return `<p>Proyek Flow tersimpan di profil <strong>${escapeHtml(song.flowAccount)}</strong>.</p>`;
+        const lang=song.id.slice(0,2).toLowerCase();
+        return `<label>Akun Flow lagu ini <select data-song-account="${escapeHtml(song.id)}">
+          <option value="">Ikuti pilihan bahasa (${escapeHtml(languages[lang] || 'utama')})</option>
+          ${optionsFor(overrides[song.id])}</select></label>`;
+      }
       panel.innerHTML = `<div class="card-head"><div><h3>Produksi Kecil Bersuara</h3>
           <p><strong>${control.value.paused || queue.paused ? 'Antrean dijeda' : 'Berikutnya'}</strong> · ${summary}</p></div>
           <span class="badge badge-primary">${published} / ${songs.length} tayang</span></div>
@@ -1102,10 +1114,16 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         <button class="btn" type="submit">Simpan batas</button>
         <button class="btn" type="button" data-pause>${control.value.paused?'Lanjutkan produksi':'Jeda produksi'}</button>
         <button class="btn" type="button" data-refresh>Perbarui</button></form>
+        <details><summary>Akun Google Flow</summary>
+        <p>Di komputer kantor, jalankan <strong>Sambungkan-Akun-Flow.cmd</strong> sekali untuk setiap akun dan beri nama profil. Pilih profil untuk lagu baru di bawah.</p>
+        <form data-flow-profiles><label>Lagu Indonesia <select name="id">${optionsFor(languages.id || 'utama')}</select></label>
+        <label>Lagu Inggris <select name="en">${optionsFor(languages.en || 'utama')}</select></label>
+        <button class="btn" type="submit">Simpan pilihan akun</button></form>
+        <p class="card-sub">Untuk memilih akun khusus satu lagu, buka judul lagunya. Lagu yang sudah punya proyek akan dilanjutkan di akun asal.</p></details>
         <p class="card-sub">Diperiksa ${escapeHtml(new Date(queue.updated).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))} WIB. Jeda berlaku sebelum pengiriman berikutnya.</p>
         <details><summary>Lihat ${songs.length} lagu dan deskripsinya</summary>
         <div class="table-wrap"><table><thead><tr><th>Lagu</th><th>Klip tersedia</th><th>Proses sekarang</th></tr></thead><tbody>
-        ${songs.map(s=>`<tr><td><details><summary>${escapeHtml(s.title)} · ${escapeHtml(s.id)}</summary><p style="white-space:pre-line">${escapeHtml(s.description)}</p></details></td><td>${Number(s.clips)} / ${Number(s.total)}</td>
+        ${songs.map(s=>`<tr><td><details><summary>${escapeHtml(s.title)} · ${escapeHtml(s.id)}</summary>${songAccount(s)}<p style="white-space:pre-line">${escapeHtml(s.description)}</p></details></td><td>${Number(s.clips)} / ${Number(s.total)}</td>
         <td>${escapeHtml(s.stage)}${/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(s.url||'')?` · <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Tonton</a> · ${Number(s.views)||0} tayangan`:''}</td></tr>`).join('')}
         </tbody></table></div></details>`;
       const form=panel.querySelector('form');
@@ -1121,6 +1139,19 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         if(Number.isSafeInteger(n)&&n>=0)void storeSettings({...control.value,dailyFlowCredits:n});};
       form.querySelector('[data-pause]').onclick=()=>void storeSettings({...control.value,paused:!control.value.paused});
       form.querySelector('[data-refresh]').onclick=()=>void loadKidsProduction();
+      const profiles=panel.querySelector('[data-flow-profiles]');
+      profiles.onsubmit=e=>{
+        e.preventDefault();
+        void storeSettings({...control.value,flowLanguages:{id:profiles.elements.namedItem('id').value,en:profiles.elements.namedItem('en').value}});
+      };
+      for(const select of panel.querySelectorAll('[data-song-account]')){
+        select.onchange=()=>{
+          const updated={...overrides};
+          if(select.value)updated[select.dataset.songAccount]=select.value;
+          else delete updated[select.dataset.songAccount];
+          void storeSettings({...control.value,flowSongs:updated});
+        };
+      }
     } catch(error) {
       if(error.message!=='Unauthorized')panel.textContent='Laporan produksi belum dapat dimuat. Buka kembali tab Media untuk mencoba lagi.';
     }
@@ -2005,13 +2036,15 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
     const total = allItems.length;
     const connected = allItems.filter((x) => x.status === 'connected').length;
+    const mcpLive = allItems.filter((x) => x.mcp_connected).length;
     const mcpSynced = allItems.filter((x) => x.terdaftar_mcp).length;
+    const needsOauth = allItems.filter((x) => x.status === 'needs_oauth' || x.needs_oauth).length;
     const noKey = allItems.filter((x) => x.status === 'no_key').length;
     const errCount = allItems.filter((x) => x.status === 'error').length;
 
     const navBadge = $('nav-api-badge');
     if (navBadge) {
-      navBadge.textContent = total ? `${connected}/${total}` : 'API';
+      navBadge.textContent = total ? `${connected} OK · ${mcpLive} MCP` : 'API';
       navBadge.className = `badge ${connected > 0 ? 'badge-emerald' : 'badge-amber'}`;
     }
 
@@ -2032,21 +2065,23 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       sumEl.innerHTML = `
         <div class="mini-stat-box"><strong>Total API &amp; MCP</strong><span class="mono" style="font-size:16px;font-weight:800">${total}</span></div>
         <div class="mini-stat-box"><strong>Aktif / Terhubung</strong><span class="badge badge-emerald">${connected}</span></div>
-        <div class="mini-stat-box"><strong>Terdaftar di .mcp.json</strong><span class="badge badge-primary">${mcpSynced} MCP</span></div>
-        <div class="mini-stat-box"><strong>Belum Ada API Key</strong><span class="badge badge-amber">${noKey}</span></div>
-        <div class="mini-stat-box"><strong>Perlu Cek / Error</strong><span class="badge ${errCount ? 'badge-rose' : 'badge-muted'}">${errCount}</span></div>
+        <div class="mini-stat-box"><strong>MCP Live (Claude + AGY)</strong><span class="badge badge-primary">${mcpLive} aktif / ${mcpSynced} terdaftar</span></div>
+        <div class="mini-stat-box"><strong>Siap Login OAuth MCP</strong><span class="badge badge-amber">${needsOauth} OAuth</span></div>
+        <div class="mini-stat-box"><strong>Belum Isi Key / Cek</strong><span class="badge ${errCount ? 'badge-rose' : 'badge-muted'}">${noKey} kosong · ${errCount} cek</span></div>
       `;
     }
 
     const badgeMap = {
       connected: ['badge-emerald', 'Terhubung'],
-      error: ['badge-rose', 'Gagal / Butuh Auth'],
+      needs_oauth: ['badge-amber', 'Perlu Login OAuth'],
+      error: ['badge-rose', 'Perlu Cek / Auth'],
       no_key: ['badge-amber', 'Belum Ada Key'],
       unknown: ['badge-muted', 'Belum Dicek'],
     };
 
     const srcLabelMap = {
       brankas_hq: 'Brankas HQ',
+      oauth_mcp: 'OAuth 2.1',
       clipforge_env: 'clipforge/.env',
       mcp_json: '.mcp.json',
     };
@@ -2057,13 +2092,25 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       const chHtml = channels.length
         ? channels.map((ch) => `<span class="badge badge-primary" style="margin:2px 4px 2px 0">${escapeHtml(ch.service || '')}: ${escapeHtml(ch.name || ch.id || '')}</span>`).join('')
         : '<span class="muted-xs">Belum ada channel terdeteksi</span>';
-      const errHtml = c.last_error ? `<div class="muted-xs" style="color:var(--rose,#f43f5e);margin-top:4px">${escapeHtml(c.last_error)}</div>` : '';
+      const errColor = c.status === 'needs_oauth' ? 'var(--amber,#d97706)' : 'var(--rose,#f43f5e)';
+      const errHtml = c.last_error ? `<div class="muted-xs" style="color:${errColor};margin-top:4px">${escapeHtml(c.last_error)}</div>` : '';
       const srcInfo = c.sumber_kunci ? ` · ${srcLabelMap[c.sumber_kunci] || c.sumber_kunci}` : '';
       const keyInfo = c.ada_kunci
-        ? `<span class="badge badge-emerald">Key terisi (${c.panjang_kunci || 0} kar${escapeHtml(srcInfo)})</span>`
+        ? `<span class="badge badge-emerald">Auth OK (${c.panjang_kunci || 0} kar${escapeHtml(srcInfo)})</span>`
         : `<span class="badge badge-muted">Tanpa Key</span>`;
+      const targetsLabel = (c.terdaftar_claude_mcp && c.terdaftar_agy_mcp)
+        ? 'Claude+AGY'
+        : (c.terdaftar_agy_mcp ? 'AGY' : 'Claude');
       const mcpBadge = c.terdaftar_mcp
-        ? `<span class="badge badge-violet" title="Terdaftar di D:\\CBA\\.mcp.json">.mcp.json: ${escapeHtml(c.mcp_server_name || c.id)}</span>`
+        ? `<span class="badge badge-violet" title="Tersinkron ke konfigurasi MCP AI (${targetsLabel})">${targetsLabel}: ${escapeHtml(c.mcp_server_name || c.id)}</span>`
+        : '';
+      const toolsArr = Array.isArray(c.mcp_tools) ? c.mcp_tools : [];
+      const toolsBadge = c.mcp_connected
+        ? `<span class="badge badge-emerald" title="${escapeHtml(toolsArr.join(', ') || 'MCP Handshake OK')}">MCP Live${c.mcp_tools_count ? ` (${c.mcp_tools_count} tools)` : ''}</span>`
+        : '';
+      const showOauthBtn = Boolean(c.needs_oauth || (c.supports_oauth && !c.mcp_connected));
+      const oauthBtnHtml = showOauthBtn
+        ? `<button class="btn btn-sm btn-emerald" type="button" data-api-oauth="${escapeHtml(c.id)}">Login OAuth MCP</button> `
         : '';
 
       return `
@@ -2073,6 +2120,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
               <strong>${escapeHtml(c.nama)}</strong>
               <span class="badge ${c.kategori === 'mcp' ? 'badge-primary' : 'badge-muted'}">${escapeHtml((c.kategori || 'api').toUpperCase())}</span>
               ${mcpBadge}
+              ${toolsBadge}
             </div>
             <div class="muted-xs mono">${escapeHtml(c.id)} · ${escapeHtml(c.provider)} · lini: ${escapeHtml(c.lini)}</div>
             ${c.endpoint_or_cmd ? `<div class="muted-xs mono" style="opacity:0.85;word-break:break-all">${escapeHtml(c.endpoint_or_cmd)}</div>` : ''}
@@ -2085,11 +2133,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
           <td>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge ${bCls}">${escapeHtml(bTxt)}</span> ${keyInfo}</div>
             ${c.organization_name ? `<div class="muted-xs" style="margin-top:4px">Info: ${escapeHtml(c.organization_name)}</div>` : ''}
+            ${toolsArr.length ? `<div class="muted-xs mono" style="margin-top:3px">Tools: ${escapeHtml(toolsArr.slice(0, 6).join(', '))}${toolsArr.length > 6 ? ` +${toolsArr.length - 6}` : ''}</div>` : ''}
             ${c.last_checked ? `<div class="muted-xs">Cek: ${escapeHtml(c.last_checked.replace('T', ' ').slice(0, 19))}</div>` : ''}
             ${errHtml}
           </td>
           <td style="white-space:nowrap">
-            <button class="btn btn-sm btn-primary" type="button" data-api-refresh="${escapeHtml(c.id)}">Refresh</button>
+            ${oauthBtnHtml}<button class="btn btn-sm btn-primary" type="button" data-api-refresh="${escapeHtml(c.id)}">Uji</button>
             <button class="btn btn-sm" type="button" data-api-edit="${escapeHtml(c.id)}">Isi / Edit</button>
             ${c.ada_kunci ? `<button class="btn btn-sm btn-rose" type="button" data-api-clear="${escapeHtml(c.id)}">Hapus Key</button>` : ''}
             <button class="btn btn-sm" type="button" data-api-delete="${escapeHtml(c.id)}" title="Hapus entri dari daftar">Hapus</button>
@@ -2143,6 +2192,59 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         renderIntegrasi();
       }
     } catch { /* ignore */ }
+  }
+
+  async function triggerSyncAllMcp() {
+    const btn = $('btn-api-sync-mcp');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Menyinkronkan MCP...';
+    }
+    try {
+      showToast('Menyinkronkan semua MCP ke Claude + Antigravity & menguji tools live...');
+      const d = await apiFetch('/api/integrasi/sync_mcp', { method: 'POST', body: '{}' });
+      if (Array.isArray(d.items)) {
+        STATE.integrasiItems = d.items;
+        renderIntegrasi();
+      }
+      showToast(d.message || 'Sinkronisasi MCP selesai.');
+    } catch (err) {
+      showToast(err.message || 'Gagal menyinkronkan MCP.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '⚡ Sinkronkan Semua MCP';
+      }
+    }
+  }
+
+  async function triggerMcpOAuthLogin(connId) {
+    try {
+      showToast(`Menyiapkan halaman login OAuth 2.1 untuk ${connId}...`);
+      const cbBase = getApiBaseUrl() || window.location.origin;
+      const d = await apiFetch('/api/integrasi/oauth/start', {
+        method: 'POST',
+        body: JSON.stringify({ id: connId, callback_base: cbBase }),
+      });
+      if (!d.ok || !d.auth_url) {
+        showToast(d.message || 'Gagal memulai login OAuth MCP.');
+        return;
+      }
+      const popup = window.open(d.auth_url, 'cba_mcp_oauth', 'width=620,height=760,noopener=no');
+      if (!popup) {
+        window.location.href = d.auth_url;
+        return;
+      }
+      showToast('Silakan klik Authorize/Allow di jendela OAuth yang terbuka...');
+      const watchClosed = setInterval(() => {
+        if (popup.closed) {
+          clearInterval(watchClosed);
+          loadIntegrasi();
+        }
+      }, 1200);
+    } catch (err) {
+      showToast(err.message || 'Gagal memulai OAuth MCP.');
+    }
   }
 
   async function triggerIntegrasiRefresh(connId = '') {
@@ -2397,7 +2499,15 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     });
 
     $('btn-api-refresh-all')?.addEventListener('click', () => triggerIntegrasiRefresh(''));
-    $('btn-api-new-jump')?.addEventListener('click', () => applyApiPreset('buffer'));
+    $('btn-api-sync-mcp')?.addEventListener('click', triggerSyncAllMcp);
+    $('btn-api-new-jump')?.addEventListener('click', () => applyApiPreset('mcp_http'));
+    window.addEventListener('message', (ev) => {
+      const msg = ev?.data;
+      if (msg && msg.type === 'cba-mcp-oauth-complete') {
+        showToast(msg.message || (msg.ok ? `MCP ${msg.id} tersambung!` : 'OAuth MCP gagal.'));
+        loadIntegrasi();
+      }
+    });
     $('api-provider')?.addEventListener('change', updateApiProviderUi);
     $('api-preset-bar')?.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-api-preset]');
@@ -2465,6 +2575,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     $('filter-api-kategori')?.addEventListener('change', renderIntegrasi);
     $('filter-api-lini')?.addEventListener('change', renderIntegrasi);
     $('api-connections-list')?.addEventListener('click', (e) => {
+      const btnOauth = e.target.closest('button[data-api-oauth]');
+      if (btnOauth) { triggerMcpOAuthLogin(btnOauth.dataset.apiOauth); return; }
       const btnRef = e.target.closest('button[data-api-refresh]');
       if (btnRef) { triggerIntegrasiRefresh(btnRef.dataset.apiRefresh); return; }
       const btnEdit = e.target.closest('button[data-api-edit]');
