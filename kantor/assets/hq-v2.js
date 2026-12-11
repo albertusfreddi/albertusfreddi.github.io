@@ -1084,6 +1084,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       const queue = report.value;
       const songs = queue.songs;
       const published = songs.filter(s=>s.stage==='Tayang').length;
+      const heading = catalog.closest('.card')?.querySelector('.card-title');
+      if (heading) heading.textContent = 'YouTube Kids Music · Kecil Bersuara';
+      const subtitle = $('yt-kids-sub');
+      if (subtitle) subtitle.textContent = 'Kanal Indonesia dan Inggris · dari lirik sampai tayang';
+      const badge = $('yt-kids-badge');
+      if (badge) badge.textContent = songs.length+' lagu';
       const first = songs.find(s=>s.stage!=='Tayang');
       const summary = first ? escapeHtml(first.title)+' · '+escapeHtml(first.stage) : 'Semua lagu sudah tayang.';
       const connection = lang => queue.accounts['kids-music-'+lang] ? 'tersambung' : 'perlu disambungkan';
@@ -1164,8 +1170,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     const tracks = kids.tracks || [];
     const badge = $('yt-kids-badge');
     if (badge) {
-      const lockedCount = tracks.filter((t) => !(t.suno_lock || {}).owner_approved_suno).length;
-      badge.textContent = `${tracks.length} Lagu · ${lockedCount} Suno Locked`;
+      if (!$('kids-production')) badge.textContent = `${tracks.length} lagu di katalog Suno`;
     }
     el.innerHTML = `
       <p class="card-sub" style="margin-bottom:10px">${escapeHtml(kids.aturan_baku || '')}</p>
@@ -1190,6 +1195,11 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         </table>
       </div>
     `;
+    const archive=document.createElement('details');
+    const summary=document.createElement('summary');
+    summary.textContent='Katalog produksi Suno sebelumnya';
+    archive.append(summary,...Array.from(el.childNodes));
+    el.replaceChildren(archive);
   }
 
   function renderYoutubeKatolik(seri) {
