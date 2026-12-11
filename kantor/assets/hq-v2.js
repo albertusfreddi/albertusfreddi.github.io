@@ -1116,8 +1116,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         <button class="btn" type="button" data-refresh>Perbarui</button></form>
         <details><summary>Akun Google Flow</summary>
         <p>Di komputer kantor, jalankan <strong>Sambungkan-Akun-Flow.cmd</strong> sekali untuk setiap akun dan beri nama profil. Pilih profil untuk lagu baru di bawah.</p>
-        <form data-flow-profiles><label>Lagu Indonesia <select name="id">${optionsFor(languages.id || 'utama')}</select></label>
-        <label>Lagu Inggris <select name="en">${optionsFor(languages.en || 'utama')}</select></label>
+        <form data-flow-profiles><label for="kids-flow-id">Lagu Indonesia</label> <select id="kids-flow-id" name="id">${optionsFor(languages.id || 'utama')}</select>
+        <label for="kids-flow-en">Lagu Inggris</label> <select id="kids-flow-en" name="en">${optionsFor(languages.en || 'utama')}</select>
         <button class="btn" type="submit">Simpan pilihan akun</button></form>
         <p class="card-sub">Untuk memilih akun khusus satu lagu, buka judul lagunya. Lagu yang sudah punya proyek akan dilanjutkan di akun asal.</p></details>
         <p class="card-sub">Diperiksa ${escapeHtml(new Date(queue.updated).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))} WIB. Jeda berlaku sebelum pengiriman berikutnya.</p>
