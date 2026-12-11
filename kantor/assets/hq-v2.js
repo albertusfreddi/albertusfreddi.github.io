@@ -999,6 +999,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   /* ==================== MENU 4: MEDIA, BERITA & YOUTUBE ==================== */
 
   async function loadMedia() {
+    void loadKidsProduction();
     try {
       const [sos, ytSeri, ytOld, ytKids, blog] = await Promise.allSettled([
         apiFetch('/api/sosmed'),
@@ -1060,6 +1061,63 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         </div>
       `;
     }).join('');
+  }
+
+  const kidsFolder = 'kantor/lini/youtube/';
+  async function kidsDoc(name) {
+    const query = new URLSearchParams({akar:'hq', path:kidsFolder + name});
+    const result = await apiFetch('/api/dokumen/baca?' + query);
+    if (!result.ok) throw new Error('Laporan produksi belum tersedia.');
+    return {value:JSON.parse(result.isi), modified:result.diubah};
+  }
+  async function loadKidsProduction() {
+    const catalog = $('media-kids-music');
+    if (!catalog || document.body.classList.contains('auth-locked')) return;
+    let panel = $('kids-production');
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.id = 'kids-production';
+      catalog.before(panel);
+    }
+    try {
+      const [report, control] = await Promise.all([kidsDoc('produksi-kids.json'),kidsDoc('kontrol-produksi-kids.json')]);
+      const queue = report.value;
+      const songs = queue.songs;
+      const published = songs.filter(s=>s.stage==='Tayang').length;
+      const first = songs.find(s=>s.stage!=='Tayang');
+      const summary = first ? escapeHtml(first.title)+' · '+escapeHtml(first.stage) : 'Semua lagu sudah tayang.';
+      const connection = lang => queue.accounts['kids-music-'+lang] ? 'tersambung' : 'perlu disambungkan';
+      panel.innerHTML = `<div class="card-head"><div><h3>Produksi Kecil Bersuara</h3>
+          <p><strong>${control.value.paused || queue.paused ? 'Antrean dijeda' : 'Berikutnya'}</strong> · ${summary}</p></div>
+          <span class="badge badge-primary">${published} / ${songs.length} tayang</span></div>
+        <p>Naskah dan deskripsi siap untuk ${songs.length} lagu. Kanal Indonesia ${connection('id')}, kanal Inggris ${connection('en')}.
+        Komentar dinonaktifkan YouTube untuk video khusus anak.</p>
+        <form data-settings><label>Batas kredit Flow per hari <input name="limit" type="number" min="0" step="1" required value="${Number(control.value.dailyFlowCredits)||0}" style="width:6em"></label>
+        <button class="btn" type="submit">Simpan batas</button>
+        <button class="btn" type="button" data-pause>${control.value.paused?'Lanjutkan produksi':'Jeda produksi'}</button>
+        <button class="btn" type="button" data-refresh>Perbarui</button></form>
+        <p class="card-sub">Diperiksa ${escapeHtml(new Date(queue.updated).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))} WIB. Jeda berlaku sebelum pengiriman berikutnya.</p>
+        <details><summary>Lihat ${songs.length} lagu dan deskripsinya</summary>
+        <div class="table-wrap"><table><thead><tr><th>Lagu</th><th>Klip tersedia</th><th>Proses sekarang</th></tr></thead><tbody>
+        ${songs.map(s=>`<tr><td><details><summary>${escapeHtml(s.title)} · ${escapeHtml(s.id)}</summary><p style="white-space:pre-line">${escapeHtml(s.description)}</p></details></td><td>${Number(s.clips)} / ${Number(s.total)}</td>
+        <td>${escapeHtml(s.stage)}${/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(s.url||'')?` · <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Tonton</a> · ${Number(s.views)||0} tayangan`:''}</td></tr>`).join('')}
+        </tbody></table></div></details>`;
+      const form=panel.querySelector('form');
+      async function storeSettings(value) {
+        try {
+          const result=await apiFetch('/api/dokumen/simpan',{method:'POST',body:JSON.stringify({akar:'hq',
+            path:kidsFolder+'kontrol-produksi-kids.json',isi:JSON.stringify(value),diubah_sebelumnya:control.modified})});
+          if(!result.ok)throw Error(result.message||'Perubahan belum tersimpan.');
+          await loadKidsProduction();
+        } catch(error){showToast(error.message);}
+      }
+      form.onsubmit=e=>{e.preventDefault();const n=Number(form.elements.limit.value);
+        if(Number.isSafeInteger(n)&&n>=0)void storeSettings({...control.value,dailyFlowCredits:n});};
+      form.querySelector('[data-pause]').onclick=()=>void storeSettings({...control.value,paused:!control.value.paused});
+      form.querySelector('[data-refresh]').onclick=()=>void loadKidsProduction();
+    } catch(error) {
+      if(error.message!=='Unauthorized')panel.textContent='Laporan produksi belum dapat dimuat. Buka kembali tab Media untuk mencoba lagi.';
+    }
   }
 
   async function downloadKidsWorkbook(event) {
