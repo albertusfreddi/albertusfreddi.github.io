@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta name="description" content="PT CONNECT BASE ASIA: Dasbor Eksekutif, Peta 4 Pilar Lini Bisnis 3D, Auto-Clipper, Media Sosial, YouTube Studio, dan Agen AI">
-  <meta name="cba-api-base" content="https://shepherd-cheaper-highways-probe.trycloudflare.com">
+  <meta name="cba-api-base" content="https://aye-fisheries-cookies-cabinet.trycloudflare.com">
   <title>PT CONNECT BASE ASIA | Executive Command Center</title>
   <link rel="icon" type="image/png" href="assets/favicon-cba.png">
   <link rel="apple-touch-icon" href="assets/logo-cba.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/hq-v2.css">
+  <link rel="stylesheet" href="assets/hq-v2.css?v=20261211-apimcp3">
 </head>
 <body class="auth-locked">
   <!-- Zero-Trust Auth Gate -->
@@ -94,6 +94,11 @@
           <span class="nav-dot"></span>
           <span>Organisasi AI &amp; Model</span>
         </button>
+        <button class="nav-btn" data-tab="api" type="button">
+          <span class="nav-dot"></span>
+          <span>Kelola API &amp; MCP</span>
+          <span id="nav-api-badge" class="badge badge-emerald" style="margin-left:auto;font-size:10.5px;padding:2px 7px">API</span>
+        </button>
       </nav>
 
       <div class="sidebar-foot">
@@ -115,6 +120,7 @@
           <p id="page-subtitle" class="page-subtitle">Pantauan terpisah per kategori usaha PT CBA, Auto-Clipper, Media, dan Agen AI</p>
         </div>
         <div class="topbar-actions">
+          <button id="btn-goto-api" class="btn btn-emerald" type="button" data-jump-tab="api">+ Kelola API &amp; MCP</button>
           <button id="btn-refresh" class="btn" type="button">Segarkan Data</button>
           <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus Kantor</button>
           <button id="btn-toggle-office" class="btn" type="button">Jeda / Lanjut</button>
@@ -132,6 +138,7 @@
                 <div class="card-title">Perintah Cepat ke Kantor</div>
                 <div class="card-sub">Pilih tujuan divisi. Paperclip memberi nomor tiket, antrean lokal HQ memberi nomor perintah.</div>
               </div>
+              <button class="btn btn-sm btn-emerald" type="button" data-jump-tab="api">+ Tambah / Kelola API &amp; MCP</button>
             </div>
             <form id="form-command" class="cmd-bar">
               <select id="cmd-target" class="input input-sm" aria-label="Tujuan perintah">
@@ -270,11 +277,11 @@
             <div id="media-svg-bars"></div>
             <div id="media-subtabs" class="pillar-filter-bar" role="tablist" aria-label="Sub kategori media" style="margin-top:14px">
               <button class="pill-btn active" data-media-sub="all" type="button">Semua Bagian</button>
-              <button class="pill-btn" data-media-sub="clipforge" type="button">Klip Ter-Submit</button>
               <button class="pill-btn" data-media-sub="sosmed" type="button">8 Akun Sosmed &amp; Jadwal</button>
               <button class="pill-btn" data-media-sub="katolik" type="button">YouTube Lumen Fidei</button>
               <button class="pill-btn" data-media-sub="kids" type="button">Kids Music Roblox</button>
               <button class="pill-btn" data-media-sub="blog" type="button">Artikel &amp; SEO Blog</button>
+              <button class="pill-btn" data-media-sub="clipforge" type="button">Klip Ter-Submit</button>
             </div>
           </div>
 
@@ -298,6 +305,7 @@
                   <div class="card-title">Akun Media Sosial &amp; Spesialisasi Konten (8 Akun)</div>
                   <div class="card-sub">Pemisahan tema: Berita 5W+1H, BizDev/Militer, Fakta Unik, Katekese, Brand Funnel, dan Clipping</div>
                 </div>
+                <button class="btn btn-sm btn-primary" type="button" data-jump-tab="api">Kelola API Buffer &amp; MCP</button>
               </div>
               <div id="media-accounts-grid" class="media-accounts-stack"></div>
             </div>
@@ -358,6 +366,8 @@
                 </div>
                 <span id="yt-kids-badge" class="badge badge-amber">Aturan Baku: Credit Lock</span>
               </div>
+              <button class="btn btn-primary" id="btn-kids-flow-excel" type="button">Unduh Excel ? 30 lagu untuk Flow</button>
+              <p class="card-sub">15 lagu Indonesia dan 15 lagu Inggris, lengkap dengan lirik, aransemen, arahan adegan, dan contoh animasi.</p>
               <div id="media-kids-music"></div>
             </div>
           </div>
@@ -431,7 +441,10 @@
         <section id="panel-org" class="view-panel">
           <div class="grid-2">
             <div class="card">
-              <div class="card-head"><div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div></div>
+              <div class="card-head">
+                <div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div>
+                <button class="btn btn-sm" type="button" data-jump-tab="api">Kelola MCP &amp; API</button>
+              </div>
               <div id="org-paperclip"></div>
             </div>
             <div class="card">
@@ -442,6 +455,156 @@
           <div class="card">
             <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
             <div id="org-agents"></div>
+          </div>
+        </section>
+
+        <!-- Panel 7: API & MCP Management -->
+        <section id="panel-api" class="view-panel">
+          <div class="card">
+            <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <div class="card-title">Kelola API &amp; MCP Seluruh Lini Bisnis (Tanpa Terminal)</div>
+                <div class="card-sub">Tambahkan API key Buffer/PostZen/Custom atau daftarkan MCP Server baru langsung dari website Kantor. Kunci tersimpan aman di Brankas HQ &amp; otomatis tersinkron ke <code>.mcp.json</code> + peta AI.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <span id="api-brankas-badge" class="badge badge-muted">Brankas: Memeriksa...</span>
+                <button id="btn-api-unlock" class="btn btn-sm" type="button">Buka Brankas</button>
+                <button id="btn-api-new-jump" class="btn btn-sm btn-emerald" type="button">+ Tambah API / MCP Baru</button>
+                <button id="btn-api-refresh-all" class="btn btn-sm btn-primary" type="button">Refresh Semua Koneksi</button>
+              </div>
+            </div>
+            <div id="api-brankas-box" style="display:none;margin-bottom:14px;padding:12px 14px;border:1px solid var(--amber);border-radius:10px;background:var(--amber-soft)">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <strong style="font-size:13px">Verifikasi OTP Brankas (terbuka 10 menit untuk simpan/hapus API key &amp; MCP):</strong>
+                <button id="btn-api-minta-otp" class="btn btn-sm" type="button">Kirim OTP ke Telegram</button>
+                <input id="api-brankas-kode" class="input input-sm mono" type="text" inputmode="numeric" maxlength="6" placeholder="6 digit OTP / Authenticator" style="max-width:230px" autocomplete="one-time-code" />
+                <button id="btn-api-buka-brankas" class="btn btn-sm btn-primary" type="button">Verifikasi &amp; Lanjutkan</button>
+              </div>
+            </div>
+            <div id="api-summary-grid" class="media-mini-grid" style="margin-bottom:14px"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+              <select id="filter-api-kategori" class="input input-sm" style="max-width:210px" aria-label="Filter Kategori">
+                <option value="all">Semua Kategori (API &amp; MCP)</option>
+                <option value="buffer">Khusus Buffer API &amp; MCP</option>
+                <option value="postzen">Khusus PostZen MCP</option>
+                <option value="mcp">Semua MCP Server (.mcp.json)</option>
+                <option value="api">Semua API Non-MCP</option>
+              </select>
+              <select id="filter-api-lini" class="input input-sm" style="max-width:230px" aria-label="Filter Lini Bisnis">
+                <option value="all">Semua Lini Bisnis</option>
+                <option value="izzistack">IZZISTACK (Lini 1)</option>
+                <option value="bittybe">Bittybe (Lini 2)</option>
+                <option value="kiddosia">Kiddosia (Lini 3)</option>
+                <option value="freelance">Albertus Freddi / Freelance (Lini 4)</option>
+                <option value="affiliate">Affiliate (Lini 5)</option>
+                <option value="youtube">YouTube Katolik &amp; Berita (Lini 6)</option>
+                <option value="kids_music">Kids Music / BloxTunes (Lini 7)</option>
+                <option value="clipping">ClipForge / Clipper (Lini 8)</option>
+                <option value="grup">Grup / Infrastruktur (Lini 9)</option>
+              </select>
+              <span class="muted-xs">Sinkron otomatis: <code>D:\CBA\.mcp.json</code> (MCP AI) &amp; <code>hq/kantor/api_connections.json</code> (peta akun AI).</span>
+            </div>
+            <div id="api-connections-list"></div>
+          </div>
+
+          <div class="card" id="card-api-form">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Tambah / Edit Koneksi API &amp; MCP Server</div>
+                <div class="card-sub">Pilih template cepat di bawah untuk menambah API/MCP baru tanpa terminal, atau klik <strong>Isi / Edit</strong> pada tabel di atas.</div>
+              </div>
+              <div id="api-preset-bar" class="btn-group">
+                <button class="btn btn-sm" type="button" data-api-preset="buffer">+ Buffer API &amp; MCP</button>
+                <button class="btn btn-sm" type="button" data-api-preset="postzen">+ PostZen MCP</button>
+                <button class="btn btn-sm" type="button" data-api-preset="mcp_http">+ MCP Remote (HTTP/SSE)</button>
+                <button class="btn btn-sm" type="button" data-api-preset="mcp_stdio">+ MCP Lokal (Stdio/NPX)</button>
+                <button class="btn btn-sm" type="button" data-api-preset="custom">+ Custom API</button>
+              </div>
+            </div>
+            <form id="form-api-integrasi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+              <div>
+                <label class="muted-xs" for="api-id">ID Koneksi (huruf kecil, angka, -)</label>
+                <input id="api-id" class="input mono" type="text" placeholder="mis. buffer-kiddosia atau mcp-notion" required />
+              </div>
+              <div>
+                <label class="muted-xs" for="api-nama">Nama Tampilan</label>
+                <input id="api-nama" class="input" type="text" placeholder="mis. Buffer API &amp; MCP — KIDDOSIA" required />
+              </div>
+              <div>
+                <label class="muted-xs" for="api-lini">Lini Bisnis</label>
+                <select id="api-lini" class="input">
+                  <option value="izzistack">IZZISTACK (Lini 1)</option>
+                  <option value="bittybe">Bittybe (Lini 2)</option>
+                  <option value="kiddosia">Kiddosia (Lini 3)</option>
+                  <option value="freelance">Albertus Freddi / Freelance (Lini 4)</option>
+                  <option value="affiliate">Affiliate / cba-partner (Lini 5)</option>
+                  <option value="youtube">YouTube Katolik &amp; Berita (Lini 6)</option>
+                  <option value="kids_music">Kids Music / BloxTunes (Lini 7)</option>
+                  <option value="clipping">ClipForge / Clipper (Lini 8)</option>
+                  <option value="grup">Grup / Infrastruktur (Lini 9)</option>
+                </select>
+              </div>
+              <div>
+                <label class="muted-xs" for="api-provider">Jenis Integrasi / Provider</label>
+                <select id="api-provider" class="input">
+                  <option value="buffer">Buffer API + MCP (Auto-deteksi Channel &amp; .mcp.json)</option>
+                  <option value="postzen">PostZen API + MCP (Auto-deteksi Akun &amp; .mcp.json)</option>
+                  <option value="mcp_http">MCP Server Remote — HTTP (Streamable HTTP)</option>
+                  <option value="mcp_sse">MCP Server Remote — SSE</option>
+                  <option value="mcp_stdio">MCP Server Lokal — Stdio (node / python / npx)</option>
+                  <option value="gumroad">Gumroad API</option>
+                  <option value="openai_compat">OpenAI-Compatible / 9Router</option>
+                  <option value="duitku">Duitku Payment Gateway</option>
+                  <option value="supabase">Supabase API / MCP</option>
+                  <option value="youtube_oauth">YouTube OAuth</option>
+                  <option value="custom">Custom REST / GraphQL API</option>
+                </select>
+              </div>
+              <div>
+                <label class="muted-xs" for="api-kategori">Kategori</label>
+                <select id="api-kategori" class="input">
+                  <option value="mcp">MCP Server &amp; API</option>
+                  <option value="api">API Key / REST / GraphQL Saja</option>
+                </select>
+              </div>
+              <div>
+                <label class="muted-xs" for="api-mcp-name">Nama Server di .mcp.json (opsional)</label>
+                <input id="api-mcp-name" class="input mono" type="text" placeholder="otomatis ikut ID koneksi" />
+              </div>
+              <div style="grid-column:1/-1">
+                <label class="muted-xs" id="lbl-api-endpoint" for="api-endpoint">Endpoint URL / Path Skrip / Command MCP</label>
+                <input id="api-endpoint" class="input mono" type="text" placeholder="mis. https://api.buffer.com, https://mcp.domain.com/mcp, atau npx -y @paket/mcp" />
+              </div>
+              <div style="grid-column:1/-1">
+                <label class="muted-xs" for="api-target">Terhubung ke Akun Mana (dibaca AI agar tahu setiap akun connect-nya ke mana)</label>
+                <input id="api-target" class="input" type="text" placeholder="mis. @kiddosia.id (Instagram, TikTok, YouTube Shorts)" />
+              </div>
+              <div style="grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(180px,240px);gap:8px;align-items:end">
+                <div>
+                  <label class="muted-xs" for="api-key">API Key / Bearer Token (kosongkan bila hanya ubah info tanpa ganti key)</label>
+                  <input id="api-key" class="input mono" type="password" placeholder="Tempel API Key / Token di sini (disimpan terisolasi di Brankas HQ)" autocomplete="new-password" />
+                </div>
+                <button id="btn-api-toggle-key" class="btn" type="button">Lihat</button>
+                <div>
+                  <label class="muted-xs" for="api-env-var">Env Var MCP Lokal (opsional)</label>
+                  <input id="api-env-var" class="input mono" type="text" placeholder="mis. API_KEY" />
+                </div>
+              </div>
+              <div style="grid-column:1/-1">
+                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600">
+                  <input id="api-sync-mcp" type="checkbox" checked style="width:18px;height:18px" />
+                  <span>Daftarkan / perbarui otomatis di <code>D:\CBA\.mcp.json</code> agar AI langsung bisa memakai MCP ini tanpa terminal</span>
+                </label>
+              </div>
+              <div style="grid-column:1/-1">
+                <label class="muted-xs" for="api-catatan">Catatan Instruksi untuk AI / Tim</label>
+                <input id="api-catatan" class="input" type="text" placeholder="mis. Pakai jadwal 12:00 &amp; 19:30 WIB, jangan hapus draf" />
+              </div>
+              <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button id="btn-api-submit" class="btn btn-primary" type="submit">Simpan &amp; Uji Koneksi</button>
+                <button id="btn-api-reset-form" class="btn" type="button">Reset Form</button>
+              </div>
+            </form>
           </div>
         </section>
       </main>
@@ -463,6 +626,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js?v=20261210-clips2"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261211-apimcp3"></script>
 </body>
 </html>

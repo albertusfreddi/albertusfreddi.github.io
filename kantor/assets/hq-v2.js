@@ -19,6 +19,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     gatesFilter: '',
     activeMediaSub: 'all',
     queueFilter: 'open',
+    integrasiItems: [],
+    brankasTerbuka: false,
+    pendingIntegrasiPayload: null,
     refreshTimer: null,
     scene3d: null,
   };
@@ -30,6 +33,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     media: ['Media, Berita & YouTube Studio', 'Pemisahan jelas akun konten harian, akun brand, YouTube Lumen Fidei, Kids Music, dan SEO Blog'],
     board: ['Keputusan & Antrean', 'Approval gate pemilik, filter per lini, papan antrean kerja, dan perintah langsung'],
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
+    api: ['Kelola API & MCP', 'Masukkan API key Buffer/PostZen/MCP per lini bisnis, atur tujuan akun, dan uji koneksi live'],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -70,7 +74,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     return base && url.startsWith('/') ? `${base}${url}` : url;
   }
 
-  async function apiFetch(url, opts = {}) {
+  async function apiFetch(url, { rawResponse = false, ...opts } = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
     if (STATE.token) {
       headers['Authorization'] = `Bearer ${STATE.token}`;
@@ -80,7 +84,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       lockOffice('Sesi kedaluwarsa. Silakan login kembali.');
       throw new Error('Unauthorized');
     }
-    return resp.json();
+    return rawResponse ? resp : resp.json();
   }
 
   function formatIdr(n) {
@@ -127,6 +131,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     loadAllData();
     if (STATE.refreshTimer) clearInterval(STATE.refreshTimer);
     STATE.refreshTimer = setInterval(loadState, 15000);
+    openKidsMusicLink();
   }
 
   async function checkSession() {
@@ -232,6 +237,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       loadBudget(),
       loadMedia(),
       loadOrg(),
+      loadIntegrasi(),
     ]);
   }
 
@@ -913,7 +919,6 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       `).join('');
     }
 
-    // Tampilkan KHUSUS klip yang sudah ter-upload & ter-submit (buang klip lama/belum upload/expired)
     const liveSubList = (((s || {}).clipforge_submitted || {}).clips || []).map((c) => ({
       campaign: c.campaign || '-',
       filename: (c.url || '').split('/').pop() || 'live-post',
@@ -934,7 +939,6 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     const seenPostUrls = new Set(liveSubList.map((x) => x.post_url).filter(Boolean));
     const activeClips = [...liveSubList];
     for (const c of clips) {
-      // Tampilkan semua klip yang SUDAH ter-upload (punya post_url nyata), baik sudah submit maupun belum submit
       if (c.post_url && !seenPostUrls.has(c.post_url)) {
         seenPostUrls.add(c.post_url);
         activeClips.push(c);
@@ -1038,10 +1042,10 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     const submittedCnt = ((STATE.data || {}).clipforge_submitted || {}).total ?? 0;
 
     const bars = [
-      { label: 'Klip Ter-Upload & Ter-Submit (Live)', val: submittedCnt, max: 30, color: '#10b981' },
       { label: 'Video Sosmed 8 Akun Terender', val: med.video_terender ?? 0, max: 300, color: '#0891b2' },
       { label: 'Entri Jadwal Terposting (Buffer)', val: med.entri_jadwal_v4 ?? 0, max: 150, color: '#2563eb' },
       { label: 'YouTube Lumen Fidei (Episode)', val: totalEps, max: 50, color: '#4f46e5' },
+      { label: 'Klip Ter-Upload & Ter-Submit (Live)', val: submittedCnt, max: 30, color: '#10b981' },
       { label: 'Kids Music BloxTunes (Lagu)', val: tracks, max: 20, color: '#d97706' },
     ];
     el.innerHTML = bars.map((b) => {
@@ -1056,6 +1060,44 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         </div>
       `;
     }).join('');
+  }
+
+  async function downloadKidsWorkbook(event) {
+    const button = event.currentTarget;
+    const filename = 'YouTube-Kids-Music-30-Lagu-Flow.xlsx';
+    const query = new URLSearchParams({ akar: 'hq', path: 'kantor/lini/youtube/' + filename });
+    button.disabled = true;
+    try {
+      const response = await apiFetch('/api/dokumen/unduh?' + query, { rawResponse: true });
+      if (!response.ok) throw new Error('Unduhan gagal. Silakan coba lagi.');
+      const blob = await response.blob();
+      if (!blob.size || !/spreadsheetml|octet-stream/i.test(blob.type)) {
+        throw new Error('Server belum mengirim file Excel. Silakan coba lagi.');
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (error) {
+      if (error.message !== 'Unauthorized') showToast(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function openKidsMusicLink() {
+    if (document.body.classList.contains('auth-locked')) return;
+    const h = (location.hash || '').toLowerCase();
+    if (h === '#kids-music') {
+      switchTab('media');
+      applyMediaSubTab('kids');
+    } else if (h === '#api' || h === '#mcp' || h === '#api-mcp') {
+      switchTab('api');
+    }
   }
 
   function renderKidsMusic(kids) {
@@ -1322,7 +1364,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       if (!iso) return '-';
       try {
         return new Date(iso).toLocaleString('id-ID', {
-          timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+          timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
         }) + ' WIB';
       } catch { return iso; }
     };
@@ -1344,7 +1386,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
               <tr>
                 <td><strong>${escapeHtml(c.campaign || '-')}</strong></td>
                 <td><span class="badge badge-muted">${escapeHtml((c.platform || '-').toUpperCase())}</span></td>
-                <td><a href="${escapeHtml(c.url || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--primary,#34d399);text-decoration:underline">${escapeHtml((c.url || '').replace(/^https?:\/\/(www\.)?/, '').slice(0, 46))}</a></td>
+                <td><a href="${escapeHtml(c.url || '#')}" target="_blank" rel="noopener noreferrer">Buka Video</a></td>
                 <td class="mono">${Number(c.views || 0).toLocaleString('id-ID')} / ${Number(c.likes || 0).toLocaleString('id-ID')}</td>
                 <td><span class="badge badge-emerald">${escapeHtml(c.status || 'submitted')}</span></td>
                 <td class="mono">${escapeHtml(fmtWib(c.submitted_at || c.posted_at))}</td>
@@ -1822,6 +1864,347 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     });
   }
 
+  /* ==================== MENU 7: API & MCP MANAGEMENT ==================== */
+
+  function updateApiProviderUi() {
+    const prov = $('api-provider')?.value || 'buffer';
+    const isMcp = ['buffer', 'postzen', 'mcp_http', 'mcp_sse', 'mcp_stdio'].includes(prov);
+    if ($('api-kategori')) $('api-kategori').value = isMcp ? 'mcp' : 'api';
+    if ($('api-sync-mcp')) $('api-sync-mcp').checked = isMcp;
+    const lbl = $('lbl-api-endpoint');
+    const inp = $('api-endpoint');
+    if (!lbl || !inp) return;
+    if (prov === 'buffer') {
+      lbl.textContent = 'Endpoint Buffer API (otomatis + MCP https://mcp.buffer.com/mcp)';
+      inp.placeholder = 'https://api.buffer.com';
+    } else if (prov === 'postzen') {
+      lbl.textContent = 'Endpoint PostZen API (otomatis + MCP https://mcp.postzen.dev/mcp)';
+      inp.placeholder = 'https://api.postzen.dev/v1/accounts';
+    } else if (prov === 'mcp_http') {
+      lbl.textContent = 'URL MCP Server Remote (Streamable HTTP)';
+      inp.placeholder = 'mis. https://mcp.layanan.com/mcp';
+    } else if (prov === 'mcp_sse') {
+      lbl.textContent = 'URL MCP Server Remote (SSE)';
+      inp.placeholder = 'mis. https://mcp.layanan.com/sse atau http://127.0.0.1:9876/sse';
+    } else if (prov === 'mcp_stdio') {
+      lbl.textContent = 'Path Skrip (.mjs/.py) atau Command MCP Lokal (node / python / npx)';
+      inp.placeholder = 'mis. D:\\CBA\\tools\\server_mcp.py atau npx -y @modelcontextprotocol/server-memory';
+    } else {
+      lbl.textContent = 'Endpoint URL API (opsional)';
+      inp.placeholder = 'mis. https://api.layanan.com/v1';
+    }
+  }
+
+  function applyApiPreset(preset) {
+    $('form-api-integrasi')?.reset();
+    if ($('api-key')) $('api-key').type = 'password';
+    if ($('btn-api-toggle-key')) $('btn-api-toggle-key').textContent = 'Lihat';
+    if (preset === 'buffer') {
+      if ($('api-provider')) $('api-provider').value = 'buffer';
+      if ($('api-endpoint')) $('api-endpoint').value = 'https://api.buffer.com';
+      if ($('api-id')) $('api-id').placeholder = 'mis. buffer-kiddosia';
+      if ($('api-nama')) $('api-nama').placeholder = 'mis. Buffer API & MCP — KIDDOSIA';
+    } else if (preset === 'postzen') {
+      if ($('api-provider')) $('api-provider').value = 'postzen';
+      if ($('api-endpoint')) $('api-endpoint').value = 'https://api.postzen.dev/v1/accounts';
+      if ($('api-id')) $('api-id').placeholder = 'mis. postzen-bittybe';
+      if ($('api-nama')) $('api-nama').placeholder = 'mis. PostZen MCP — BITTYBE';
+    } else if (preset === 'mcp_http') {
+      if ($('api-provider')) $('api-provider').value = 'mcp_http';
+      if ($('api-endpoint')) $('api-endpoint').value = '';
+      if ($('api-id')) $('api-id').placeholder = 'mis. mcp-layanan-baru';
+      if ($('api-nama')) $('api-nama').placeholder = 'mis. MCP Remote — Layanan Baru';
+    } else if (preset === 'mcp_stdio') {
+      if ($('api-provider')) $('api-provider').value = 'mcp_stdio';
+      if ($('api-endpoint')) $('api-endpoint').value = '';
+      if ($('api-id')) $('api-id').placeholder = 'mis. mcp-lokal-baru';
+      if ($('api-nama')) $('api-nama').placeholder = 'mis. MCP Lokal — Tools Baru';
+    } else {
+      if ($('api-provider')) $('api-provider').value = 'custom';
+      if ($('api-endpoint')) $('api-endpoint').value = '';
+      if ($('api-id')) $('api-id').placeholder = 'mis. api-layanan-baru';
+      if ($('api-nama')) $('api-nama').placeholder = 'mis. API — Layanan Baru';
+    }
+    updateApiProviderUi();
+    $('card-api-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('api-id')?.focus();
+  }
+
+  function renderIntegrasi() {
+    const allItems = Array.isArray(STATE.integrasiItems) ? STATE.integrasiItems : [];
+    const sumEl = $('api-summary-grid');
+    const listEl = $('api-connections-list');
+
+    const total = allItems.length;
+    const connected = allItems.filter((x) => x.status === 'connected').length;
+    const mcpSynced = allItems.filter((x) => x.terdaftar_mcp).length;
+    const noKey = allItems.filter((x) => x.status === 'no_key').length;
+    const errCount = allItems.filter((x) => x.status === 'error').length;
+
+    const navBadge = $('nav-api-badge');
+    if (navBadge) {
+      navBadge.textContent = total ? `${connected}/${total}` : 'API';
+      navBadge.className = `badge ${connected > 0 ? 'badge-emerald' : 'badge-amber'}`;
+    }
+
+    if (!listEl) return;
+
+    const katFilter = $('filter-api-kategori')?.value || 'all';
+    const liniFilter = $('filter-api-lini')?.value || 'all';
+    const items = allItems.filter((x) => {
+      if (liniFilter !== 'all' && x.lini !== liniFilter) return false;
+      if (katFilter === 'buffer' && x.provider !== 'buffer') return false;
+      if (katFilter === 'postzen' && x.provider !== 'postzen') return false;
+      if (katFilter === 'mcp' && x.kategori !== 'mcp' && !x.terdaftar_mcp) return false;
+      if (katFilter === 'api' && x.kategori !== 'api') return false;
+      return true;
+    });
+
+    if (sumEl) {
+      sumEl.innerHTML = `
+        <div class="mini-stat-box"><strong>Total API &amp; MCP</strong><span class="mono" style="font-size:16px;font-weight:800">${total}</span></div>
+        <div class="mini-stat-box"><strong>Aktif / Terhubung</strong><span class="badge badge-emerald">${connected}</span></div>
+        <div class="mini-stat-box"><strong>Terdaftar di .mcp.json</strong><span class="badge badge-primary">${mcpSynced} MCP</span></div>
+        <div class="mini-stat-box"><strong>Belum Ada API Key</strong><span class="badge badge-amber">${noKey}</span></div>
+        <div class="mini-stat-box"><strong>Perlu Cek / Error</strong><span class="badge ${errCount ? 'badge-rose' : 'badge-muted'}">${errCount}</span></div>
+      `;
+    }
+
+    const badgeMap = {
+      connected: ['badge-emerald', 'Terhubung'],
+      error: ['badge-rose', 'Gagal / Butuh Auth'],
+      no_key: ['badge-amber', 'Belum Ada Key'],
+      unknown: ['badge-muted', 'Belum Dicek'],
+    };
+
+    const srcLabelMap = {
+      brankas_hq: 'Brankas HQ',
+      clipforge_env: 'clipforge/.env',
+      mcp_json: '.mcp.json',
+    };
+
+    const rows = items.map((c) => {
+      const [bCls, bTxt] = badgeMap[c.status] || ['badge-muted', c.status || 'Belum Dicek'];
+      const channels = Array.isArray(c.discovered_channels) ? c.discovered_channels : [];
+      const chHtml = channels.length
+        ? channels.map((ch) => `<span class="badge badge-primary" style="margin:2px 4px 2px 0">${escapeHtml(ch.service || '')}: ${escapeHtml(ch.name || ch.id || '')}</span>`).join('')
+        : '<span class="muted-xs">Belum ada channel terdeteksi</span>';
+      const errHtml = c.last_error ? `<div class="muted-xs" style="color:var(--rose,#f43f5e);margin-top:4px">${escapeHtml(c.last_error)}</div>` : '';
+      const srcInfo = c.sumber_kunci ? ` · ${srcLabelMap[c.sumber_kunci] || c.sumber_kunci}` : '';
+      const keyInfo = c.ada_kunci
+        ? `<span class="badge badge-emerald">Key terisi (${c.panjang_kunci || 0} kar${escapeHtml(srcInfo)})</span>`
+        : `<span class="badge badge-muted">Tanpa Key</span>`;
+      const mcpBadge = c.terdaftar_mcp
+        ? `<span class="badge badge-violet" title="Terdaftar di D:\\CBA\\.mcp.json">.mcp.json: ${escapeHtml(c.mcp_server_name || c.id)}</span>`
+        : '';
+
+      return `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong>${escapeHtml(c.nama)}</strong>
+              <span class="badge ${c.kategori === 'mcp' ? 'badge-primary' : 'badge-muted'}">${escapeHtml((c.kategori || 'api').toUpperCase())}</span>
+              ${mcpBadge}
+            </div>
+            <div class="muted-xs mono">${escapeHtml(c.id)} · ${escapeHtml(c.provider)} · lini: ${escapeHtml(c.lini)}</div>
+            ${c.endpoint_or_cmd ? `<div class="muted-xs mono" style="opacity:0.85;word-break:break-all">${escapeHtml(c.endpoint_or_cmd)}</div>` : ''}
+            ${c.catatan ? `<div class="muted-xs">${escapeHtml(c.catatan)}</div>` : ''}
+          </td>
+          <td>
+            <div>${escapeHtml(c.target_akun || '-')}</div>
+            <div style="margin-top:4px">${chHtml}</div>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge ${bCls}">${escapeHtml(bTxt)}</span> ${keyInfo}</div>
+            ${c.organization_name ? `<div class="muted-xs" style="margin-top:4px">Info: ${escapeHtml(c.organization_name)}</div>` : ''}
+            ${c.last_checked ? `<div class="muted-xs">Cek: ${escapeHtml(c.last_checked.replace('T', ' ').slice(0, 19))}</div>` : ''}
+            ${errHtml}
+          </td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-sm btn-primary" type="button" data-api-refresh="${escapeHtml(c.id)}">Refresh</button>
+            <button class="btn btn-sm" type="button" data-api-edit="${escapeHtml(c.id)}">Isi / Edit</button>
+            ${c.ada_kunci ? `<button class="btn btn-sm btn-rose" type="button" data-api-clear="${escapeHtml(c.id)}">Hapus Key</button>` : ''}
+            <button class="btn btn-sm" type="button" data-api-delete="${escapeHtml(c.id)}" title="Hapus entri dari daftar">Hapus</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    listEl.innerHTML = `
+      <div class="table-wrap">
+        <table aria-label="Daftar Koneksi API & MCP">
+          <thead>
+            <tr>
+              <th scope="col">Koneksi, Lini &amp; MCP</th>
+              <th scope="col">Terhubung ke Akun &amp; Channel</th>
+              <th scope="col">Status Live</th>
+              <th scope="col">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>${rows || '<tr><td colspan="4" class="muted-xs">Belum ada koneksi terdaftar untuk filter ini.</td></tr>'}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function refreshBrankasStatus() {
+    const badge = $('api-brankas-badge');
+    const btnUnlock = $('btn-api-unlock');
+    try {
+      const d = await apiFetch('/api/brankas/status');
+      STATE.brankasTerbuka = Boolean(d.terbuka);
+      if (badge) {
+        badge.className = `badge ${STATE.brankasTerbuka ? 'badge-emerald' : 'badge-amber'}`;
+        badge.textContent = STATE.brankasTerbuka
+          ? `Brankas Terbuka (${Math.ceil((d.sisa_detik || 0) / 60)}m)`
+          : 'Brankas Terkunci';
+      }
+      if (btnUnlock) btnUnlock.textContent = STATE.brankasTerbuka ? 'Kunci Brankas' : 'Buka Brankas';
+      if (STATE.brankasTerbuka && $('api-brankas-box')) $('api-brankas-box').style.display = 'none';
+    } catch { /* ignore */ }
+  }
+
+  async function loadIntegrasi() {
+    try {
+      const [res] = await Promise.allSettled([
+        apiFetch('/api/integrasi'),
+        refreshBrankasStatus(),
+      ]);
+      if (res.status === 'fulfilled' && res.value.ok) {
+        STATE.integrasiItems = res.value.items || [];
+        renderIntegrasi();
+      }
+    } catch { /* ignore */ }
+  }
+
+  async function triggerIntegrasiRefresh(connId = '') {
+    try {
+      showToast(connId ? `Menguji koneksi ${connId}...` : 'Menguji semua koneksi API & MCP...');
+      const d = await apiFetch('/api/integrasi/refresh', {
+        method: 'POST',
+        body: JSON.stringify(connId ? { id: connId } : {}),
+      });
+      if (Array.isArray(d.items)) {
+        STATE.integrasiItems = d.items;
+        renderIntegrasi();
+      }
+      showToast(d.message || (d.ok ? 'Refresh selesai.' : 'Refresh gagal.'));
+    } catch (err) {
+      showToast(err.message || 'Gagal menguji koneksi.');
+    }
+  }
+
+  function fillIntegrasiForm(connId) {
+    const item = (STATE.integrasiItems || []).find((x) => x.id === connId);
+    if (!item) return;
+    if ($('api-id')) $('api-id').value = item.id || '';
+    if ($('api-nama')) $('api-nama').value = item.nama || '';
+    if ($('api-lini')) $('api-lini').value = item.lini || 'grup';
+    if ($('api-provider')) $('api-provider').value = item.provider || 'buffer';
+    updateApiProviderUi();
+    if ($('api-kategori')) $('api-kategori').value = item.kategori || 'mcp';
+    if ($('api-mcp-name')) $('api-mcp-name').value = item.mcp_server_name || item.id || '';
+    if ($('api-sync-mcp')) $('api-sync-mcp').checked = Boolean(item.sync_mcp ?? true);
+    if ($('api-env-var')) $('api-env-var').value = item.env_var_name || '';
+    if ($('api-endpoint')) $('api-endpoint').value = item.endpoint_or_cmd || '';
+    if ($('api-target')) $('api-target').value = item.target_akun || '';
+    if ($('api-catatan')) $('api-catatan').value = item.catatan || '';
+    if ($('api-key')) {
+      $('api-key').value = '';
+      $('api-key').type = 'password';
+      $('api-key').focus();
+    }
+    if ($('btn-api-toggle-key')) $('btn-api-toggle-key').textContent = 'Lihat';
+    $('card-api-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast(`Form diisi untuk ${item.nama}. Tempel API key baru lalu klik Simpan & Uji.`);
+  }
+
+  async function submitIntegrasiPayload(payload) {
+    const btn = $('btn-api-submit');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan & Menguji...';
+    }
+    try {
+      const d = await apiFetch('/api/integrasi/simpan', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      if (Array.isArray(d.items)) {
+        STATE.integrasiItems = d.items;
+        renderIntegrasi();
+      }
+      if (d.ok) {
+        STATE.pendingIntegrasiPayload = null;
+        if ($('api-key')) $('api-key').value = '';
+        showToast(d.message || 'Koneksi disimpan & diuji.');
+      } else if (d.brankas_terkunci) {
+        STATE.pendingIntegrasiPayload = payload;
+        if ($('api-brankas-box')) {
+          $('api-brankas-box').style.display = 'block';
+          $('api-brankas-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('api-brankas-kode')?.focus();
+        }
+        showToast('Verifikasi OTP Brankas di kotak kuning untuk menyimpan API key / MCP.');
+      } else {
+        showToast(d.message || 'Gagal menyimpan koneksi.');
+      }
+    } catch (err) {
+      showToast(err.message || 'Gagal menyimpan koneksi.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan & Uji Koneksi';
+      }
+    }
+  }
+
+  async function handleIntegrasiSubmit(e) {
+    e.preventDefault();
+    const payload = {
+      id: $('api-id')?.value.trim() || '',
+      nama: $('api-nama')?.value.trim() || '',
+      lini: $('api-lini')?.value || 'grup',
+      kategori: $('api-kategori')?.value || 'mcp',
+      provider: $('api-provider')?.value || 'buffer',
+      mcp_server_name: $('api-mcp-name')?.value.trim() || '',
+      sync_mcp: Boolean($('api-sync-mcp')?.checked),
+      env_var_name: $('api-env-var')?.value.trim() || '',
+      endpoint_or_cmd: $('api-endpoint')?.value.trim() || '',
+      target_akun: $('api-target')?.value.trim() || '',
+      catatan: $('api-catatan')?.value.trim() || '',
+      api_key: $('api-key')?.value.trim() || '',
+      auto_test: true,
+    };
+    await submitIntegrasiPayload(payload);
+  }
+
+  async function handleClearIntegrasiKey(connId, hapusEntri = false) {
+    if (hapusEntri && !window.confirm(`Hapus koneksi "${connId}" beserta API key & entri .mcp.json-nya?`)) {
+      return;
+    }
+    try {
+      const d = await apiFetch('/api/integrasi/hapus', {
+        method: 'POST',
+        body: JSON.stringify({ id: connId, hapus_entri: hapusEntri }),
+      });
+      if (Array.isArray(d.items)) {
+        STATE.integrasiItems = d.items;
+        renderIntegrasi();
+      }
+      if (!d.ok && d.brankas_terkunci) {
+        if ($('api-brankas-box')) {
+          $('api-brankas-box').style.display = 'block';
+          $('api-brankas-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('api-brankas-kode')?.focus();
+        }
+      }
+      showToast(d.message || (d.ok ? 'Berhasil dihapus.' : 'Gagal menghapus.'));
+    } catch (err) {
+      showToast(err.message || 'Gagal menghapus.');
+    }
+  }
+
   function switchTab(tab) {
     STATE.activeTab = tab;
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1834,10 +2217,16 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     if (tab === 'business' && STATE.data) {
       renderBusinessSection(STATE.data);
     }
+    if (tab === 'api') {
+      refreshBrankasStatus();
+    }
   }
 
   function init() {
     startClock();
+    updateApiProviderUi();
+    $('btn-kids-flow-excel')?.addEventListener('click', downloadKidsWorkbook);
+    window.addEventListener('hashchange', openKidsMusicLink);
     $('form-login')?.addEventListener('submit', handleLogin);
     $('form-otp')?.addEventListener('submit', handleOtp);
     $('btn-logout')?.addEventListener('click', handleLogout);
@@ -1863,6 +2252,14 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    document.addEventListener('click', (e) => {
+      const jump = e.target.closest('button[data-jump-tab]');
+      if (jump && jump.dataset.jumpTab) {
+        switchTab(jump.dataset.jumpTab);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
     $('biz-selector-list')?.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-biz-select]');
       if (!btn) return;
@@ -1873,11 +2270,6 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     $('btn-biz-show-all')?.addEventListener('click', () => {
       STATE.selectedBizId = STATE.selectedBizId === 'all' ? 'izzistack' : 'all';
       if (STATE.data) renderBusinessSection(STATE.data);
-    });
-
-    $('business-cards')?.addEventListener('click', (e) => {
-      const jump = e.target.closest('button[data-jump-tab]');
-      if (jump) switchTab(jump.dataset.jumpTab);
     });
 
     $('clipper-filter-bar')?.addEventListener('click', (e) => {
@@ -1934,6 +2326,85 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     });
     $('episode-modal')?.addEventListener('click', (e) => {
       if (e.target.id === 'episode-modal') e.target.style.display = 'none';
+    });
+
+    $('btn-api-refresh-all')?.addEventListener('click', () => triggerIntegrasiRefresh(''));
+    $('btn-api-new-jump')?.addEventListener('click', () => applyApiPreset('buffer'));
+    $('api-provider')?.addEventListener('change', updateApiProviderUi);
+    $('api-preset-bar')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-api-preset]');
+      if (btn) applyApiPreset(btn.dataset.apiPreset);
+    });
+    $('btn-api-toggle-key')?.addEventListener('click', () => {
+      const inp = $('api-key');
+      const btn = $('btn-api-toggle-key');
+      if (!inp || !btn) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Sembunyikan' : 'Lihat';
+    });
+    $('btn-api-unlock')?.addEventListener('click', async () => {
+      if (STATE.brankasTerbuka) {
+        try {
+          await apiFetch('/api/brankas/kunci', { method: 'POST', body: '{}' });
+          await refreshBrankasStatus();
+          showToast('Brankas dikunci.');
+        } catch { /* ignore */ }
+      } else if ($('api-brankas-box')) {
+        const box = $('api-brankas-box');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        if (box.style.display === 'block') $('api-brankas-kode')?.focus();
+      }
+    });
+    $('btn-api-minta-otp')?.addEventListener('click', async () => {
+      try {
+        const d = await apiFetch('/api/brankas/minta_kode', { method: 'POST', body: '{}' });
+        showToast(d.message || 'Permintaan OTP diproses.');
+        $('api-brankas-kode')?.focus();
+      } catch (err) { showToast(err.message); }
+    });
+    const doUnlockBrankas = async () => {
+      const kode = $('api-brankas-kode')?.value.trim() || '';
+      if (!kode) { showToast('Masukkan kode OTP / Authenticator.'); return; }
+      try {
+        const d = await apiFetch('/api/brankas/buka', { method: 'POST', body: JSON.stringify({ kode }) });
+        if (d.ok) {
+          if ($('api-brankas-kode')) $('api-brankas-kode').value = '';
+          await refreshBrankasStatus();
+          showToast(d.message || 'Brankas terbuka.');
+          if (STATE.pendingIntegrasiPayload) {
+            const pending = STATE.pendingIntegrasiPayload;
+            STATE.pendingIntegrasiPayload = null;
+            await submitIntegrasiPayload(pending);
+          }
+        } else {
+          showToast(d.message || 'Kode salah.');
+        }
+      } catch (err) { showToast(err.message); }
+    };
+    $('btn-api-buka-brankas')?.addEventListener('click', doUnlockBrankas);
+    $('api-brankas-kode')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        doUnlockBrankas();
+      }
+    });
+    $('form-api-integrasi')?.addEventListener('submit', handleIntegrasiSubmit);
+    $('btn-api-reset-form')?.addEventListener('click', () => {
+      $('form-api-integrasi')?.reset();
+      updateApiProviderUi();
+    });
+    $('filter-api-kategori')?.addEventListener('change', renderIntegrasi);
+    $('filter-api-lini')?.addEventListener('change', renderIntegrasi);
+    $('api-connections-list')?.addEventListener('click', (e) => {
+      const btnRef = e.target.closest('button[data-api-refresh]');
+      if (btnRef) { triggerIntegrasiRefresh(btnRef.dataset.apiRefresh); return; }
+      const btnEdit = e.target.closest('button[data-api-edit]');
+      if (btnEdit) { fillIntegrasiForm(btnEdit.dataset.apiEdit); return; }
+      const btnClear = e.target.closest('button[data-api-clear]');
+      if (btnClear) { handleClearIntegrasiKey(btnClear.dataset.apiClear, false); return; }
+      const btnDel = e.target.closest('button[data-api-delete]');
+      if (btnDel) { handleClearIntegrasiKey(btnDel.dataset.apiDelete, true); }
     });
 
     checkSession();
