@@ -70,7 +70,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     return base && url.startsWith('/') ? `${base}${url}` : url;
   }
 
-  async function apiFetch(url, opts = {}) {
+  async function apiFetch(url, { rawResponse = false, ...opts } = {}) {
     const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
     if (STATE.token) {
       headers['Authorization'] = `Bearer ${STATE.token}`;
@@ -80,7 +80,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       lockOffice('Sesi kedaluwarsa. Silakan login kembali.');
       throw new Error('Unauthorized');
     }
-    return resp.json();
+    return rawResponse ? resp : resp.json();
   }
 
   function formatIdr(n) {
@@ -127,6 +127,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     loadAllData();
     if (STATE.refreshTimer) clearInterval(STATE.refreshTimer);
     STATE.refreshTimer = setInterval(loadState, 15000);
+    openKidsMusicLink();
   }
 
   async function checkSession() {
@@ -1058,6 +1059,40 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     }).join('');
   }
 
+  async function downloadKidsWorkbook(event) {
+    const button = event.currentTarget;
+    const filename = 'YouTube-Kids-Music-30-Lagu-Flow.xlsx';
+    const query = new URLSearchParams({ akar: 'hq', path: 'kantor/lini/youtube/' + filename });
+    button.disabled = true;
+    try {
+      const response = await apiFetch('/api/dokumen/unduh?' + query, { rawResponse: true });
+      if (!response.ok) throw new Error('Unduhan gagal. Silakan coba lagi.');
+      const blob = await response.blob();
+      if (!blob.size || !/spreadsheetml|octet-stream/i.test(blob.type)) {
+        throw new Error('Server belum mengirim file Excel. Silakan coba lagi.');
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (error) {
+      if (error.message !== 'Unauthorized') showToast(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function openKidsMusicLink() {
+    if (location.hash === '#kids-music' && !document.body.classList.contains('auth-locked')) {
+      switchTab('media');
+      applyMediaSubTab('kids');
+    }
+  }
+
   function renderKidsMusic(kids) {
     const el = $('media-kids-music');
     if (!el) return;
@@ -1838,6 +1873,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
   function init() {
     startClock();
+    $('btn-kids-flow-excel')?.addEventListener('click', downloadKidsWorkbook);
+    window.addEventListener('hashchange', openKidsMusicLink);
     $('form-login')?.addEventListener('submit', handleLogin);
     $('form-otp')?.addEventListener('submit', handleOtp);
     $('btn-logout')?.addEventListener('click', handleLogout);
