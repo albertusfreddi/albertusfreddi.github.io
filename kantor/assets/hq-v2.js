@@ -2080,7 +2080,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge ${bCls}">${escapeHtml(bTxt)}</span> ${keyInfo}</div>
             ${c.organization_name ? `<div class="muted-xs" style="margin-top:4px">Info: ${escapeHtml(c.organization_name)}</div>` : ''}
             ${toolsArr.length ? `<div class="muted-xs mono" style="margin-top:3px">Tools: ${escapeHtml(toolsArr.slice(0, 6).join(', '))}${toolsArr.length > 6 ? ` +${toolsArr.length - 6}` : ''}</div>` : ''}
-            ${c.last_checked ? `<div class="muted-xs">Cek: ${escapeHtml(c.last_checked.replace('T', ' ').slice(0, 19))}</div>` : ''}
+            ${c.last_checked ? `<div class="muted-xs">Cek: ${escapeHtml(String(c.last_checked).replace('T', ' ').slice(0, 19))}</div>` : ''}
             ${errHtml}
           </td>
           <td style="white-space:nowrap">
@@ -2128,16 +2128,40 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   }
 
   async function loadIntegrasi() {
+    const listEl = $('api-connections-list');
+    if (listEl && (!Array.isArray(STATE.integrasiItems) || !STATE.integrasiItems.length)) {
+      listEl.innerHTML = '<div class="muted-xs" style="padding:12px 0">Memuat daftar koneksi API &amp; MCP...</div>';
+    }
     try {
       const [res] = await Promise.allSettled([
         apiFetch('/api/integrasi'),
         refreshBrankasStatus(),
       ]);
-      if (res.status === 'fulfilled' && res.value.ok) {
-        STATE.integrasiItems = res.value.items || [];
+      if (res.status === 'fulfilled' && res.value && res.value.ok) {
+        STATE.integrasiItems = Array.isArray(res.value.items) ? res.value.items : [];
         renderIntegrasi();
+      } else {
+        const msg = res.status === 'rejected'
+          ? (res.reason?.message || 'Gagal terhubung ke /api/integrasi')
+          : (res.value?.message || 'Respon /api/integrasi tidak valid');
+        if (listEl) {
+          listEl.innerHTML = `<div style="padding:12px;border:1px solid var(--rose,#f43f5e);border-radius:10px;color:var(--rose,#f43f5e)">
+            <strong>Gagal memuat daftar koneksi:</strong> ${escapeHtml(msg)}
+            <div style="margin-top:8px"><button class="btn btn-sm btn-primary" type="button" id="btn-api-retry-load">Muat Ulang Daftar</button></div>
+          </div>`;
+          $('btn-api-retry-load')?.addEventListener('click', loadIntegrasi);
+        }
       }
-    } catch { /* ignore */ }
+    } catch (err) {
+      console.error('loadIntegrasi error:', err);
+      if (listEl) {
+        listEl.innerHTML = `<div style="padding:12px;border:1px solid var(--rose,#f43f5e);border-radius:10px;color:var(--rose,#f43f5e)">
+          <strong>Error render koneksi:</strong> ${escapeHtml(err?.message || String(err))}
+          <div style="margin-top:8px"><button class="btn btn-sm btn-primary" type="button" id="btn-api-retry-load">Muat Ulang Daftar</button></div>
+        </div>`;
+        $('btn-api-retry-load')?.addEventListener('click', loadIntegrasi);
+      }
+    }
   }
 
   async function triggerIntegrasiRefresh(connId = '') {
@@ -2275,7 +2299,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       renderBusinessSection(STATE.data);
     }
     if (tab === 'api') {
-      refreshBrankasStatus();
+      loadIntegrasi();
     }
   }
 
