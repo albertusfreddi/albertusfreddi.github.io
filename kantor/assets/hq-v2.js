@@ -2013,10 +2013,10 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
     if (sumEl) {
       sumEl.innerHTML = `
-        <div class="mini-stat-box"><strong>Total API &amp; MCP</strong><span class="mono" style="font-size:16px;font-weight:800">${total}</span></div>
+        <div class="mini-stat-box"><strong>Total koneksi</strong><span class="mono" style="font-size:16px;font-weight:800">${total}</span></div>
         <div class="mini-stat-box"><strong>Aktif / Terhubung</strong><span class="badge badge-emerald">${connected}</span></div>
         <div class="mini-stat-box"><strong>MCP Live (Claude + AGY)</strong><span class="badge badge-primary">${mcpLive} aktif / ${mcpSynced} terdaftar</span></div>
-        <div class="mini-stat-box"><strong>Siap Login OAuth MCP</strong><span class="badge badge-amber">${needsOauth} OAuth</span></div>
+        <div class="mini-stat-box"><strong>Memerlukan login</strong><span class="badge badge-amber">${needsOauth} OAuth</span></div>
         <div class="mini-stat-box"><strong>Belum Isi Key / Cek</strong><span class="badge ${errCount ? 'badge-rose' : 'badge-muted'}">${noKey} kosong · ${errCount} cek</span></div>
       `;
     }
@@ -2046,8 +2046,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       const errColor = c.status === 'needs_oauth' ? 'var(--amber,#d97706)' : 'var(--rose,#f43f5e)';
       const errHtml = c.last_error ? `<div class="muted-xs" style="color:${errColor};margin-top:4px">${escapeHtml(c.last_error)}</div>` : '';
       const srcInfo = c.sumber_kunci ? ` · ${srcLabelMap[c.sumber_kunci] || c.sumber_kunci}` : '';
-      const keyInfo = c.ada_kunci
-        ? `<span class="badge badge-emerald">Auth OK (${c.panjang_kunci || 0} kar${escapeHtml(srcInfo)})</span>`
+      const keyInfo = c.provider === 'flow_browser' ? 'Profil browser lokal' : c.ada_kunci
+        ? `<span class="badge badge-emerald">Kunci tersimpan${escapeHtml(srcInfo)}</span>`
         : `<span class="badge badge-muted">Tanpa Key</span>`;
       const targetsLabel = (c.terdaftar_claude_mcp && c.terdaftar_agy_mcp)
         ? 'Claude+AGY'
