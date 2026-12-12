@@ -33,7 +33,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     media: ['Media, Berita & YouTube Studio', 'Pemisahan jelas akun konten harian, akun brand, YouTube Lumen Fidei, Kids Music, dan SEO Blog'],
     board: ['Keputusan & Antrean', 'Approval gate pemilik, filter per lini, papan antrean kerja, dan perintah langsung'],
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
-    api: ['Kelola API & MCP', 'Masukkan API key Buffer/PostZen/MCP per lini bisnis, atur tujuan akun, dan uji koneksi live'],
+    api: ['API, MCP dan login', 'Edit API dan uji koneksi layanan setiap lini bisnis'],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -1966,66 +1966,15 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   /* ==================== MENU 7: API & MCP MANAGEMENT ==================== */
 
   function updateApiProviderUi() {
-    const prov = $('api-provider')?.value || 'buffer';
-    const isMcp = ['buffer', 'postzen', 'mcp_http', 'mcp_sse', 'mcp_stdio'].includes(prov);
-    if ($('api-kategori')) $('api-kategori').value = isMcp ? 'mcp' : 'api';
-    if ($('api-sync-mcp')) $('api-sync-mcp').checked = isMcp;
-    const lbl = $('lbl-api-endpoint');
-    const inp = $('api-endpoint');
-    if (!lbl || !inp) return;
-    if (prov === 'buffer') {
-      lbl.textContent = 'Endpoint Buffer API (otomatis + MCP https://mcp.buffer.com/mcp)';
-      inp.placeholder = 'https://api.buffer.com';
-    } else if (prov === 'postzen') {
-      lbl.textContent = 'Endpoint PostZen API (otomatis + MCP https://mcp.postzen.dev/mcp)';
-      inp.placeholder = 'https://api.postzen.dev/v1/accounts';
-    } else if (prov === 'mcp_http') {
-      lbl.textContent = 'URL MCP Server Remote (Streamable HTTP)';
-      inp.placeholder = 'mis. https://mcp.layanan.com/mcp';
-    } else if (prov === 'mcp_sse') {
-      lbl.textContent = 'URL MCP Server Remote (SSE)';
-      inp.placeholder = 'mis. https://mcp.layanan.com/sse atau http://127.0.0.1:9876/sse';
-    } else if (prov === 'mcp_stdio') {
-      lbl.textContent = 'Path Skrip (.mjs/.py) atau Command MCP Lokal (node / python / npx)';
-      inp.placeholder = 'mis. D:\\CBA\\tools\\server_mcp.py atau npx -y @modelcontextprotocol/server-memory';
-    } else {
-      lbl.textContent = 'Endpoint URL API (opsional)';
-      inp.placeholder = 'mis. https://api.layanan.com/v1';
-    }
+    const input=$('api-endpoint');
+    if(input)input.placeholder='https://api.layanan.com/v1';
   }
 
-  function applyApiPreset(preset) {
+  function newApiForm() {
     $('form-api-integrasi')?.reset();
-    if ($('api-key')) $('api-key').type = 'password';
-    if ($('btn-api-toggle-key')) $('btn-api-toggle-key').textContent = 'Lihat';
-    if (preset === 'buffer') {
-      if ($('api-provider')) $('api-provider').value = 'buffer';
-      if ($('api-endpoint')) $('api-endpoint').value = 'https://api.buffer.com';
-      if ($('api-id')) $('api-id').placeholder = 'mis. buffer-kiddosia';
-      if ($('api-nama')) $('api-nama').placeholder = 'mis. Buffer API & MCP — KIDDOSIA';
-    } else if (preset === 'postzen') {
-      if ($('api-provider')) $('api-provider').value = 'postzen';
-      if ($('api-endpoint')) $('api-endpoint').value = 'https://api.postzen.dev/v1/accounts';
-      if ($('api-id')) $('api-id').placeholder = 'mis. postzen-bittybe';
-      if ($('api-nama')) $('api-nama').placeholder = 'mis. PostZen MCP — BITTYBE';
-    } else if (preset === 'mcp_http') {
-      if ($('api-provider')) $('api-provider').value = 'mcp_http';
-      if ($('api-endpoint')) $('api-endpoint').value = '';
-      if ($('api-id')) $('api-id').placeholder = 'mis. mcp-layanan-baru';
-      if ($('api-nama')) $('api-nama').placeholder = 'mis. MCP Remote — Layanan Baru';
-    } else if (preset === 'mcp_stdio') {
-      if ($('api-provider')) $('api-provider').value = 'mcp_stdio';
-      if ($('api-endpoint')) $('api-endpoint').value = '';
-      if ($('api-id')) $('api-id').placeholder = 'mis. mcp-lokal-baru';
-      if ($('api-nama')) $('api-nama').placeholder = 'mis. MCP Lokal — Tools Baru';
-    } else {
-      if ($('api-provider')) $('api-provider').value = 'custom';
-      if ($('api-endpoint')) $('api-endpoint').value = '';
-      if ($('api-id')) $('api-id').placeholder = 'mis. api-layanan-baru';
-      if ($('api-nama')) $('api-nama').placeholder = 'mis. API — Layanan Baru';
-    }
-    updateApiProviderUi();
-    $('card-api-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if ($('api-key')) $('api-key').type='password';
+    if ($('btn-api-toggle-key')) $('btn-api-toggle-key').textContent='Lihat';
+    $('card-api-form')?.scrollIntoView({behavior:'smooth',block:'start'});
     $('api-id')?.focus();
   }
 
@@ -2057,7 +2006,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       if (katFilter === 'buffer' && x.provider !== 'buffer') return false;
       if (katFilter === 'postzen' && x.provider !== 'postzen') return false;
       if (katFilter === 'mcp' && x.kategori !== 'mcp' && !x.terdaftar_mcp) return false;
-      if (katFilter === 'api' && x.kategori !== 'api') return false;
+      if (katFilter === 'api' && x.web_editable !== true) return false;
+      if (katFilter === 'login' && x.kategori !== 'login' && !x.needs_oauth && x.provider !== 'youtube_oauth' && !x.supports_oauth) return false;
       return true;
     });
 
@@ -2073,7 +2023,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
     const badgeMap = {
       connected: ['badge-emerald', 'Terhubung'],
-      needs_oauth: ['badge-amber', 'Perlu Login OAuth'],
+      needs_oauth: ['badge-amber', 'Login lewat terminal'],
+      busy: ['badge-muted', 'Profil sedang digunakan'],
       error: ['badge-rose', 'Perlu Cek / Auth'],
       no_key: ['badge-amber', 'Belum Ada Key'],
       unknown: ['badge-muted', 'Belum Dicek'],
@@ -2108,11 +2059,6 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       const toolsBadge = c.mcp_connected
         ? `<span class="badge badge-emerald" title="${escapeHtml(toolsArr.join(', ') || 'MCP Handshake OK')}">MCP Live${c.mcp_tools_count ? ` (${c.mcp_tools_count} tools)` : ''}</span>`
         : '';
-      const showOauthBtn = Boolean(c.needs_oauth || (c.supports_oauth && !c.mcp_connected));
-      const oauthBtnHtml = showOauthBtn
-        ? `<button class="btn btn-sm btn-emerald" type="button" data-api-oauth="${escapeHtml(c.id)}">Login OAuth MCP</button> `
-        : '';
-
       return `
         <tr>
           <td>
@@ -2138,10 +2084,10 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
             ${errHtml}
           </td>
           <td style="white-space:nowrap">
-            ${oauthBtnHtml}<button class="btn btn-sm btn-primary" type="button" data-api-refresh="${escapeHtml(c.id)}">Uji</button>
-            <button class="btn btn-sm" type="button" data-api-edit="${escapeHtml(c.id)}">Isi / Edit</button>
-            ${c.ada_kunci ? `<button class="btn btn-sm btn-rose" type="button" data-api-clear="${escapeHtml(c.id)}">Hapus Key</button>` : ''}
-            <button class="btn btn-sm" type="button" data-api-delete="${escapeHtml(c.id)}" title="Hapus entri dari daftar">Hapus</button>
+            <button class="btn btn-sm btn-primary" type="button" data-api-refresh="${escapeHtml(c.id)}">Uji koneksi</button>
+            ${c.web_editable === true ? `<button class="btn btn-sm" type="button" data-api-edit="${escapeHtml(c.id)}">Edit API</button>
+              ${c.ada_kunci ? `<button class="btn btn-sm" type="button" data-api-clear="${escapeHtml(c.id)}">Hapus kunci</button>` : ''}
+              <button class="btn btn-sm" type="button" data-api-delete="${escapeHtml(c.id)}">Hapus API</button>` : ''}
           </td>
         </tr>
       `;
@@ -2194,59 +2140,6 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     } catch { /* ignore */ }
   }
 
-  async function triggerSyncAllMcp() {
-    const btn = $('btn-api-sync-mcp');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Menyinkronkan MCP...';
-    }
-    try {
-      showToast('Menyinkronkan semua MCP ke Claude + Antigravity & menguji tools live...');
-      const d = await apiFetch('/api/integrasi/sync_mcp', { method: 'POST', body: '{}' });
-      if (Array.isArray(d.items)) {
-        STATE.integrasiItems = d.items;
-        renderIntegrasi();
-      }
-      showToast(d.message || 'Sinkronisasi MCP selesai.');
-    } catch (err) {
-      showToast(err.message || 'Gagal menyinkronkan MCP.');
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = '⚡ Sinkronkan Semua MCP';
-      }
-    }
-  }
-
-  async function triggerMcpOAuthLogin(connId) {
-    try {
-      showToast(`Menyiapkan halaman login OAuth 2.1 untuk ${connId}...`);
-      const cbBase = getApiBaseUrl() || window.location.origin;
-      const d = await apiFetch('/api/integrasi/oauth/start', {
-        method: 'POST',
-        body: JSON.stringify({ id: connId, callback_base: cbBase }),
-      });
-      if (!d.ok || !d.auth_url) {
-        showToast(d.message || 'Gagal memulai login OAuth MCP.');
-        return;
-      }
-      const popup = window.open(d.auth_url, 'cba_mcp_oauth', 'width=620,height=760,noopener=no');
-      if (!popup) {
-        window.location.href = d.auth_url;
-        return;
-      }
-      showToast('Silakan klik Authorize/Allow di jendela OAuth yang terbuka...');
-      const watchClosed = setInterval(() => {
-        if (popup.closed) {
-          clearInterval(watchClosed);
-          loadIntegrasi();
-        }
-      }, 1200);
-    } catch (err) {
-      showToast(err.message || 'Gagal memulai OAuth MCP.');
-    }
-  }
-
   async function triggerIntegrasiRefresh(connId = '') {
     try {
       showToast(connId ? `Menguji koneksi ${connId}...` : 'Menguji semua koneksi API & MCP...');
@@ -2266,16 +2159,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
   function fillIntegrasiForm(connId) {
     const item = (STATE.integrasiItems || []).find((x) => x.id === connId);
-    if (!item) return;
+    if (!item || item.web_editable !== true) return;
     if ($('api-id')) $('api-id').value = item.id || '';
     if ($('api-nama')) $('api-nama').value = item.nama || '';
     if ($('api-lini')) $('api-lini').value = item.lini || 'grup';
     if ($('api-provider')) $('api-provider').value = item.provider || 'buffer';
     updateApiProviderUi();
-    if ($('api-kategori')) $('api-kategori').value = item.kategori || 'mcp';
-    if ($('api-mcp-name')) $('api-mcp-name').value = item.mcp_server_name || item.id || '';
-    if ($('api-sync-mcp')) $('api-sync-mcp').checked = Boolean(item.sync_mcp ?? true);
-    if ($('api-env-var')) $('api-env-var').value = item.env_var_name || '';
     if ($('api-endpoint')) $('api-endpoint').value = item.endpoint_or_cmd || '';
     if ($('api-target')) $('api-target').value = item.target_akun || '';
     if ($('api-catatan')) $('api-catatan').value = item.catatan || '';
@@ -2315,7 +2204,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
           $('api-brankas-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
           $('api-brankas-kode')?.focus();
         }
-        showToast('Verifikasi OTP Brankas di kotak kuning untuk menyimpan API key / MCP.');
+        showToast('Verifikasi OTP Brankas di kotak kuning untuk menyimpan kunci API.');
       } else {
         showToast(d.message || 'Gagal menyimpan koneksi.');
       }
@@ -2335,11 +2224,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       id: $('api-id')?.value.trim() || '',
       nama: $('api-nama')?.value.trim() || '',
       lini: $('api-lini')?.value || 'grup',
-      kategori: $('api-kategori')?.value || 'mcp',
-      provider: $('api-provider')?.value || 'buffer',
-      mcp_server_name: $('api-mcp-name')?.value.trim() || '',
-      sync_mcp: Boolean($('api-sync-mcp')?.checked),
-      env_var_name: $('api-env-var')?.value.trim() || '',
+      kategori: 'api',
+      provider: $('api-provider')?.value || 'custom',
+      sync_mcp: false,
       endpoint_or_cmd: $('api-endpoint')?.value.trim() || '',
       target_akun: $('api-target')?.value.trim() || '',
       catatan: $('api-catatan')?.value.trim() || '',
@@ -2350,7 +2237,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   }
 
   async function handleClearIntegrasiKey(connId, hapusEntri = false) {
-    if (hapusEntri && !window.confirm(`Hapus koneksi "${connId}" beserta API key & entri .mcp.json-nya?`)) {
+    if (hapusEntri && !window.confirm(`Hapus koneksi "${connId}" beserta kunci API-nya?`)) {
       return;
     }
     try {
@@ -2499,20 +2386,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     });
 
     $('btn-api-refresh-all')?.addEventListener('click', () => triggerIntegrasiRefresh(''));
-    $('btn-api-sync-mcp')?.addEventListener('click', triggerSyncAllMcp);
-    $('btn-api-new-jump')?.addEventListener('click', () => applyApiPreset('mcp_http'));
-    window.addEventListener('message', (ev) => {
-      const msg = ev?.data;
-      if (msg && msg.type === 'cba-mcp-oauth-complete') {
-        showToast(msg.message || (msg.ok ? `MCP ${msg.id} tersambung!` : 'OAuth MCP gagal.'));
-        loadIntegrasi();
-      }
-    });
-    $('api-provider')?.addEventListener('change', updateApiProviderUi);
-    $('api-preset-bar')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-api-preset]');
-      if (btn) applyApiPreset(btn.dataset.apiPreset);
-    });
+    $('btn-api-new-jump')?.addEventListener('click',newApiForm);
+    $('api-provider')?.addEventListener('change',updateApiProviderUi);
     $('btn-api-toggle-key')?.addEventListener('click', () => {
       const inp = $('api-key');
       const btn = $('btn-api-toggle-key');
@@ -2575,8 +2450,6 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     $('filter-api-kategori')?.addEventListener('change', renderIntegrasi);
     $('filter-api-lini')?.addEventListener('change', renderIntegrasi);
     $('api-connections-list')?.addEventListener('click', (e) => {
-      const btnOauth = e.target.closest('button[data-api-oauth]');
-      if (btnOauth) { triggerMcpOAuthLogin(btnOauth.dataset.apiOauth); return; }
       const btnRef = e.target.closest('button[data-api-refresh]');
       if (btnRef) { triggerIntegrasiRefresh(btnRef.dataset.apiRefresh); return; }
       const btnEdit = e.target.closest('button[data-api-edit]');

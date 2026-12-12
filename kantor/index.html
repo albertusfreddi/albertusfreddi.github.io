@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/hq-v2.css?v=20261212-mcp4">
+  <link rel="stylesheet" href="assets/hq-v2.css?v=20261212-terminal-login">
 </head>
 <body class="auth-locked">
   <!-- Zero-Trust Auth Gate -->
@@ -463,20 +463,19 @@
           <div class="card">
             <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
               <div>
-                <div class="card-title">Kelola API &amp; MCP Seluruh Lini Bisnis (Claude + Antigravity + OAuth 2.1)</div>
-                <div class="card-sub">Sambungkan API Key (Buffer/Custom), MCP Lokal (Stdio), maupun MCP Remote OAuth 2.1 (Canva/Supabase/Cloudflare) langsung dari Kantor. Otomatis tersinkron ke <code>D:\CBA\.mcp.json</code> (Claude) &amp; <code>~/.gemini/config/mcp_config.json</code> (Antigravity + 45 Agen Paperclip).</div>
+                <div class="card-title">Koneksi API, MCP dan login akun</div>
+                <div class="card-sub">Edit kunci API di sini. Untuk MCP dan login akun, simpan pengaturan lewat terminal komputer kantor, lalu pilih Uji.</div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                 <span id="api-brankas-badge" class="badge badge-muted">Brankas: Memeriksa...</span>
                 <button id="btn-api-unlock" class="btn btn-sm" type="button">Buka Brankas</button>
-                <button id="btn-api-sync-mcp" class="btn btn-sm btn-emerald" type="button">⚡ Sinkronkan Semua MCP</button>
-                <button id="btn-api-new-jump" class="btn btn-sm" type="button">+ Tambah API / MCP</button>
+                <button id="btn-api-new-jump" class="btn btn-sm" type="button">+ Tambah API</button>
                 <button id="btn-api-refresh-all" class="btn btn-sm btn-primary" type="button">Uji Semua Koneksi</button>
               </div>
             </div>
             <div id="api-brankas-box" style="display:none;margin-bottom:14px;padding:12px 14px;border:1px solid var(--amber);border-radius:10px;background:var(--amber-soft)">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <strong style="font-size:13px">Verifikasi OTP Brankas (terbuka 10 menit untuk simpan/hapus API key &amp; MCP):</strong>
+                <strong style="font-size:13px">Verifikasi OTP Brankas (terbuka 10 menit untuk menyimpan atau menghapus kunci API):</strong>
                 <button id="btn-api-minta-otp" class="btn btn-sm" type="button">Kirim OTP ke Telegram</button>
                 <input id="api-brankas-kode" class="input input-sm mono" type="text" inputmode="numeric" maxlength="6" placeholder="6 digit OTP / Authenticator" style="max-width:230px" autocomplete="one-time-code" />
                 <button id="btn-api-buka-brankas" class="btn btn-sm btn-primary" type="button">Verifikasi &amp; Lanjutkan</button>
@@ -485,11 +484,12 @@
             <div id="api-summary-grid" class="media-mini-grid" style="margin-bottom:14px"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
               <select id="filter-api-kategori" class="input input-sm" style="max-width:210px" aria-label="Filter Kategori">
-                <option value="all">Semua Kategori (API &amp; MCP)</option>
+                <option value="all">Semua koneksi</option>
                 <option value="buffer">Khusus Buffer API &amp; MCP</option>
                 <option value="postzen">Khusus PostZen MCP</option>
                 <option value="mcp">Semua MCP Server (.mcp.json)</option>
-                <option value="api">Semua API Non-MCP</option>
+                <option value="api">Koneksi API</option>
+                <option value="login">Login akun / OAuth</option>
               </select>
               <select id="filter-api-lini" class="input input-sm" style="max-width:230px" aria-label="Filter Lini Bisnis">
                 <option value="all">Semua Lini Bisnis</option>
@@ -503,7 +503,6 @@
                 <option value="clipping">ClipForge / Clipper (Lini 8)</option>
                 <option value="grup">Grup / Infrastruktur (Lini 9)</option>
               </select>
-              <span class="muted-xs">Sinkron ganda otomatis: <code>D:\CBA\.mcp.json</code> (Claude) + <code>~/.gemini/config/mcp_config.json</code> (Antigravity/Paperclip).</span>
             </div>
             <div id="api-connections-list"></div>
           </div>
@@ -511,21 +510,14 @@
           <div class="card" id="card-api-form">
             <div class="card-head">
               <div>
-                <div class="card-title">Tambah / Edit Koneksi API &amp; MCP Server</div>
-                <div class="card-sub">Pilih template cepat di bawah untuk menambah API/MCP baru tanpa terminal, atau klik <strong>Isi / Edit</strong> pada tabel di atas.</div>
-              </div>
-              <div id="api-preset-bar" class="btn-group">
-                <button class="btn btn-sm" type="button" data-api-preset="buffer">+ Buffer API &amp; MCP</button>
-                <button class="btn btn-sm" type="button" data-api-preset="postzen">+ PostZen MCP</button>
-                <button class="btn btn-sm" type="button" data-api-preset="mcp_http">+ MCP Remote (HTTP/SSE)</button>
-                <button class="btn btn-sm" type="button" data-api-preset="mcp_stdio">+ MCP Lokal (Stdio/NPX)</button>
-                <button class="btn btn-sm" type="button" data-api-preset="custom">+ Custom API</button>
+                <div class="card-title">Tambah atau edit API</div>
+                <div class="card-sub">Pilih API yang ingin dihubungkan atau klik Edit pada koneksi API yang sudah ada.</div>
               </div>
             </div>
             <form id="form-api-integrasi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
               <div>
                 <label class="muted-xs" for="api-id">ID Koneksi (huruf kecil, angka, -)</label>
-                <input id="api-id" class="input mono" type="text" placeholder="mis. buffer-kiddosia atau mcp-notion" required />
+                <input id="api-id" class="input mono" type="text" placeholder="mis. api-toko" required />
               </div>
               <div>
                 <label class="muted-xs" for="api-nama">Nama Tampilan</label>
@@ -548,54 +540,28 @@
               <div>
                 <label class="muted-xs" for="api-provider">Jenis Integrasi / Provider</label>
                 <select id="api-provider" class="input">
-                  <option value="buffer">Buffer API + MCP (Auto-deteksi Channel &amp; .mcp.json)</option>
-                  <option value="postzen">PostZen API + MCP (Auto-deteksi Akun &amp; .mcp.json)</option>
-                  <option value="mcp_http">MCP Server Remote — HTTP (Streamable HTTP)</option>
-                  <option value="mcp_sse">MCP Server Remote — SSE</option>
-                  <option value="mcp_stdio">MCP Server Lokal — Stdio (node / python / npx)</option>
+                  <option value="custom">API lainnya (REST atau GraphQL)</option>
+                  <option value="buffer">Buffer API</option>
+                  <option value="postzen">PostZen API</option>
                   <option value="gumroad">Gumroad API</option>
-                  <option value="openai_compat">OpenAI-Compatible / 9Router</option>
+                  <option value="openai_compat">API kompatibel OpenAI</option>
                   <option value="duitku">Duitku Payment Gateway</option>
-                  <option value="supabase">Supabase API / MCP</option>
-                  <option value="youtube_oauth">YouTube OAuth</option>
-                  <option value="custom">Custom REST / GraphQL API</option>
                 </select>
-              </div>
-              <div>
-                <label class="muted-xs" for="api-kategori">Kategori</label>
-                <select id="api-kategori" class="input">
-                  <option value="mcp">MCP Server &amp; API</option>
-                  <option value="api">API Key / REST / GraphQL Saja</option>
-                </select>
-              </div>
-              <div>
-                <label class="muted-xs" for="api-mcp-name">Nama Server di .mcp.json (opsional)</label>
-                <input id="api-mcp-name" class="input mono" type="text" placeholder="otomatis ikut ID koneksi" />
               </div>
               <div style="grid-column:1/-1">
-                <label class="muted-xs" id="lbl-api-endpoint" for="api-endpoint">Endpoint URL / Path Skrip / Command MCP</label>
-                <input id="api-endpoint" class="input mono" type="text" placeholder="mis. https://api.buffer.com, https://mcp.domain.com/mcp, atau npx -y @paket/mcp" />
+                <label class="muted-xs" id="lbl-api-endpoint" for="api-endpoint">URL API</label>
+                <input id="api-endpoint" class="input mono" type="text" placeholder="https://api.layanan.com/v1" />
               </div>
               <div style="grid-column:1/-1">
                 <label class="muted-xs" for="api-target">Terhubung ke Akun Mana (dibaca AI agar tahu setiap akun connect-nya ke mana)</label>
                 <input id="api-target" class="input" type="text" placeholder="mis. @kiddosia.id (Instagram, TikTok, YouTube Shorts)" />
               </div>
-              <div style="grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(180px,240px);gap:8px;align-items:end">
+              <div style="grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end">
                 <div>
                   <label class="muted-xs" for="api-key">API Key / Bearer Token (kosongkan bila hanya ubah info tanpa ganti key)</label>
                   <input id="api-key" class="input mono" type="password" placeholder="Tempel API Key / Token di sini (disimpan terisolasi di Brankas HQ)" autocomplete="new-password" />
                 </div>
                 <button id="btn-api-toggle-key" class="btn" type="button">Lihat</button>
-                <div>
-                  <label class="muted-xs" for="api-env-var">Env Var MCP Lokal (opsional)</label>
-                  <input id="api-env-var" class="input mono" type="text" placeholder="mis. API_KEY" />
-                </div>
-              </div>
-              <div style="grid-column:1/-1">
-                <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600">
-                  <input id="api-sync-mcp" type="checkbox" checked style="width:18px;height:18px" />
-                  <span>Daftarkan / perbarui otomatis di <code>D:\CBA\.mcp.json</code> &amp; <code>~/.gemini/config/mcp_config.json</code> agar Claude, Antigravity &amp; Paperclip langsung bisa memakai MCP ini</span>
-                </label>
               </div>
               <div style="grid-column:1/-1">
                 <label class="muted-xs" for="api-catatan">Catatan Instruksi untuk AI / Tim</label>
@@ -627,6 +593,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js?v=20261212-mcp4"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261212-terminal-login"></script>
 </body>
 </html>
