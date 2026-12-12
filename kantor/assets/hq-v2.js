@@ -2015,7 +2015,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       sumEl.innerHTML = `
         <div class="mini-stat-box"><strong>Total koneksi</strong><span class="mono" style="font-size:16px;font-weight:800">${total}</span></div>
         <div class="mini-stat-box"><strong>Aktif / Terhubung</strong><span class="badge badge-emerald">${connected}</span></div>
-        <div class="mini-stat-box"><strong>MCP Live (Claude + AGY)</strong><span class="badge badge-primary">${mcpLive} aktif / ${mcpSynced} terdaftar</span></div>
+        <div class="mini-stat-box"><strong>MCP Live (Claude+AGY+Codex)</strong><span class="badge badge-primary">${mcpLive} aktif / ${mcpSynced} terdaftar</span></div>
         <div class="mini-stat-box"><strong>Memerlukan login</strong><span class="badge badge-amber">${needsOauth} OAuth</span></div>
         <div class="mini-stat-box"><strong>Belum Isi Key / Cek</strong><span class="badge ${errCount ? 'badge-rose' : 'badge-muted'}">${noKey} kosong · ${errCount} cek</span></div>
       `;
@@ -2049,9 +2049,11 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       const keyInfo = c.provider === 'flow_browser' ? 'Profil browser lokal' : c.ada_kunci
         ? `<span class="badge badge-emerald">Kunci tersimpan${escapeHtml(srcInfo)}</span>`
         : `<span class="badge badge-muted">Tanpa Key</span>`;
-      const targetsLabel = (c.terdaftar_claude_mcp && c.terdaftar_agy_mcp)
-        ? 'Claude+AGY'
-        : (c.terdaftar_agy_mcp ? 'AGY' : 'Claude');
+      const targets = [];
+      if (c.terdaftar_claude_mcp) targets.push('Claude');
+      if (c.terdaftar_agy_mcp) targets.push('AGY');
+      if (c.terdaftar_codex_mcp) targets.push('Codex');
+      const targetsLabel = targets.join('+') || 'MCP';
       const mcpBadge = c.terdaftar_mcp
         ? `<span class="badge badge-violet" title="Tersinkron ke konfigurasi MCP AI (${targetsLabel})">${targetsLabel}: ${escapeHtml(c.mcp_server_name || c.id)}</span>`
         : '';
