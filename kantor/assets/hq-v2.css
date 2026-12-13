@@ -896,3 +896,25 @@ tr:hover td { background: var(--bg-subtle); }
   body.nav-open .nav-rail { display: flex; }
   .nav-btn { width: 100%; flex: none; }
 }
+
+/* Info uang & langkah per sektor */
+.uang-card { margin-bottom: 14px; }
+.uang-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.uang-besar { font-size: 24px; font-weight: 800; margin: 2px 0 4px; }
+.info-card { margin-bottom: 14px; border-left: 4px solid var(--violet, #7c3aed); }
+.info-list { display: grid; gap: 8px; }
+.info-row { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 12px; padding: 8px 10px; border-radius: var(--radius-sm); background: rgba(100, 116, 139, 0.07); }
+.info-k { font-weight: 700; font-size: 13px; }
+.info-v { font-size: 14px; line-height: 1.5; overflow-wrap: break-word; min-width: 0; }
+.info-aksi { background: rgba(245, 158, 11, 0.14); }
+.info-edit { margin-top: 10px; }
+.info-edit summary { list-style: none; display: inline-flex; }
+.info-form { display: grid; gap: 10px; margin-top: 10px; max-width: 640px; }
+.info-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+@media (max-width: 960px) {
+  .uang-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .uang-grid { grid-template-columns: minmax(0, 1fr); }
+  .info-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

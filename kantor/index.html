@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/hq-v2.css?v=20261213-sidebar">
+  <link rel="stylesheet" href="assets/hq-v2.css?v=20261213-info">
 </head>
 <body class="auth-locked">
   <!-- Zero-Trust Auth Gate -->
@@ -105,10 +105,10 @@
           <span>Semua Lini (peta 3D)</span>
         </button>
         <div class="nav-group">Kantor</div>
-        <a class="nav-btn" href="ringkasan.html" style="text-decoration:none">
+        <button class="nav-btn" data-tab="target" type="button">
           <span class="nav-dot"></span>
           <span>Target &amp; Rencana Uang</span>
-        </a>
+        </button>
         <button class="nav-btn" data-tab="board" type="button">
           <span class="nav-dot"></span>
           <span>Keputusan &amp; Antrean</span>
@@ -139,7 +139,7 @@
     <div class="workspace">
       <header class="topbar">
         <div class="topbar-left">
-          <h2 id="page-title" class="page-title">Ringkasan Eksekutif</h2>
+          <h2 id="page-title" class="page-title">Ringkasan Semua Bisnis</h2>
           <p id="page-subtitle" class="page-subtitle">Pantauan terpisah per kategori usaha PT CBA, Auto-Clipper, Media, dan Agen AI</p>
         </div>
         <div class="topbar-actions">
@@ -153,6 +153,7 @@
       <main class="container">
         <!-- Panel 1: Ringkasan Eksekutif -->
         <section id="panel-overview" class="view-panel active">
+          <div id="uang-ringkas"></div>
           <div id="kpi-strip" class="kpi-grid"></div>
 
           <div class="card cmd-card">
@@ -225,6 +226,7 @@
             </div>
           </div>
 
+          <div id="sektor-info-biz" class="sektor-info"></div>
           <div id="business-cards"></div>
 
           <div class="card">
@@ -250,6 +252,7 @@
 
         <!-- Panel 3: Auto-Clipper & Portal (Khusus ClipForge AI, Terpisah Total) -->
         <section id="panel-clipper" class="view-panel">
+          <div class="sektor-info" data-lini="clipper"></div>
           <div class="card">
             <div class="card-head">
               <div>
@@ -290,6 +293,7 @@
 
         <!-- Panel 4: Media, Berita & YouTube Studio -->
         <section id="panel-media" class="view-panel">
+          <div class="sektor-info" data-lini="lagu_anak"></div>
           <div class="card">
             <div class="card-head">
               <div>
@@ -482,6 +486,10 @@
         </section>
 
         <!-- Panel 7: API & MCP Management -->
+        <section id="panel-target" class="view-panel">
+          <div id="target-isi"><div class="card"><div class="card-sub">Memuat target dan rencana uang...</div></div></div>
+        </section>
+
         <section id="panel-api" class="view-panel">
           <div class="card">
             <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -616,6 +624,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js?v=20261213-sidebar"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261213-info"></script>
 </body>
 </html>

@@ -27,16 +27,17 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   };
 
   const TAB_META = {
-    overview: ['Ringkasan Eksekutif', 'Aliran bisnis, metrik nyata per unit, kesehatan otomasi, dan aktivitas live PT CBA'],
+    overview: ['Ringkasan Semua Bisnis', 'Uang, target, keputusan yang menunggu Anda, dan kondisi tiap bisnis dalam satu layar'],
     business: ['Lini Bisnis (6 Unit Mandiri)', 'Peta 3D dan bedah detail per unit usaha agar kategori, pendapatan, dan hambatan tidak tercampur'],
     clipper: ['Auto-Clipper & 6 Portal', 'Tracker klip MP4, upload Buffer, website campaign, views, estimasi pendapatan, dan submit'],
     media: ['Media, Berita & YouTube Studio', 'Pemisahan jelas akun konten harian, akun brand, YouTube Lumen Fidei, Kids Music, dan SEO Blog'],
     board: ['Keputusan & Antrean', 'Approval gate pemilik, filter per lini, papan antrean kerja, dan perintah langsung'],
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
     api: ['API, MCP dan login', 'Edit API dan uji koneksi layanan setiap lini bisnis'],
+    target: ['Target & Rencana Uang', 'Per lini: kondisi sekarang, kapan mulai menghasilkan, target bulan depan, penghambat, dan yang perlu Anda lakukan'],
   };
   const SEKTOR_META = {
-    izzistack: ['Izzistack', 'Aplikasi kasir, stok, dan HRIS untuk usaha. Uang masuk dari langganan tenant.'],
+    izzistack: ['Izzistack', 'Aplikasi kasir, stok, dan karyawan untuk usaha. Uang masuk dari biaya langganan bulanan.'],
     bittybe: ['Bittybe', 'Aplikasi kenalan 18+. Uang masuk dari top up dan premium.'],
     kiddosia_com: ['Kiddosia', 'Toko mainan anak. Uang masuk dari pesanan.'],
     freelance: ['Freelance & Produk Digital', 'Jasa web/konten dan produk digital. Uang masuk dari proyek dan penjualan.'],
@@ -137,6 +138,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     loadAllData();
     if (STATE.refreshTimer) clearInterval(STATE.refreshTimer);
     STATE.refreshTimer = setInterval(loadState, 15000);
+    if (STATE.ringkasanTimer) clearInterval(STATE.ringkasanTimer);
+    STATE.ringkasanTimer = setInterval(loadRingkasan, 120000);
     openKidsMusicLink();
   }
 
@@ -244,6 +247,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       loadMedia(),
       loadOrg(),
       loadIntegrasi(),
+      loadRingkasan(),
     ]);
   }
 
@@ -289,34 +293,34 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
     $('kpi-strip').innerHTML = `
       <div class="kpi-card kpi-tech">
-        <div class="kpi-label">1. Izzistack (B2B SaaS)</div>
-        <div class="kpi-val">${izz.tenant_aktif ?? '-'} / ${izz.tenant ?? '-'}</div>
-        <div class="kpi-sub">Tenant aktif · ${izz.pengguna ?? 0} user · HTTP ${izz.situs_http ?? '-'}</div>
+        <div class="kpi-label">Izzistack (aplikasi usaha)</div>
+        <div class="kpi-val">${izz.tenant_aktif ?? '-'} dari ${izz.tenant ?? '-'} usaha aktif</div>
+        <div class="kpi-sub">${izz.pengguna ?? 0} orang memakai · situs ${Number(izz.situs_http) === 200 ? 'hidup' : 'bermasalah (' + (izz.situs_http ?? '-') + ')'}</div>
       </div>
       <div class="kpi-card" style="border-top-color:var(--rose)">
-        <div class="kpi-label">2. Bittybe (App 18+)</div>
-        <div class="kpi-val">${btb.pengguna ?? '-'}</div>
-        <div class="kpi-sub">${btb.premium_aktif ?? 0} premium · ${btb.waitlist ?? 0} waitlist · HTTP ${btb.situs_http ?? '-'}</div>
+        <div class="kpi-label">Bittybe (aplikasi kenalan 18+)</div>
+        <div class="kpi-val">${btb.pengguna ?? '-'} pengguna</div>
+        <div class="kpi-sub">${btb.premium_aktif ?? 0} berlangganan premium · ${btb.waitlist ?? 0} daftar tunggu · situs ${Number(btb.situs_http) === 200 ? 'hidup' : 'bermasalah (' + (btb.situs_http ?? '-') + ')'}</div>
       </div>
       <div class="kpi-card kpi-clipper">
-        <div class="kpi-label">3. ClipForge AI (Clipper)</div>
-        <div class="kpi-val">${clp.verified_views_total ?? 0} views</div>
-        <div class="kpi-sub">${clp.link_submit_ok ?? 0} submit OK · ${formatIdr(totalClpEarn)} · ${clp.total_rendered_mp4 ?? 0} MP4</div>
+        <div class="kpi-label">Clipping (bayaran per views)</div>
+        <div class="kpi-val">${formatIdr(totalClpEarn)}</div>
+        <div class="kpi-sub">${clp.verified_views_total ?? 0} views tercatat · ${clp.link_submit_ok ?? 0} klip sudah diajukan · ${clp.total_rendered_mp4 ?? 0} klip siap</div>
       </div>
       <div class="kpi-card kpi-media">
-        <div class="kpi-label">4. Media &amp; YouTube</div>
-        <div class="kpi-val">${med.video_terender ?? '-'} video</div>
-        <div class="kpi-sub">${med.akun_aktif ?? 8} akun · ${med.youtube_katolik_episode ?? 0} ep Katolik · ${med.youtube_kids_tracks ?? 0} lagu</div>
+        <div class="kpi-label">Media sosial &amp; YouTube</div>
+        <div class="kpi-val">${med.video_terender ?? '-'} video dibuat</div>
+        <div class="kpi-sub">${med.akun_aktif ?? 8} akun sosmed · ${med.youtube_katolik_episode ?? 0} episode Katolik · ${med.youtube_kids_tracks ?? 0} lagu anak</div>
       </div>
       <div class="kpi-card" style="border-top-color:var(--emerald)">
-        <div class="kpi-label">5. Konsultasi IT &amp; Blog</div>
-        <div class="kpi-val">${frl.url_blog_di_sitemap ?? 0} artikel</div>
-        <div class="kpi-sub">albertusfreddi.github.io · HTTP ${frl.situs_http ?? '-'}</div>
+        <div class="kpi-label">Freelance (jasa IT &amp; blog)</div>
+        <div class="kpi-val">${frl.url_blog_di_sitemap ?? 0} artikel terbit</div>
+        <div class="kpi-sub">Pemikat calon klien di albertusfreddi.github.io · situs ${Number(frl.situs_http) === 200 ? 'hidup' : 'bermasalah (' + (frl.situs_http ?? '-') + ')'}</div>
       </div>
       <div class="kpi-card kpi-commerce">
-        <div class="kpi-label">6. Menunggu Pemilik</div>
-        <div class="kpi-val">${gates.length} gate</div>
-        <div class="kpi-sub">${openQueue} antrean terbuka · Update ${(s.timestamp || '').slice(11, 16) || '-'} WIB</div>
+        <div class="kpi-label">Menunggu keputusan Anda</div>
+        <div class="kpi-val">${gates.length} keputusan</div>
+        <div class="kpi-sub">${openQueue} pekerjaan kantor masih antre · diperbarui ${(s.timestamp || '').slice(11, 16) || '-'} WIB</div>
       </div>
     `;
 
@@ -2295,6 +2299,115 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     }
   }
 
+  // ===== Info uang & langkah per sektor (perintah pemilik 13 Des 2026: tiap info lebih informatif) =====
+  const LINI_BIZ = {
+    clipforge: ['clipper'], izzistack: ['izzistack'], bittybe: ['bittybe'], media_yt: ['lagu_anak'],
+    freelance: ['freelance', 'digital_commerce'], kiddosia_com: ['kiddosia'],
+  };
+  const KEYAKINAN = { tinggi: ['Keyakinan tinggi', 'badge-emerald'], sedang: ['Keyakinan sedang', 'badge-amber'], rendah: ['Keyakinan rendah', 'badge-muted'] };
+
+  async function loadRingkasan() {
+    try {
+      const d = await apiFetch('/api/ringkasan');
+      if (d && d.ok) { STATE.ringkasan = d; renderInfoUang(); }
+    } catch { /* panel lain tetap jalan */ }
+  }
+
+  function liniStrategi(id) {
+    return ((STATE.ringkasan?.strategi?.lini) || []).find((l) => l.id === id);
+  }
+
+  function kartuLini(l, { edit = false } = {}) {
+    if (!l) return '';
+    const yk = KEYAKINAN[l.keyakinan] || KEYAKINAN.rendah;
+    const baris = (label, isi, kelas = '') => isi ? `<div class="info-row ${kelas}"><div class="info-k">${label}</div><div class="info-v">${escapeHtml(isi)}</div></div>` : '';
+    const target = Number(l.target_bulan_depan_idr || 0);
+    return `
+      <article class="card info-card" data-lini-id="${escapeHtml(l.id)}">
+        <div class="card-head" style="margin-bottom:6px">
+          <div>
+            <div class="card-title">${escapeHtml(l.nama)}: uang &amp; langkah berikutnya</div>
+            <div class="card-sub">Perkiraan kantor dari data nyata, bukan janji. ${edit ? 'Bisa Anda ubah.' : 'Ubah di menu Target &amp; Rencana Uang.'}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span class="badge ${yk[1]}">${yk[0]}</span>
+            <span class="badge badge-muted">Target bulan depan: ${target ? formatIdr(target) : 'belum ditetapkan'}</span>
+          </div>
+        </div>
+        <div class="info-list">
+          ${baris('Kondisi sekarang', l.status_sekarang)}
+          ${baris('Kapan mulai menghasilkan', l.perkiraan_mulai)}
+          ${baris('Penghambat', l.penghambat)}
+          ${baris('Yang perlu Anda lakukan', l.aksi_pemilik, 'info-aksi')}
+          ${baris('Yang dikerjakan kantor otomatis', l.aksi_kantor)}
+          ${baris('Dasar hitungan target', l.asumsi)}
+        </div>
+        ${edit ? `
+          <details class="info-edit"><summary class="btn btn-sm">Ubah target dan rencana</summary>
+            <form class="info-form" data-simpan-lini="${escapeHtml(l.id)}">
+              <label>Target bulan depan (Rp)<input class="input" name="target_bulan_depan_idr" type="number" min="0" step="1000" value="${target}"></label>
+              <label>Kapan mulai menghasilkan<input class="input" name="perkiraan_mulai" maxlength="600" value="${escapeHtml(l.perkiraan_mulai || '')}"></label>
+              <label>Yang perlu Anda lakukan<textarea class="input" name="aksi_pemilik" maxlength="600" rows="2">${escapeHtml(l.aksi_pemilik || '')}</textarea></label>
+              <label>Dasar hitungan target<textarea class="input" name="asumsi" maxlength="600" rows="2">${escapeHtml(l.asumsi || '')}</textarea></label>
+              <label>Keyakinan<select class="input" name="keyakinan">${['rendah', 'sedang', 'tinggi'].map((k) => `<option value="${k}" ${k === l.keyakinan ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+              <button class="btn btn-primary" type="submit">Simpan</button>
+            </form>
+          </details>` : ''}
+      </article>`;
+  }
+
+  function renderInfoUang() {
+    const R = STATE.ringkasan;
+    if (!R) return;
+    const uang = R.uang || {};
+    const lini = (R.strategi && R.strategi.lini) || [];
+    const targetTotal = lini.reduce((a, l) => a + Number(l.target_bulan_depan_idr || 0), 0);
+    const menunggu = ((R.papan || {}).menunggu_pemilik || []);
+    const auto = R.autopilot || {};
+    const ringkasUang = `
+      <div class="card uang-card">
+        <div class="uang-grid">
+          <div><div class="unit-metric-k">Uang masuk bulan ini</div><div class="uang-besar">${formatIdr(uang.total_bulan_ini_idr || 0)}</div>
+            <div class="card-sub">${(uang.rincian || []).map((r) => `${escapeHtml(r.sumber)}: ${formatIdr(r.idr || 0)}`).join(' · ')}</div></div>
+          <div><div class="unit-metric-k">Target gabungan bulan depan</div><div class="uang-besar">${formatIdr(targetTotal)}</div>
+            <div class="card-sub">Jumlah target semua lini. Rinciannya di menu Target &amp; Rencana Uang.</div></div>
+          <div><div class="unit-metric-k">Menunggu keputusan Anda</div><div class="uang-besar">${menunggu.length} hal</div>
+            <div class="card-sub">${menunggu.slice(0, 2).map((m) => escapeHtml(String(m.judul || '').replace(/^\[[^\]]*\]\s*/, '').slice(0, 70))).join(' · ')}${menunggu.length > 2 ? ' · dan lainnya' : ''}</div>
+            <button class="btn btn-sm" type="button" data-jump-tab="board" style="margin-top:6px">Lihat keputusan</button></div>
+          <div><div class="unit-metric-k">Berjalan otomatis</div><div class="uang-besar">${auto.persen ?? 0}%</div>
+            <div class="card-sub">${(auto.jalur || []).filter((j) => !j.ok).map((j) => 'Belum: ' + escapeHtml(j.nama)).join(' · ') || 'Semua jalur berjalan sendiri.'}</div></div>
+        </div>
+      </div>`;
+    if ($('uang-ringkas')) $('uang-ringkas').innerHTML = ringkasUang;
+
+    document.querySelectorAll('.sektor-info[data-lini]').forEach((el) => { el.innerHTML = kartuLini(liniStrategi(el.dataset.lini)); });
+    const bizEl = $('sektor-info-biz');
+    if (bizEl) {
+      const ids = LINI_BIZ[STATE.selectedBizId] || [];
+      bizEl.innerHTML = ids.map((id) => kartuLini(liniStrategi(id))).join('');
+    }
+
+    const tEl = $('target-isi');
+    if (tEl) {
+      tEl.innerHTML = ringkasUang + `
+        <div class="card"><div class="card-sub">${escapeHtml((R.strategi || {}).catatan_umum || '')}</div>
+        <div class="card-sub" style="margin-top:4px">Terakhir diubah: ${escapeHtml(String((R.strategi || {}).diperbarui || '-').replace('T', ' ').slice(0, 16))} oleh ${escapeHtml((R.strategi || {}).oleh || '-')}</div></div>
+        ${lini.map((l) => kartuLini(l, { edit: true })).join('')}`;
+    }
+  }
+
+  async function simpanLini(form) {
+    const ubah = Object.fromEntries(new FormData(form).entries());
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+    try {
+      const d = await apiFetch('/api/ringkasan/strategi', { method: 'POST', body: JSON.stringify({ lini: form.dataset.simpanLini, ubah }) });
+      showToast(d.ok ? 'Tersimpan.' : (d.message || 'Gagal menyimpan.'));
+      if (d.ok) await loadRingkasan();
+    } catch (err) { showToast(err.message); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; } }
+  }
+
   function switchTab(tab, biz = '') {
     STATE.activeTab = tab;
     // Menu per sektor (perintah pemilik 13 Des 2026): tab "business" dengan satu lini terpilih dari sidebar.
@@ -2313,6 +2426,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       if ($('page-title')) $('page-title').textContent = sektor[0];
       if ($('page-subtitle')) $('page-subtitle').textContent = sektor[1];
     }
+    renderInfoUang();
     if (tab === 'business' && STATE.data) {
       renderBusinessSection(STATE.data);
     }
@@ -2347,6 +2461,10 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     $('form-command')?.addEventListener('submit', sendCommand);
     $('gates-list')?.addEventListener('click', handleGateClick);
 
+    document.addEventListener('submit', (e) => {
+      const f = e.target.closest('form[data-simpan-lini]');
+      if (f) { e.preventDefault(); simpanLini(f); }
+    });
     $('btn-nav-toggle')?.addEventListener('click', () => {
       const buka = document.body.classList.toggle('nav-open');
       $('btn-nav-toggle').setAttribute('aria-expanded', String(buka));
