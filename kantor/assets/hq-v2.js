@@ -1065,8 +1065,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
   const kidsFolder = 'kantor/lini/youtube/';
   async function kidsDoc(name) {
-    const query = new URLSearchParams({akar:'hq', path:kidsFolder + name});
-    const result = await apiFetch('/api/dokumen/baca?' + query);
+    const result = await apiFetch('/api/youtube/produksi-kids?' + new URLSearchParams({nama:name}));
     if (!result.ok) throw new Error('Laporan produksi belum tersedia.');
     return {value:JSON.parse(result.isi), modified:result.diubah};
   }
@@ -1274,7 +1273,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       ` : ''}
     `;
 
-    const chars = Object.keys(seri.karakter || {});
+    const chars = Array.isArray(seri.karakter)
+      ? seri.karakter.map((k) => (k && typeof k === 'object' ? k.nama : k)).filter(Boolean)
+      : Object.keys(seri.karakter || {});
     const charEl = $('media-youtube-karakter');
     if (charEl) {
       charEl.innerHTML = `
