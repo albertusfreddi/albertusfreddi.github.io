@@ -123,6 +123,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   }
 
   function unlockOffice(username) {
+    // Perintah pemilik 13 Des 2026: Ruang Kendali menjadi halaman utama setelah masuk.
+    // Menu lama tetap bisa dibuka lewat index.html?menu=lama atau tautan bertanda # (misal #api).
+    if (!/[?&]menu=lama\b/.test(location.search) && !location.hash) {
+      location.replace('ringkasan.html');
+      return;
+    }
     STATE.username = username || 'CEO';
     document.body.classList.remove('auth-locked');
     $('auth-security-gate')?.classList.add('unlocked');

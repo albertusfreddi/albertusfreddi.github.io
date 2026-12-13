@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruang Kendali · PT CBA HQ</title>
+<meta name="cba-api-base" content="https://supporting-chairs-names-artwork.trycloudflare.com">
+<link rel="icon" href="assets/favicon-cba.png">
+<style>
+:root{
+  --bg:#0a0f1d;--panel:#111a2c;--panel-2:#162238;--line:#22304b;--text:#e9eef8;--muted:#95a3bf;
+  --accent:#38bdf8;--accent-soft:rgba(56,189,248,.14);--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--radius:18px;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6fb;--panel:#fff;--panel-2:#eef2f8;--line:#dbe2ee;--text:#0f172a;--muted:#5a6780;--accent:#0369a1;--accent-soft:rgba(3,105,161,.1);--ok:#047857;--warn:#b45309;--bad:#b91c1c}}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+body{padding:0 max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:max(10px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
+.toprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:21px;margin:0;line-height:1.2}
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:15px;margin:0}
+.sub{color:var(--muted);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:denyut 2s infinite;flex:none}
+@keyframes denyut{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}.fade{animation:none!important}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips>*{flex:none}
+.chips a,.btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.btn.utama{background:var(--accent);border-color:var(--accent);color:#04121f}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.btn:active,.chips a:active{transform:translateY(1px)}
+section{margin-top:24px;scroll-margin-top:120px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;min-width:0}
+.fade{animation:muncul .45s ease both}
+@keyframes muncul{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.big{font-family:var(--mono);font-size:30px;font-weight:800;color:var(--accent);overflow-wrap:anywhere;line-height:1.15}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--panel-2);max-width:100%;overflow-wrap:anywhere}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.ok .dot{background:var(--ok)}.bad .dot{background:var(--bad)}.warn .dot{background:var(--warn)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;font-size:13px;margin-top:8px}
+.kv span:nth-child(odd){color:var(--muted);overflow-wrap:anywhere;min-width:0}
+.kv span:nth-child(even){font-family:var(--mono);text-align:right;overflow-wrap:anywhere;min-width:0}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.list li{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;overflow-wrap:anywhere;font-size:13.5px}
+.code{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.log{font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel-2);border-radius:12px;padding:10px;max-height:300px;overflow:auto;margin:0}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:560px}
+th,td{padding:8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+td.code{white-space:nowrap}
+th{color:var(--muted);font-weight:600;background:var(--panel-2)}
+.muted{color:var(--muted)}
+.msg{padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:var(--panel);margin-top:16px}
+.bar{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .8s ease}
+.hero{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:14px}
+.gauge{display:flex;gap:14px;align-items:center}
+.gauge svg{flex:none}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.steps span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--line)}
+.lane{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.lane .card{border-left:4px solid var(--accent)}
+.tgl{font-weight:700;font-size:14px;margin-top:6px}
+.lbl{font-size:11.5px;color:var(--muted);margin-top:9px;text-transform:uppercase;letter-spacing:.04em}
+.txt{font-size:13.5px;overflow-wrap:anywhere}
+form.edit{display:none;flex-direction:column;gap:8px;margin-top:10px}
+form.edit.on{display:flex}
+form.edit label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+form.edit textarea,form.edit input,form.edit select{font:inherit;font-size:16px;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;width:100%}
+form.edit textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.feed li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.feed .t{font-family:var(--mono);font-size:11.5px;color:var(--accent);white-space:nowrap}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:10px 16px;font-weight:600;display:none;z-index:9;max-width:calc(100% - 28px)}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="toprow">
+    <div style="min-width:0">
+      <h1>Ruang Kendali PT CBA</h1>
+      <div class="live"><i></i><span id="waktu">Memuat data...</span></div>
+    </div>
+    <div class="row">
+      <a class="btn" href="index.html?menu=lama">Menu lama</a>
+      <button class="btn" id="muat" type="button">Segarkan</button>
+    </div>
+  </div>
+  <nav class="chips" aria-label="Lompat ke bagian">
+    <a href="#target">Target uang</a><a href="#autopilot">Autopilot</a><a href="#aktivitas">Aktivitas</a><a href="#lini">Lini bisnis</a>
+    <a href="#clipping">Clipping</a><a href="#lagu">Lagu anak</a><a href="#keputusan">Keputusan</a><a href="#antrean">Antrean</a>
+    <a href="#jadwal">Jadwal</a><a href="#belajar">Cara kerja</a><a href="#menu">Menu lama</a>
+  </nav>
+</div></div>
+<main class="wrap" id="isi"><div class="msg">Memuat Ruang Kendali...</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+  const label=k=>k.replace(/_/g,' ');
+  const pill=(ok,teks)=>`<span class="pill ${ok===true?'ok':ok===false?'bad':'warn'}"><span class="dot"></span>${esc(teks)}</span>`;
+  const base=((document.querySelector('meta[name="cba-api-base"]')||{}).content||localStorage.getItem('cba_api_base')||'').replace(/\/$/,'');
+  const token=sessionStorage.getItem('executive_session_token')||'';
+  const isi=document.getElementById('isi');
+  let terakhir=0, sedangEdit=false;
+  const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display='none',2600);};
+
+  const CARA={
+    clipper:['Cari kampanye berbayar','Potong video jadi klip 9:16','Tambah hashtag, tag, dan CTA wajib','Publish ke TikTok/YouTube','Submit ke portal otomatis','Klaim setelah views cukup'],
+    izzistack:['Calon tenant coba demo','Tenant aktif pakai ERP','Faktur dibuat','Bayar via Duitku (menunggu merchant)','Lunas tercatat otomatis'],
+    bittybe:['Pengguna daftar','Kreator unggah karya','Top up via Duitku (menunggu merchant)','Pencairan kreator'],
+    lagu_anak:['Lirik & arahan musik (30 lagu)','Lagu dibuat di Flow Music','Video musik 16:9 dibuat','Unggah privat ke YouTube','Label anak dicek','Tayang publik'],
+    digital_commerce:['Produk terbit di Gumroad','Promosi di sosmed','Pembeli checkout','Unduhan otomatis'],
+    kiddosia:['Katalog di situs','Promosi Buffer','Pesanan lewat WhatsApp/formulir','Pengiriman'],
+    freelance:['Artikel blog menarik pengunjung','Formulir brief diisi','Notifikasi Telegram','Penawaran & proyek']
+  };
+
+  async function api(path,opt){
+    const r=await fetch(base+path,{...(opt||{}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}});
+    if(r.status===401)throw new Error('401');
+    const d=await r.json(); if(!d.ok)throw new Error(d.message||'Gagal'); return d;
+  }
+  async function muat(paksa){
+    if(sedangEdit&&!paksa)return;
+    if(!token){isi.innerHTML='<div class="msg">Sesi belum ada. <a class="btn utama" href="index.html">Masuk lewat dasbor</a> lalu buka halaman ini lagi.</div>';return;}
+    try{const d=await api('/api/ringkasan');terakhir=Date.now();gambar(d);}
+    catch(e){isi.innerHTML=e.message==='401'?'<div class="msg">Sesi kedaluwarsa. <a class="btn utama" href="index.html">Masuk ulang</a></div>':'<div class="msg">Gagal memuat: '+esc(e.message)+'</div>';}
+  }
+  setInterval(()=>{if(!terakhir)return;const s=Math.round((Date.now()-terakhir)/1000);document.getElementById('waktu').textContent='Langsung · diperbarui '+(s<60?s+' detik':Math.round(s/60)+' menit')+' lalu · segar otomatis tiap 60 detik';},1000);
+
+  function gauge(p){const r=34,c=2*Math.PI*r;return `<svg width="86" height="86" viewBox="0 0 86 86" role="img" aria-label="Skor autopilot ${p} persen"><circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--panel-2)" stroke-width="9"/><circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 43 43)"/><text x="43" y="49" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="800" font-size="18" fill="currentColor">${p}%</text></svg>`;}
+
+  function kartuTarget(l){
+    const kyk={tinggi:true,sedang:null,rendah:false}[l.keyakinan];
+    return `<div class="card fade">
+      <div class="row" style="justify-content:space-between"><h3>${esc(l.nama)}</h3>${pill(kyk,'Keyakinan '+(l.keyakinan||'-'))}</div>
+      <div class="tgl">${esc(l.perkiraan_mulai)}</div>
+      <div class="kv"><span>Target bulan depan</span><span>${l.target_bulan_depan_idr?rp(l.target_bulan_depan_idr):'belum ditetapkan'}</span></div>
+      <div class="lbl">Sekarang</div><div class="txt">${esc(l.status_sekarang)}</div>
+      <div class="lbl">Penghambat</div><div class="txt">${esc(l.penghambat)}</div>
+      <div class="lbl">Perlu dari Anda</div><div class="txt">${esc(l.aksi_pemilik)}</div>
+      <div class="lbl">Dikerjakan kantor</div><div class="txt">${esc(l.aksi_kantor)}</div>
+      <div class="lbl">Asumsi</div><div class="txt muted">${esc(l.asumsi)}</div>
+      <div class="steps" aria-label="Alur kerja">${(CARA[l.id]||[]).map((s,i)=>`<span>${i+1}. ${esc(s)}</span>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" data-ubah="${esc(l.id)}">Ubah strategi</button></div>
+      <form class="edit" data-form="${esc(l.id)}">
+        <label>Perkiraan mulai menghasilkan<input name="perkiraan_mulai" value="${esc(l.perkiraan_mulai)}"></label>
+        <label>Target bulan depan (Rp)<input name="target_bulan_depan_idr" inputmode="numeric" value="${esc(l.target_bulan_depan_idr||0)}"></label>
+        <label>Keyakinan<select name="keyakinan">${['rendah','sedang','tinggi'].map(k=>`<option ${k===l.keyakinan?'selected':''}>${k}</option>`).join('')}</select></label>
+        <label>Penghambat<textarea name="penghambat">${esc(l.penghambat)}</textarea></label>
+        <label>Perlu dari Anda<textarea name="aksi_pemilik">${esc(l.aksi_pemilik)}</textarea></label>
+        <label>Dikerjakan kantor<textarea name="aksi_kantor">${esc(l.aksi_kantor)}</textarea></label>
+        <label>Asumsi<textarea name="asumsi">${esc(l.asumsi)}</textarea></label>
+        <div class="row"><button class="btn utama" type="submit">Simpan</button><button class="btn" type="button" data-batal="1">Batal</button></div>
+      </form>
+    </div>`;
+  }
+
+  function gambar(d){
+    const otoGagal=d.otomasi.filter(o=>!o.ok);
+    const tunggu=d.papan.menunggu_pemilik, antre=d.papan.antrean.filter(a=>!a.selesai);
+    const kids=d.lagu_anak, clip=d.clipping, st=d.strategi||{lini:[]}, ap=d.autopilot;
+    const targetTotal=st.lini.reduce((a,l)=>a+Number(l.target_bulan_depan_idr||0),0);
+    const pct=kids.klip_total?Math.round(100*kids.klip_jadi/kids.klip_total):0;
+    document.getElementById('waktu').textContent='Langsung · metrik '+(d.metrik_waktu?new Date(d.metrik_waktu).toLocaleString('id-ID'):'-');
+    let h='';
+
+    h+=`<div class="hero">
+      <div class="card fade"><div class="sub">Uang masuk bulan ini</div><div class="big">${rp(d.uang.total_bulan_ini_idr)}</div>
+        <div class="kv">${d.uang.rincian.map(x=>`<span>${esc(x.sumber)}</span><span>${rp(x.idr)}</span>`).join('')}</div></div>
+      <div class="card fade"><div class="sub">Target gabungan bulan depan</div><div class="big">${rp(targetTotal)}</div>
+        <div class="sub">Jumlah target per lini di bawah. Ubah kapan saja.</div>
+        <div class="bar" aria-label="Capaian terhadap target"><i style="width:${targetTotal?Math.min(100,Math.round(100*d.uang.total_bulan_ini_idr/targetTotal)):0}%"></i></div></div>
+      <div class="card fade gauge" id="autopilot">${gauge(ap.persen)}<div style="min-width:0"><div class="sub">Skor autopilot</div><strong>${ap.jalur.filter(j=>j.ok).length} dari ${ap.jalur.length} jalur berjalan sendiri</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ap.jalur.map(j=>pill(j.ok,j.nama)).join('')}</div></div></div>
+      <div class="card fade"><div class="sub">Menunggu keputusan Anda</div><div class="big">${tunggu.length}</div>
+        <div class="sub">${antre.length} antrean kerja terbuka · ${d.otomasi.length-otoGagal.length}/${d.otomasi.length} jadwal sehat</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${d.layanan.map(l=>pill(l.ok,l.nama)).join('')}</div></div>
+    </div>`;
+
+    h+=`<section id="target"><div class="head"><div><h2>Peta target uang per lini</h2><div class="sub">${esc(st.catatan_umum||'')} Terakhir diubah ${st.diperbarui?new Date(st.diperbarui).toLocaleString('id-ID'):'-'} oleh ${esc(st.oleh||'-')}.</div></div></div>
+      <div class="lane">${st.lini.map(kartuTarget).join('')}</div>
+      ${(st.riwayat||[]).length?`<details style="margin-top:10px"><summary class="btn">Riwayat perubahan (${st.riwayat.length})</summary><ul class="list" style="margin-top:8px">${st.riwayat.slice(0,20).map(r=>`<li><span class="code">${esc(new Date(r.waktu).toLocaleString('id-ID'))}</span> · ${esc(r.oleh)} mengubah ${esc(r.lini)}: ${esc((r.field||[]).join(', '))}</li>`).join('')}</ul></details>`:''}
+    </section>`;
+
+    h+=`<section id="aktivitas"><div class="head"><h2>Aktivitas kantor terbaru</h2><span class="live"><i></i>langsung</span></div>
+      <ul class="list feed">${(d.aktivitas||[]).map(a=>`<li class="fade"><span class="t">${esc(a.kapan.replace(/\s*\(detak.*$/,'').replace(/\s*\(perbaikan.*$/,''))}</span><span>${esc(a.judul)}</span></li>`).join('')||'<li>Belum ada.</li>'}</ul></section>`;
+
+    h+=`<section id="lini"><h2>Lini bisnis</h2><div class="grid">${d.lini.map(l=>`<div class="card fade">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><h3>${esc(l.nama)}</h3><div class="sub">${esc(l.keterangan)}</div></div>${pill(l.sehat,l.sehat?'Sehat':'Periksa')}</div>
+      <div class="kv">${Object.entries(l.angka).slice(0,10).map(([k,v])=>`<span>${esc(label(k))}</span><span>${esc(String(typeof v==='boolean'?(v?'ya':'tidak'):v).slice(0,90))}</span>`).join('')}</div></div>`).join('')}</div></section>`;
+
+    h+=`<section id="clipping"><h2>Clipping: produksi, publish, submit</h2><div class="grid">
+      <div class="card"><div class="kv">
+        <span>Submit ContentRewards berhasil</span><span>${clip.contentrewards_submit_ok}</span>
+        <span>Submit ContentRewards gagal</span><span>${clip.contentrewards_submit_gagal}</span>
+        <span>Klip Clippo dilacak</span><span>${clip.clippo.length}</span>
+        <span>Jalur publish</span><span>${esc(clip.status_publish||'-')}</span></div>
+        ${clip.clippo.length?`<ul class="list" style="margin-top:10px">${clip.clippo.map(c=>`<li><span class="code">${esc(c.status)}</span> · ${esc(c.kampanye)} · ${esc(c.views)} views · percobaan ${esc(c.percobaan)}<br>${esc(c.url)}</li>`).join('')}</ul>`:''}</div>
+      <div class="card"><h3>Klip yang dipantau</h3>${clip.klip_dipantau.length?`<ul class="list" style="margin-top:8px">${clip.klip_dipantau.map(c=>`<li>${esc(c.campaign)} · ${esc(c.platform)} · <span class="code">${esc(c.status)}</span> · ${esc(c.views)} views<br><span class="muted">${esc(c.url)}</span></li>`).join('')}</ul>`:'<div class="sub">Belum ada.</div>'}</div>
+      <div class="card"><h3>Kejadian penting</h3><pre class="log">${esc(clip.log_penting.join('\n')||'Belum ada.')}</pre></div>
+    </div></section>`;
+
+    h+=`<section id="lagu"><h2>Lagu anak</h2><div class="grid">
+      <div class="card"><div class="kv">
+        <span>Lagu dalam katalog</span><span>${kids.jumlah_lagu}</span><span>Klip jadi</span><span>${kids.klip_jadi}/${kids.klip_total}</span>
+        <span>Video tayang</span><span>${kids.tayang}</span><span>Anggaran kredit harian</span><span>${esc(kids.anggaran_kredit_harian)}</span>
+        <span>Antrean</span><span>${kids.dijeda?'dijeda':'berjalan'}</span>
+        ${Object.entries(kids.kanal_youtube).map(([k,v])=>`<span>Kanal ${esc(k)}</span><span>${v?'tersambung':'belum'}</span>`).join('')}
+      </div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="card"><h3>Jalur Flow Music (lagu + video sekaligus)</h3>${(kids.flowmusic||[]).length?`<ul class="list" style="margin-top:8px">${kids.flowmusic.map(f=>`<li><span class="code">${esc(f.id)}</span> · ${esc(f.judul)} · <strong>${esc(({song_generating:'lagu dibuat',song_ready:'lagu jadi',video_generating:'video dibuat',film_ready:'film siap unggah',uploaded:'terunggah privat',published:'TAYANG',needs_attention:'perlu dicek'})[f.status]||f.status)}</strong> · ${esc(f.akun)}${f.kredit?' · '+esc(f.kredit)+' kredit':''}${f.pesan?'<br><span class="muted">'+esc(f.pesan)+'</span>':''}${f.youtube?'<br>'+esc(f.youtube):''}</li>`).join('')}</ul>`:'<div class="sub">Belum ada.</div>'}</div>
+      <div class="card"><h3>Tahap per lagu (jalur lama Google Flow, dijeda)</h3><ul class="list" style="margin-top:8px">${Object.entries(kids.tahap).map(([t,n])=>`<li>${esc(t)} <span class="code">${n} lagu</span></li>`).join('')}</ul></div>
+    </div>
+    <details style="margin-top:10px"><summary class="btn">Daftar ${kids.lagu.length} lagu</summary>
+    <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Kode</th><th>Judul</th><th>Klip</th><th>Akun</th><th>Tahap</th></tr></thead><tbody>
+      ${kids.lagu.map(s=>`<tr><td class="code">${esc(s.id)}</td><td>${esc(s.judul)}</td><td>${esc(s.klip)}</td><td>${esc(s.akun)}</td><td>${esc(s.tahap)}</td></tr>`).join('')}
+    </tbody></table></div></details></section>`;
+
+    const sektor=[...new Set(antre.map(a=>a.sektor))];
+    h+=`<section id="keputusan"><h2>Keputusan menunggu Anda</h2><ul class="list">${tunggu.map(t=>`<li><span class="code">${esc(t.kode)}</span><br>${esc(t.judul)}</li>`).join('')||'<li>Tidak ada.</li>'}</ul></section>`;
+    h+=`<section id="antrean"><h2>Antrean kerja terbuka</h2><div class="chips" role="group" aria-label="Pilih sektor">${['Semua',...sektor].map((s,i)=>`<button class="btn" type="button" data-sektor="${esc(s)}" aria-pressed="${i===0}">${esc(s.replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>
+      <ul class="list" id="antre" style="margin-top:8px"></ul></section>`;
+
+    h+=`<section id="jadwal"><h2>Jadwal otomasi Windows</h2><div class="tablewrap"><table><thead><tr><th>Tugas</th><th>Status</th><th>Terakhir</th><th>Berikutnya</th><th>Hasil</th></tr></thead><tbody>
+      ${d.otomasi.map(o=>`<tr><td class="code">${esc(o.nama)}</td><td>${esc(o.status)}</td><td>${esc(o.terakhir)}</td><td>${esc(o.berikut)}</td><td>${pill(o.ok,o.hasil==='0'?'OK':o.hasil==='267009'?'Sedang jalan':'Kode '+o.hasil)}</td></tr>`).join('')}
+    </tbody></table></div></section>`;
+
+    h+=`<section id="belajar"><h2>Cara kerja tiap lini</h2><div class="sub">Urutan langkah dari nol sampai uang masuk. Langkah yang masih menunggu tertulis di kartu target.</div>
+      <div class="grid" style="margin-top:10px">${st.lini.map(l=>`<div class="card"><h3>${esc(l.nama)}</h3><ol style="margin:8px 0 0;padding-left:20px;font-size:13.5px">${(CARA[l.id]||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`).join('')}</div></section>`;
+
+    h+=`<section id="menu"><h2>Menu lama (tetap tersedia)</h2><div class="sub">Semua menu dasbor sebelumnya tidak diubah.</div><div class="row" style="margin-top:8px">
+      <a class="btn" href="index.html?menu=lama">Ringkasan Eksekutif</a><a class="btn" href="index.html?menu=lama">Lini Bisnis</a><a class="btn" href="index.html?menu=lama">Auto-Clipper &amp; Portal</a>
+      <a class="btn" href="index.html#kids-music">Media &amp; Lagu Anak</a><a class="btn" href="index.html?menu=lama">Keputusan &amp; Antrean</a><a class="btn" href="index.html?menu=lama">Organisasi AI</a>
+      <a class="btn" href="index.html#api">Kelola API &amp; MCP</a><a class="btn" href="dokumen.html">Dokumen</a></div></section>`;
+
+    isi.innerHTML=h;
+    const daftar=document.getElementById('antre');
+    const isiAntre=s=>{daftar.innerHTML=antre.filter(a=>s==='Semua'||a.sektor===s).map(a=>`<li><span class="code">${esc(a.kode)}</span> · <span class="muted">${esc(a.sektor)}</span><br>${esc(a.judul)}</li>`).join('')||'<li>Tidak ada item.</li>';};
+    isiAntre('Semua');
+    isi.querySelectorAll('[data-sektor]').forEach(b=>b.addEventListener('click',()=>{isi.querySelectorAll('[data-sektor]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');isiAntre(b.dataset.sektor);}));
+    isi.querySelectorAll('[data-ubah]').forEach(b=>b.addEventListener('click',()=>{sedangEdit=true;isi.querySelector(`[data-form="${b.dataset.ubah}"]`).classList.add('on');b.style.display='none';}));
+    isi.querySelectorAll('[data-batal]').forEach(b=>b.addEventListener('click',()=>{sedangEdit=false;muat(true);}));
+    isi.querySelectorAll('form.edit').forEach(f=>f.addEventListener('submit',async ev=>{
+      ev.preventDefault();const ubah=Object.fromEntries(new FormData(f).entries());
+      try{const r=await api('/api/ringkasan/strategi',{method:'POST',body:JSON.stringify({lini:f.dataset.form,ubah})});
+        toast(r.berubah.length?'Tersimpan: '+r.berubah.join(', '):'Tidak ada perubahan');sedangEdit=false;muat(true);}
+      catch(e){toast('Gagal menyimpan: '+e.message);}
+    }));
+  }
+  document.getElementById('muat').addEventListener('click',()=>muat(true));
+  muat(true);
+  setInterval(()=>muat(false),60000);
+})();
+</script>
+</body>
+</html>
