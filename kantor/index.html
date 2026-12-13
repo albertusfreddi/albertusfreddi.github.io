@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/hq-v2.css?v=20261213-info2">
+  <link rel="stylesheet" href="assets/hq-v2.css?v=20261213-lagu">
 </head>
 <body class="auth-locked">
   <!-- Zero-Trust Auth Gate -->
@@ -294,6 +294,16 @@
         <!-- Panel 4: Media, Berita & YouTube Studio -->
         <section id="panel-media" class="view-panel">
           <div class="sektor-info" data-lini="lagu_anak"></div>
+          <div class="card" id="lagu-anak-card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Produksi Lagu Anak (Flow Music + Video)</div>
+                <div class="card-sub" id="lagu-anak-sub">Memuat status produksi...</div>
+              </div>
+            </div>
+            <div id="lagu-anak-ringkas" class="kpi-grid" style="margin-bottom:12px"></div>
+            <div style="overflow-x:auto"><table class="tbl" id="lagu-anak-tabel"></table></div>
+          </div>
           <div class="card">
             <div class="card-head">
               <div>
@@ -623,6 +633,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js?v=20261213-info2"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261213-lagu"></script>
 </body>
 </html>

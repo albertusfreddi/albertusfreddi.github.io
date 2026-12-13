@@ -256,6 +256,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       const res = await apiFetch('/api/state');
       if (!res.ok || !res.state) return;
       STATE.data = res.state;
+      try { renderLaguAnak(); } catch { /* tabel lagu anak opsional */ }
       renderOverview(res.state);
       renderBusinessSection(res.state);
       renderClipperPanel(res.state);
@@ -2354,6 +2355,36 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
             </form>
           </details>` : ''}
       </article>`;
+  }
+
+  function renderLaguAnak() {
+    const tabel = $('lagu-anak-tabel');
+    const la = (((STATE.data || {}).metrik || {}).media_sosmed || {}).lagu_anak;
+    if (!tabel || !la) return;
+    const L = la.lagu || [];
+    const film = L.filter((x) => x.status === 'film_ready');
+    const laguSaja = L.filter((x) => x.lagu_flow && x.status !== 'film_ready');
+    const gagal = L.filter((x) => x.status === 'needs_attention');
+    const tayang = L.filter((x) => x.youtube);
+    const views = L.reduce((a, x) => a + Number(x.views || 0), 0);
+    $('lagu-anak-sub').textContent = `${la.total_rencana || 0} lagu direncanakan (50 Indonesia, 50 Inggris). Lagu dibuat di Flow Music, video dirender sendiri di Blender dengan tempo tenang.`;
+    const kotak = (label, val, sub) => `<div class="kpi-card"><div class="kpi-label">${label}</div><div class="kpi-val">${val}</div><div class="kpi-sub">${sub}</div></div>`;
+    $('lagu-anak-ringkas').innerHTML =
+      kotak('Lagu + video jadi', `${film.length} lagu`, film.map((x) => escapeHtml(x.judul)).join(', ') || '-') +
+      kotak('Baru lagunya saja', `${laguSaja.length} lagu`, 'Menunggu dibuatkan video') +
+      kotak('Belum dibuat', `${Math.max(0, (la.total_rencana || 0) - L.length)} lagu`, 'Antre di Flow Music') +
+      kotak('Di YouTube', `${tayang.length} video · ${views} views`, tayang.length ? 'Tayang' : 'Kanal YouTube anak belum tersambung');
+    const akun = la.akun_flow || [];
+    const totalKredit = akun.reduce((a, x) => a + Number(x.kredit || 0), 0);
+    $('lagu-anak-ringkas').innerHTML += kotak('Kredit Flow Music', `${totalKredit} kredit`,
+      akun.map((x) => `${escapeHtml(x.alias)}: ${x.login ? (x.kredit ?? '?') + (x.dicek ? ' (cek ' + escapeHtml(x.dicek) + ')' : '') : 'belum login'}`).join(' · ') + ' · 1 video penuh sekitar 1.750 kredit');
+    const st = (x) => x.status === 'film_ready' ? '<span class="badge badge-emerald">Lagu + video jadi</span>'
+      : x.status === 'needs_attention' ? '<span class="badge badge-rose">Video gagal</span>'
+      : '<span class="badge badge-amber">Lagu jadi, video belum</span>';
+    tabel.innerHTML = `<thead><tr><th>Kode</th><th>Judul</th><th>Status</th><th>Lagu</th><th>Video</th><th>Durasi</th><th>Telegram</th><th>YouTube</th><th>Views</th></tr></thead><tbody>` +
+      L.map((x) => `<tr><td>${escapeHtml(x.id)}</td><td>${escapeHtml(x.judul)}</td><td>${st(x)}${x.catatan ? `<div class="card-sub">${escapeHtml(x.catatan)}</div>` : ''}</td>
+        <td>${x.lagu_flow ? 'Flow Music' : '-'}</td><td>${escapeHtml(x.video || '-')}</td><td>${x.durasi_detik ? `${Math.floor(x.durasi_detik / 60)}:${String(x.durasi_detik % 60).padStart(2, '0')}` : '-'}</td>
+        <td>${x.telegram ? 'Terkirim' : '-'}</td><td>${x.youtube ? `<a href="${escapeHtml(x.youtube)}" target="_blank" rel="noopener">Buka</a>` : 'Belum'}</td><td>${Number(x.views || 0)}</td></tr>`).join('') + '</tbody>';
   }
 
   function renderInfoUang() {

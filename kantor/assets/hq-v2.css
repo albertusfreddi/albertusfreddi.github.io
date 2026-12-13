@@ -918,3 +918,9 @@ tr:hover td { background: var(--bg-subtle); }
   .uang-grid { grid-template-columns: minmax(0, 1fr); }
   .info-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
+
+/* Tabel produksi lagu anak */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(100, 116, 139, 0.18); vertical-align: top; }
+.tbl th { font-size: 12px; font-weight: 700; opacity: .8; white-space: nowrap; }
+.tbl td a { min-height: 44px; display: inline-flex; align-items: center; }
