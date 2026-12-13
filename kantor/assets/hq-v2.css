@@ -882,3 +882,17 @@ tr:hover td { background: var(--bg-subtle); }
   .btn, .pill-btn, .ep-card, .toast, .viz3d-tag, .biz-select-item { transition: none; }
   .flow-beam-line { animation: none; }
 }
+
+/* Sidebar per sektor (perintah pemilik 13 Des 2026) */
+.nav-group { margin: 12px 12px 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sidebar-muted); opacity: .75; }
+.nav-toggle { display: none; }
+#panel-business.fokus-sektor > .card { display: none; }
+@media (max-width: 960px) {
+  .nav-toggle { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--radius-sm);
+    border: 1px solid rgba(96, 165, 250, 0.42); background: rgba(37, 99, 235, 0.25); color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .nav-toggle::after { content: "\25BE"; margin-left: auto; }
+  body.nav-open .nav-toggle::after { content: "\25B4"; }
+  .nav-rail { display: none; flex-direction: column; flex-wrap: nowrap; }
+  body.nav-open .nav-rail { display: flex; }
+  .nav-btn { width: 100%; flex: none; }
+}

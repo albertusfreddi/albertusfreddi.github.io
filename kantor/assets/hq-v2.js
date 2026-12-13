@@ -35,6 +35,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
     api: ['API, MCP dan login', 'Edit API dan uji koneksi layanan setiap lini bisnis'],
   };
+  const SEKTOR_META = {
+    izzistack: ['Izzistack', 'Aplikasi kasir, stok, dan HRIS untuk usaha. Uang masuk dari langganan tenant.'],
+    bittybe: ['Bittybe', 'Aplikasi kenalan 18+. Uang masuk dari top up dan premium.'],
+    kiddosia_com: ['Kiddosia', 'Toko mainan anak. Uang masuk dari pesanan.'],
+    freelance: ['Freelance & Produk Digital', 'Jasa web/konten dan produk digital. Uang masuk dari proyek dan penjualan.'],
+  };
 
   const $ = (id) => document.getElementById(id);
 
@@ -123,12 +129,6 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   }
 
   function unlockOffice(username) {
-    // Perintah pemilik 13 Des 2026: Ruang Kendali menjadi halaman utama setelah masuk.
-    // Menu lama tetap bisa dibuka lewat index.html?menu=lama atau tautan bertanda # (misal #api).
-    if (!/[?&]menu=lama\b/.test(location.search) && !location.hash) {
-      location.replace('ringkasan.html');
-      return;
-    }
     STATE.username = username || 'CEO';
     document.body.classList.remove('auth-locked');
     $('auth-security-gate')?.classList.add('unlocked');
@@ -2295,14 +2295,23 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     }
   }
 
-  function switchTab(tab) {
+  function switchTab(tab, biz = '') {
     STATE.activeTab = tab;
-    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    // Menu per sektor (perintah pemilik 13 Des 2026): tab "business" dengan satu lini terpilih dari sidebar.
+    if (tab === 'business') STATE.selectedBizId = biz || 'all';
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active',
+      b.dataset.tab === tab && (b.dataset.biz || '') === (tab === 'business' ? biz : (b.dataset.biz || ''))));
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tab}`));
+    $('panel-business')?.classList.toggle('fokus-sektor', tab === 'business' && Boolean(biz));
     const meta = TAB_META[tab];
     if (meta) {
       if ($('page-title')) $('page-title').textContent = meta[0];
       if ($('page-subtitle')) $('page-subtitle').textContent = meta[1];
+    }
+    const sektor = SEKTOR_META[biz];
+    if (tab === 'business' && sektor) {
+      if ($('page-title')) $('page-title').textContent = sektor[0];
+      if ($('page-subtitle')) $('page-subtitle').textContent = sektor[1];
     }
     if (tab === 'business' && STATE.data) {
       renderBusinessSection(STATE.data);
@@ -2338,8 +2347,19 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     $('form-command')?.addEventListener('submit', sendCommand);
     $('gates-list')?.addEventListener('click', handleGateClick);
 
+    $('btn-nav-toggle')?.addEventListener('click', () => {
+      const buka = document.body.classList.toggle('nav-open');
+      $('btn-nav-toggle').setAttribute('aria-expanded', String(buka));
+    });
     document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', () => {
+        if (!btn.dataset.tab) return; // tautan biasa (misal Target & Rencana Uang)
+        if ($('nav-toggle-label')) $('nav-toggle-label').textContent = btn.textContent.trim().replace(/\s*API$/, '');
+        $('btn-nav-toggle')?.setAttribute('aria-expanded', 'false');
+        switchTab(btn.dataset.tab, btn.dataset.biz || '');
+        document.body.classList.remove('nav-open');
+        window.scrollTo({ top: 0 });
+      });
     });
 
     document.addEventListener('click', (e) => {
