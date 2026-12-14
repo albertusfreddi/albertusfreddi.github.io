@@ -1103,78 +1103,56 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       catalog.before(panel);
     }
     try {
-      const [report, control] = await Promise.all([kidsDoc('produksi-kids.json'),kidsDoc('kontrol-produksi-kids.json')]);
+      // Laporan jalur Flow Music (ditulis flowmusic_kantor.cjs tiap putaran, 14 Des 2026).
+      const [report, control] = await Promise.all([kidsDoc('produksi-flowmusic.json'),kidsDoc('kontrol-produksi-kids.json')]);
       const queue = report.value;
-      const songs = queue.songs;
-      const published = songs.filter(s=>s.stage==='Tayang').length;
+      const songs = queue.songs || [];
+      const count = st => songs.filter(s=>s.status===st).length;
+      const ready = songs.filter(s=>['film_ready','uploaded','published'].includes(s.status)).length;
       const heading = catalog.closest('.card')?.querySelector('.card-title');
       if (heading) heading.textContent = 'YouTube Kids Music · Kecil Bersuara';
       const subtitle = $('yt-kids-sub');
-      if (subtitle) subtitle.textContent = 'Kanal Indonesia dan Inggris · dari lirik sampai tayang';
+      if (subtitle) subtitle.textContent = 'Google Flow Music · lagu, video HD, Telegram, YouTube';
       const badge = $('yt-kids-badge');
       if (badge) badge.textContent = songs.length+' lagu';
-      const first = songs.find(s=>s.stage!=='Tayang');
-      const summary = first ? escapeHtml(first.title)+' · '+escapeHtml(first.stage) : 'Semua lagu sudah tayang.';
-      const connection = lang => queue.accounts['kids-music-'+lang] ? 'tersambung' : 'perlu disambungkan';
-      const languages = control.value.flowLanguages || {};
-      const overrides = control.value.flowSongs || {};
-      const aliases = queue.flowAliases || ['utama'];
-      const optionsFor = selected => aliases.map(alias =>
-        `<option value="${escapeHtml(alias)}" ${alias===selected?'selected':''}>${escapeHtml(alias)}</option>`).join('');
-      function songAccount(song) {
-        if(song.flowPinned)return `<p>Proyek Flow tersimpan di profil <strong>${escapeHtml(song.flowAccount)}</strong>.</p>`;
-        const lang=song.id.slice(0,2).toLowerCase();
-        return `<label>Akun Flow lagu ini <select data-song-account="${escapeHtml(song.id)}">
-          <option value="">Ikuti pilihan bahasa (${escapeHtml(languages[lang] || 'utama')})</option>
-          ${optionsFor(overrides[song.id])}</select></label>`;
-      }
+      const paused = control.value.flowMusicDijeda === true;
+      const connection = lang => queue.accounts['kids-music-'+lang] ? 'tersambung' : 'belum tersambung';
+      const credits = Object.entries(queue.kredit||{}).map(([a,k])=>`${escapeHtml(a)} ${Number(k.kredit)||0}`).join(' · ');
+      const rows = songs.filter(s=>s.status!=='belum').sort((x,y)=>{
+        const order=['published','uploaded','film_ready','gemini_klip','video_generating','needs_attention','song_ready'];
+        return order.indexOf(x.status)-order.indexOf(y.status) || x.id.localeCompare(y.id);});
+      const duration = d => d ? Math.floor(d/60)+':'+String(d%60).padStart(2,'0') : '';
       panel.innerHTML = `<div class="card-head"><div><h3>Produksi Kecil Bersuara</h3>
-          <p><strong>${control.value.paused || queue.paused ? 'Antrean dijeda' : 'Berikutnya'}</strong> · ${summary}</p></div>
-          <span class="badge badge-primary">${published} / ${songs.length} tayang</span></div>
-        <p>Naskah dan deskripsi siap untuk ${songs.length} lagu. Kanal Indonesia ${connection('id')}, kanal Inggris ${connection('en')}.
-        Komentar dinonaktifkan YouTube untuk video khusus anak.</p>
-        <form data-settings><label>Batas kredit Flow per hari <input name="limit" type="number" min="0" step="1" required value="${Number(control.value.dailyFlowCredits)||0}" style="width:6em"></label>
-        <button class="btn" type="submit">Simpan batas</button>
-        <button class="btn" type="button" data-pause>${control.value.paused?'Lanjutkan produksi':'Jeda produksi'}</button>
+          <p><strong>${paused ? 'Produksi dijeda' : 'Produksi berjalan tiap 20 menit'}</strong></p></div>
+          <span class="badge badge-primary">${ready} video siap · ${count('published')} tayang</span></div>
+        <p>${count('published')} tayang, ${count('uploaded')} menunggu YouTube, ${count('film_ready')} video siap, ${count('gemini_klip')} lewat Gemini,
+        ${count('video_generating')} dibuat di Flow, ${count('song_ready')} lagu menunggu video, ${count('needs_attention')} perlu perhatian.
+        Kanal Indonesia ${connection('id')}, kanal Inggris ${connection('en')}.</p>
+        <p class="card-sub">Kredit Flow: ${credits || 'belum terbaca'}. Semua film 1920x1080; transisi kasar diganti buku cerita.</p>
+        <form data-settings><label>Video Flow per akun per hari <input name="limit" type="number" min="0" step="1" required value="${Number(control.value.flowMusicVideoPerHari)||0}" style="width:5em"></label>
+        <button class="btn" type="submit">Simpan</button>
+        <button class="btn" type="button" data-pause>${paused?'Lanjutkan produksi':'Jeda produksi'}</button>
         <button class="btn" type="button" data-refresh>Perbarui</button></form>
-        <details><summary>Akun Google Flow</summary>
-        <p>Di komputer kantor, jalankan <strong>Sambungkan-Akun-Flow.cmd</strong> sekali untuk setiap akun dan beri nama profil. Pilih profil untuk lagu baru di bawah.</p>
-        <form data-flow-profiles><label for="kids-flow-id">Lagu Indonesia</label> <select id="kids-flow-id" name="id">${optionsFor(languages.id || 'utama')}</select>
-        <label for="kids-flow-en">Lagu Inggris</label> <select id="kids-flow-en" name="en">${optionsFor(languages.en || 'utama')}</select>
-        <button class="btn" type="submit">Simpan pilihan akun</button></form>
-        <p class="card-sub">Untuk memilih akun khusus satu lagu, buka judul lagunya. Lagu yang sudah punya proyek akan dilanjutkan di akun asal.</p></details>
-        <p class="card-sub">Diperiksa ${escapeHtml(new Date(queue.updated).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))} WIB. Jeda berlaku sebelum pengiriman berikutnya.</p>
-        <details><summary>Lihat ${songs.length} lagu dan deskripsinya</summary>
-        <div class="table-wrap"><table><thead><tr><th>Lagu</th><th>Klip tersedia</th><th>Proses sekarang</th></tr></thead><tbody>
-        ${songs.map(s=>`<tr><td><details><summary>${escapeHtml(s.title)} · ${escapeHtml(s.id)}</summary>${songAccount(s)}<p style="white-space:pre-line">${escapeHtml(s.description)}</p></details></td><td>${Number(s.clips)} / ${Number(s.total)}</td>
-        <td>${escapeHtml(s.stage)}${/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(s.url||'')?` · <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Tonton</a> · ${Number(s.views)||0} tayangan`:''}</td></tr>`).join('')}
+        <p class="card-sub">Diperbarui ${escapeHtml(new Date(queue.updated).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}))} WIB.</p>
+        <details><summary>Lihat ${rows.length} lagu yang sedang diproses</summary>
+        <div class="table-wrap"><table><thead><tr><th>Lagu</th><th>Proses sekarang</th><th>Video</th></tr></thead><tbody>
+        ${rows.map(s=>`<tr><td><details><summary>${escapeHtml(s.title)} · ${escapeHtml(s.id)}</summary><p>Akun Flow: <strong>${escapeHtml(s.akun)}</strong></p><p style="white-space:pre-line">${escapeHtml(s.description)}</p></details></td>
+        <td>${escapeHtml(s.stage)}${/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(s.url||'')?` · <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">Tonton</a> · ${Number(s.views)||0} tayangan`:''}</td>
+        <td>${[s.versi,s.sumber,s.hd,duration(s.detik),s.telegram?'terkirim ke Telegram':''].filter(Boolean).map(escapeHtml).join(' · ')}</td></tr>`).join('')}
         </tbody></table></div></details>`;
       const form=panel.querySelector('form');
       async function storeSettings(value) {
         try {
           const result=await apiFetch('/api/dokumen/simpan',{method:'POST',body:JSON.stringify({akar:'hq',
-            path:kidsFolder+'kontrol-produksi-kids.json',isi:JSON.stringify(value),diubah_sebelumnya:control.modified})});
+            path:kidsFolder+'kontrol-produksi-kids.json',isi:JSON.stringify(value,null,2),diubah_sebelumnya:control.modified})});
           if(!result.ok)throw Error(result.message||'Perubahan belum tersimpan.');
           await loadKidsProduction();
         } catch(error){showToast(error.message);}
       }
       form.onsubmit=e=>{e.preventDefault();const n=Number(form.elements.limit.value);
-        if(Number.isSafeInteger(n)&&n>=0)void storeSettings({...control.value,dailyFlowCredits:n});};
-      form.querySelector('[data-pause]').onclick=()=>void storeSettings({...control.value,paused:!control.value.paused});
+        if(Number.isSafeInteger(n)&&n>=0)void storeSettings({...control.value,flowMusicVideoPerHari:n});};
+      form.querySelector('[data-pause]').onclick=()=>void storeSettings({...control.value,flowMusicDijeda:!paused});
       form.querySelector('[data-refresh]').onclick=()=>void loadKidsProduction();
-      const profiles=panel.querySelector('[data-flow-profiles]');
-      profiles.onsubmit=e=>{
-        e.preventDefault();
-        void storeSettings({...control.value,flowLanguages:{id:profiles.elements.namedItem('id').value,en:profiles.elements.namedItem('en').value}});
-      };
-      for(const select of panel.querySelectorAll('[data-song-account]')){
-        select.onchange=()=>{
-          const updated={...overrides};
-          if(select.value)updated[select.dataset.songAccount]=select.value;
-          else delete updated[select.dataset.songAccount];
-          void storeSettings({...control.value,flowSongs:updated});
-        };
-      }
     } catch(error) {
       if(error.message!=='Unauthorized')panel.textContent='Laporan produksi belum dapat dimuat. Buka kembali tab Media untuk mencoba lagi.';
     }
