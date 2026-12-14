@@ -119,6 +119,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   }
 
   function lockOffice(msg) {
+    clearTimeout(STATE.pcTimer);
+    pendingCommand = null;
+    if ($('cmd-orders')) $('cmd-orders').replaceChildren();
     STATE.token = '';
     sessionStorage.removeItem('executive_session_token');
     document.body.classList.add('auth-locked');
@@ -137,7 +140,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     if (pill) pill.textContent = `CEO: ${STATE.username}`;
     loadAllData();
     if (STATE.refreshTimer) clearInterval(STATE.refreshTimer);
-    STATE.refreshTimer = setInterval(loadState, 15000);
+    STATE.refreshTimer = setInterval(() => { loadState(); loadOrders(); }, 15000);
     if (STATE.ringkasanTimer) clearInterval(STATE.ringkasanTimer);
     STATE.ringkasanTimer = setInterval(loadRingkasan, 120000);
     openKidsMusicLink();
@@ -243,6 +246,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     await Promise.allSettled([
       loadState(),
       loadQueue(),
+      loadOrders(),
       loadBudget(),
       loadMedia(),
       loadOrg(),
@@ -398,9 +402,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
           <text x="515" y="96" font-size="10" font-weight="700" fill="#059669">${formatIdr(clp.potential_50k_idr ?? 0)}</text>
 
           <rect x="505" y="114" width="128" height="68" rx="10" fill="rgba(217,119,6,0.13)" stroke="#d97706" stroke-width="1.5"/>
-          <text x="515" y="137" font-size="11.5" font-weight="800" fill="currentColor">SaaS Billing</text>
-          <text x="515" y="154" font-size="10.5" fill="#64748b">${formatIdr((izz.pendapatan_bulan_ini_idr || 0) + (btb.topup_bulan_ini_idr || 0))}</text>
-          <text x="515" y="170" font-size="10" fill="#d97706">Tunggu Merchant</text>
+          <text x="515" y="137" font-size="11.5" font-weight="800" fill="currentColor">Bagian Izzistack</text>
+          <text x="515" y="154" font-size="10.5" fill="#64748b">${izz.duitku?.bagian == null ? 'Belum tersedia' : formatIdr(izz.duitku.bagian)}</text>
+          <text x="515" y="170" font-size="10" fill="#d97706">Catatan Duitku</text>
 
           <rect x="505" y="192" width="128" height="52" rx="10" fill="rgba(225,29,72,0.10)" stroke="#e11d48" stroke-width="1.4"/>
           <text x="515" y="214" font-size="11.5" font-weight="800" fill="currentColor">Aksi Pemilik</text>
@@ -484,6 +488,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
   }
 
   function buildSixBusinessUnits(s) {
+    const rupiah = n => n == null ? 'Belum tersedia' : formatIdr(n);
     const m = s.metrik || {};
     const izz = m.izzistack || {};
     const btb = m.bittybe || {};
@@ -500,24 +505,30 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
         id: 'izzistack',
         name: 'Izzistack',
         category: 'B2B SaaS ERP',
-        stage: 'Live Produksi',
-        stageBadge: 'badge-emerald',
+        stage: izz.situs_http === 200 ? 'Situs aktif' : 'Periksa koneksi',
+        stageBadge: izz.situs_http === 200 ? 'badge-emerald' : 'badge-amber',
         color: '#2563eb',
         url: 'https://izzistack.com',
-        what: 'Platform SaaS kasir, stok, akuntansi, & HRIS untuk 5 sektor usaha (Toko, Kafe, Sekolah, Laundry, Kantor/Holding).',
-        headline: `${izz.tenant_aktif ?? 0} / ${izz.tenant ?? 0} Tenant Aktif`,
-        revenueText: formatIdr(izz.pendapatan_bulan_ini_idr || 0),
+        what: 'Kasir, stok, akuntansi dan pengelolaan pegawai gratis. Usaha dapat mendukung lewat donasi dan pembayaran terintegrasi.',
+        headline: `${izz.tenant_aktif ?? '—'} / ${izz.tenant ?? '—'} usaha berstatus aktif`,
+        revenueText: rupiah(izz.pendapatan_bulan_ini_idr),
         healthText: `HTTP ${izz.situs_http ?? '-'} (Job: ${izz.job_harian || '-'})`,
         metrics: [
-          { k: 'Tenant Aktif / Total', v: `${izz.tenant_aktif ?? 0} / ${izz.tenant ?? 0}` },
-          { k: 'Pengguna Aktif', v: `${izz.pengguna ?? 0}` },
-          { k: 'Pendapatan Bulan Ini', v: formatIdr(izz.pendapatan_bulan_ini_idr || 0) },
-          { k: 'Faktur Lunas / Terbuka', v: `${izz.faktur_lunas_bulan_ini ?? 0} / ${izz.faktur_terbuka ?? 0}` },
+          { k: 'Transaksi lunas di buku Duitku', v: izz.duitku?.transaksi ?? 'Belum tersedia' },
+          { k: 'Nilai pokok transaksi', v: rupiah(izz.duitku?.pokok) },
+          { k: 'Bagian Izzistack tercatat', v: rupiah(izz.duitku?.bagian) },
+          { k: 'Bagian yang sudah diterima', v: rupiah(izz.bagian_diterima_idr) },
+          { k: 'Simulasi target 1% dari pokok', v: rupiah(izz.duitku?.simulasi_satu_persen) },
+          { k: 'Donasi QRIS', v: izz.donasi_idr == null ? 'Belum terhubung' : rupiah(izz.donasi_idr) },
+          { k: 'Nilai faktur lunas', v: rupiah(izz.nilai_faktur_idr) },
+          { k: 'Prospek unik setelah disaring', v: m.prospek?.izzistack?.unik ?? 'Belum tersedia' },
+          { k: 'Perlu ditindaklanjuti dengan izin', v: m.prospek?.izzistack?.jatuh_tempo ?? 'Belum tersedia' },
+          { k: 'Menjadi pelanggan', v: m.prospek?.izzistack?.konversi == null ? 'Belum dapat dihitung' : m.prospek.izzistack.konversi + '%' },
         ],
         subUnits: [
-          { title: 'Server Produksi', desc: 'izzistack.com & API Health aktif 200' },
-          { title: 'Gateway Pembayaran', desc: 'Webhook Duitku siap; menunggu kredensial Sandbox/Live di Brankas' },
-          { title: 'Backup Database', desc: 'Skrip Postgres + rclone siap; butuh role DB & OAuth Google Drive' },
+          { title: 'Duitku', desc: !izz.duitku ? 'Data buku transaksi belum terbaca.' : izz.duitku.perlu_cek ? `${izz.duitku.perlu_cek} transaksi perlu diperiksa dan belum dihitung.` : 'Cocokkan bagian tercatat dengan setoran bank. Tarif per metode bisa berbeda.' },
+          { title: 'Donasi', desc: 'Cocokkan setoran QRIS dengan laporan penyedia sebelum menjumlahkan pemasukan.' },
+          { title: 'Cadangan', desc: 'Lihat umur paket terenkripsi di Kondisi layanan pada menu Organisasi AI.' },
         ],
       },
       {
@@ -598,31 +609,33 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       },
       {
         id: 'freelance',
-        name: 'Konsultasi IT & Blog SEO',
-        category: 'Jasa Teknologi B2B',
+        name: 'Produk digital & konsultasi IT',
+        category: 'Gumroad, jasa dan blog',
         stage: 'Live Publik',
         stageBadge: 'badge-emerald',
         color: '#059669',
         url: 'https://albertusfreddi.github.io/',
         what: 'Layanan arsitektur software, otomasi AI, dan keamanan cloud untuk klien korporasi/UMKM (dipisah bersih dari konten TikTok harian & Game Studio).',
-        headline: `${frl.url_blog_di_sitemap ?? 0} Artikel Blog SEO`,
-        revenueText: 'Berbasis Proyek / Brief Klien',
-        healthText: `HTTP ${frl.situs_http ?? '-'} (GitHub Pages Aktif)`,
+        headline: dig.gumroad ? `${dig.gumroad.terbit} produk Gumroad · laporan ${dig.gumroad.tanggal}` : 'Katalog belum terbaca',
+        revenueText: dig.gumroad ? `${dig.gumroad.penjualan_berbayar} pembelian hingga ${dig.gumroad.tanggal}` : 'Belum ada laporan',
+        healthText: `Situs konsultasi HTTP ${frl.situs_http ?? '-'}`,
         metrics: [
           { k: 'Status Situs Utama', v: `HTTP ${frl.situs_http ?? '-'}` },
           { k: 'Artikel di Sitemap SEO', v: `${frl.url_blog_di_sitemap ?? 0}` },
           { k: 'Build Terakhir', v: frl.pages_build ? String(frl.pages_build).slice(0, 16) : '-' },
-          { k: 'Notifikasi Brief', v: 'Butuh 4 Secret Worker' },
+          { k: 'Versi gratis', v: dig.gumroad?.gratis ?? 'Belum tersedia' },
+          { k: 'Versi berbayar', v: dig.gumroad?.berbayar ?? 'Belum tersedia' },
+          { k: 'Pembelian berbayar', v: dig.gumroad?.penjualan_berbayar ?? 'Belum tersedia' },
         ],
         subUnits: [
-          { title: 'Situs & Artikel SEO', desc: 'albertusfreddi.github.io aktif menampung brief proyek dan 72 artikel SEO' },
-          { title: 'Worker Notifikasi Telegram', desc: 'Kode siap di repo freelance; butuh 4 secret Cloudflare Worker dari Anda' },
+          { title: 'Langkah berikutnya', desc: 'Mulai dengan Profit Pocket gratis. Tunjukkan cara menghitung laba satu transaksi. Tautkan versi lengkap di halaman yang sama.' },
+          { title: 'Cara menilai hasil', desc: 'Bandingkan pengambilan versi gratis dan pembelian pada laporan Gumroad berikutnya. Periksa bukti pembayaran sebelum mencatat uang masuk.' },
         ],
       },
       {
         id: 'kiddosia_com',
         name: 'Kiddosia & Commerce Lab',
-        category: 'D2C, Digital Store & Inkubasi',
+        category: 'Mainan edukasi dan inkubasi',
         stage: 'Persiapan (Belum Jualan)',
         stageBadge: 'badge-amber',
         color: '#d97706',
@@ -1864,44 +1877,62 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
 
   /* ==================== MENU 6: ORGANISASI AI & MODEL ==================== */
 
-  async function loadOrg() {
+  async function loadPaperclip() {
+    clearTimeout(STATE.pcTimer);
+    const session = STATE.token;
+    if (!session) return;
+    let delay = 35000;
     try {
-      const [pc, ag, mdl, kuota] = await Promise.allSettled([
-        apiFetch('/api/paperclip/status'),
+      const p = await apiFetch('/api/paperclip/status', { cache: 'no-store' });
+      if (session !== STATE.token) return;
+      if (!p.ok) throw new Error();
+      if (p.loading) delay = 5000;
+      const issues = Array.isArray(p.open_issues) ? p.open_issues : [];
+      const sectors = Array.isArray(p.sectors) ? p.sectors.length : Number(p.sectors || 0);
+      const statusLabels = { backlog: 'Antrean', todo: 'Siap dikerjakan', in_progress: 'Dikerjakan', in_review: 'Ditinjau', blocked: 'Terhambat' };
+      const issueRows = issues.map((issue) => `
+        <tr><td>${escapeHtml(issue.identifier)}</td><td>${escapeHtml(issue.title)}</td>
+        <td>${escapeHtml(issue.owner || 'Belum ditugaskan')}</td>
+        <td>${escapeHtml(issue.status === 'in_progress' && !issue.executing ? 'Belum ada proses aktif' : statusLabels[issue.status] || issue.status)}</td></tr>`).join('');
+      $('org-paperclip').innerHTML = `
+        <p class="card-sub">${p.observed_at ? 'Diperiksa ' + new Date(p.observed_at * 1000).toLocaleTimeString('id-ID', {timeZone:'Asia/Jakarta'}) + ' WIB' : 'Menghubungkan ke Paperclip…'}
+        ${p.stale && p.observed_at ? ' · Data belum lengkap atau belum diperbarui' : ''}${p.loading && p.observed_at ? ' · Memperbarui…' : ''}</p>
+        <div class="media-mini-grid">
+          <div class="mini-stat-box"><strong>Status server</strong><span class="badge ${p.online ? 'badge-emerald' : 'badge-amber'}">${p.online ? 'Terhubung' : p.loading ? 'Memeriksa' : 'Belum terhubung'}</span></div>
+          <div class="mini-stat-box"><strong>Agen siap / total</strong><span class="mono" style="font-size:16px;font-weight:800">${p.ready_agents ?? '?'} / ${p.total_agents ?? '?'}</span></div>
+          <div class="mini-stat-box"><strong>CEO Lini / Sektor</strong><span class="mono" style="font-size:16px;font-weight:800">${p.ceos ?? 0} CEO · ${sectors} Sektor</span></div>
+          <div class="mini-stat-box"><strong>Tiket terbuka ditampilkan</strong><span class="mono" style="font-size:16px;font-weight:800">${p.issues_available ? issues.length : 'Belum terbaca'}</span></div>
+        </div>
+        ${issueRows ? `<div class="table-wrap" style="margin-top:12px"><table aria-label="Tiket Paperclip terbuka">
+          <thead><tr><th scope="col">Tiket</th><th scope="col">Perintah</th><th scope="col">Agen</th><th scope="col">Status</th></tr></thead>
+          <tbody>${issueRows}</tbody>
+        </table></div>` : ''}
+      `;
+    } catch {
+      if (session === STATE.token) $('org-paperclip').textContent = 'Status belum terbaca. Akan diperiksa lagi.';
+    } finally {
+      if (session === STATE.token) {
+        clearTimeout(STATE.pcTimer);
+        STATE.pcTimer = setTimeout(loadPaperclip, delay);
+      }
+    }
+  }
+
+  async function loadOrg() {
+    loadPaperclip();
+    try {
+      const [ag, mdl, kuota] = await Promise.allSettled([
         apiFetch('/api/agents'),
         apiFetch('/api/office/model'),
         apiFetch('/api/kuota'),
       ]);
-
-      if (pc.status === 'fulfilled' && pc.value.ok) {
-        const p = pc.value;
-        const issues = Array.isArray(p.open_issues) ? p.open_issues : [];
-        const sectors = Array.isArray(p.sectors) ? p.sectors.length : Number(p.sectors || 0);
-        const statusLabels = { backlog: 'Antrean', todo: 'Siap dikerjakan', in_progress: 'Dikerjakan', in_review: 'Ditinjau', blocked: 'Terhambat' };
-        const issueRows = issues.map((issue) => `
-          <tr><td>${escapeHtml(issue.identifier)}</td><td>${escapeHtml(issue.title)}</td>
-          <td>${escapeHtml(statusLabels[issue.status] || issue.status)}</td></tr>`).join('');
-        $('org-paperclip').innerHTML = `
-          <div class="media-mini-grid">
-            <div class="mini-stat-box"><strong>Status Server</strong><span class="badge ${p.online ? 'badge-emerald' : 'badge-rose'}">${p.online ? 'Online (' + escapeHtml(p.version || '') + ')' : 'Offline'}</span></div>
-            <div class="mini-stat-box"><strong>Total Agen / Siap</strong><span class="mono" style="font-size:16px;font-weight:800">${p.ready_agents ?? 0} / ${p.total_agents ?? 0}</span></div>
-            <div class="mini-stat-box"><strong>CEO Lini / Sektor</strong><span class="mono" style="font-size:16px;font-weight:800">${p.ceos ?? 0} CEO · ${sectors} Sektor</span></div>
-            <div class="mini-stat-box"><strong>Tiket Terbuka Ditampilkan</strong><span class="mono" style="font-size:16px;font-weight:800">${issues.length}</span></div>
-          </div>
-          ${issueRows ? `<div class="table-wrap" style="margin-top:12px"><table aria-label="Tiket Paperclip terbuka">
-            <thead><tr><th scope="col">Tiket</th><th scope="col">Perintah</th><th scope="col">Status</th></tr></thead>
-            <tbody>${issueRows}</tbody>
-          </table></div>` : ''}
-        `;
-      }
-
       if (mdl.status === 'fulfilled' && mdl.value.ok) {
         const m = mdl.value;
         const k = kuota.status === 'fulfilled' && kuota.value.ok ? kuota.value : {};
         $('org-model').innerHTML = `
           <div class="media-mini-grid">
-            <div class="mini-stat-box"><strong>Model Aktif</strong><span class="badge badge-primary">${escapeHtml(m.model || m.aktif || m.mode || 'Otomatis (9Router)')}</span></div>
-            <div class="mini-stat-box"><strong>Proxy 9Router</strong><span class="card-sub">${escapeHtml(k.status || m.catatan || 'Alamat lokal 127.0.0.1:20128')}</span></div>
+            <div class="mini-stat-box"><strong>Model aktif</strong><span class="badge badge-primary">${escapeHtml(m.model || m.aktif || m.mode || 'Belum terkonfirmasi')}</span></div>
+            <div class="mini-stat-box"><strong>Ketersediaan</strong><span class="card-sub">${escapeHtml(k.status || m.catatan || 'Belum ada laporan')}</span></div>
           </div>
         `;
       }
@@ -1927,6 +1958,50 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     } catch { /* ignore */ }
   }
 
+  let pendingCommand;
+  async function loadOrders() {
+    const box = $('cmd-orders');
+    const health = $('org-health');
+    if (!box || !health || !STATE.token) return;
+    try {
+      const session = STATE.token;
+      const data = await apiFetch('/api/paperclip/orders');
+      if (session !== STATE.token) return;
+      if (!data.ok) throw new Error();
+      const labels = { waiting: 'Menunggu pengiriman', paused: 'Dijeda', sending: 'Mengirim',
+        uncertain: 'Konfirmasi tertunda · jangan kirim ulang', rejected: 'Ditolak Paperclip',
+        canceled: 'Dibatalkan', sent: 'Tiket diterima', todo: 'Menunggu agen', in_progress: 'Dikerjakan',
+        in_review: 'Ditinjau', blocked: 'Terhambat', done: 'Tiket ditutup', cancelled: 'Dibatalkan' };
+      box.innerHTML = data.orders.map(o => {
+        const button = (action, label) => `<button type="button" style="min-height:44px" class="btn" data-ref="${escapeHtml(o.ref)}" data-action="${action}">${label}</button>`;
+        const controls = o.state === 'waiting' ? button('pause','Jeda') :
+          o.state === 'paused' ? button('resume','Lanjutkan') + button('cancel','Batalkan') : '';
+        return `<div class="mini-stat-box"><strong>${escapeHtml(o.sector)} · ${escapeHtml(o.ticket || o.ref.slice(0,8))}</strong>
+          <span>${escapeHtml(labels[o.state] || o.state)} · ${Math.max(0, Math.floor((Date.now()/1000-o.updated)/60))} menit lalu</span>
+          ${controls ? '<div>'+controls+'</div>' : ''}</div>`;
+      }).join('');
+      health.innerHTML = '<h3>Kondisi layanan</h3><div class="media-mini-grid">' + data.health.map(h =>
+        `<div class="mini-stat-box"><strong>${escapeHtml(h.label)}</strong>
+        <span class="badge badge-${h.state === 'ok' ? 'emerald' : h.state === 'down' ? 'rose' : 'amber'}">${h.state === 'ok' ? 'Sehat' : h.state === 'down' ? 'Perlu diperiksa' : 'Data belum tersedia'}</span>
+        ${escapeHtml(h.note || '')}</div>`).join('') + '</div>';
+    } catch {
+      box.textContent = 'Status perintah belum tersedia. Periksa koneksi sebelum mengirim ulang.';
+      health.textContent = 'Data layanan belum tersedia.';
+    }
+  }
+
+  $('cmd-orders')?.addEventListener('click', async e => {
+    const btn = e.target.closest('button[data-ref]');
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      const r = await apiFetch('/api/paperclip/control', { method: 'POST',
+        body: JSON.stringify({request_id: btn.dataset.ref, action: btn.dataset.action}) });
+      if (!r.ok) showToast('Status sudah berubah. Periksa antrean.');
+    } catch { showToast('Belum ada konfirmasi. Periksa koneksi.'); }
+    finally { btn.disabled = false; loadOrders(); }
+  });
+
   async function sendCommand(e) {
     e.preventDefault();
     const input = $('cmd-input');
@@ -1942,9 +2017,17 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     result.hidden = false;
     result.textContent = 'Mengirim perintah...';
     try {
-      const d = await apiFetch(local ? '/api/command/local' : '/api/paperclip/dispatch', {
+      if (!local && (pendingCommand?.command !== text || pendingCommand?.sektor !== target.value)) {
+        const payload = new TextEncoder().encode(JSON.stringify([target.value, text]));
+        const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', payload))).join('-');
+        const saved = sessionStorage.getItem('hq-retry')?.split(':');
+        const request_id = saved?.[0] === digest && saved[1] ? saved[1] : crypto.randomUUID();
+        sessionStorage.setItem('hq-retry', digest + ':' + request_id);
+        pendingCommand = { request_id, command: text, sektor: target.value };
+      }
+      const d = await apiFetch(local ? '/api/command/local' : '/api/paperclip/orders', {
         method: 'POST',
-        body: JSON.stringify(local ? { command: text } : { command: text, sektor: target.value }),
+        body: JSON.stringify(local ? { command: text } : pendingCommand),
       });
       if (d.ok) {
         input.value = '';
@@ -1952,7 +2035,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
           ? d.result?.report || 'Perintah masuk antrean lokal HQ.'
           : d.message || 'Tiket tersimpan di Paperclip.';
         if (local) loadQueue();
-        else loadOrg();
+        else { pendingCommand = null; sessionStorage.removeItem('hq-retry'); loadOrders(); loadPaperclip(); }
       } else {
         result.textContent = d.message || 'Gagal mengirim perintah.';
       }
