@@ -104,6 +104,9 @@
       ? ` · catatan: ${esc(i.catatan)}`
       : '';
     const sisa = sisaJam(i.jadwal);
+    const batasAuto = i.batas_approval
+      ? `<div style="margin-top:3px;font-size:12px;color:#fbbf24">⏱ Auto-approve &amp; jadwalkan otomatis bila tanpa jawaban: <b>${esc(jam(i.batas_approval))} WIB</b> (${esc(sisaJam(i.batas_approval))})</div>`
+      : '';
     const hookTeks = (i.hook || '').trim();
     const deskTeks = (i.teks || '').trim();
     const isYt = String(i.platform || '').toLowerCase() === 'youtube' || String(i.lini || '').toLowerCase().includes('youtube');
@@ -143,6 +146,7 @@
         </div>
         <div style="margin-top:3px;font-weight:600">${esc(i.judul)}${isYt ? ` <span style="font-weight:400;font-size:12px;opacity:.7">(${lenJudul} kar)</span>` : ''}</div>
         <div class="card-sub" style="margin-top:4px">${badgeStatusJadwal(i, labels)}${catatanTxt}${pratinjau}</div>
+        ${perluAksi ? batasAuto : ''}
         ${hookHtml}
         ${deskHtml}
         ${aksiHtml}
