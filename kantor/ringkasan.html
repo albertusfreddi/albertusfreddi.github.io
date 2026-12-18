@@ -188,6 +188,15 @@ summary::-webkit-details-marker{display:none}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${d.layanan.map(l=>pill(l.ok,l.nama)).join('')}</div></div>
     </div>`;
 
+    const pt=d.pantau||{};
+    if(pt.jalur){
+      h+=`<section id="pantau"><div class="head"><div><h2>Pemantauan otomasi per jam</h2><div class="sub">Diperbarui ${pt.waktu?new Date(pt.waktu).toLocaleString('id-ID'):'-'} · ${pt.jalur_ok} dari ${pt.jalur_total} jalur normal · ringkasan oleh ${esc(pt.penulis_ringkasan||'-')}</div></div><span class="live"><i></i>tiap jam</span></div>
+        ${pt.ringkasan?`<div class="card fade" style="white-space:pre-line;margin-bottom:10px">${esc(pt.ringkasan)}</div>`:''}
+        <div class="grid">${pt.jalur.map(j=>`<div class="card fade"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(j.ok,j.ok?'normal':'perlu dicek')}<strong>${esc(j.nama)}</strong></div>
+          ${j.masalah.length?`<ul class="list" style="margin-top:6px">${j.masalah.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:`<div class="sub" style="margin-top:6px">${j.tugas.map(t=>esc(t.nama)+' · '+esc(t.terakhir||'-')).join('<br>')}</div>`}</div>`).join('')}</div>
+      </section>`;
+    }
+
     h+=`<section id="target"><div class="head"><div><h2>Peta target uang per lini</h2><div class="sub">${esc(st.catatan_umum||'')} Terakhir diubah ${st.diperbarui?new Date(st.diperbarui).toLocaleString('id-ID'):'-'} oleh ${esc(st.oleh||'-')}.</div></div></div>
       <div class="lane">${st.lini.map(kartuTarget).join('')}</div>
       ${(st.riwayat||[]).length?`<details style="margin-top:10px"><summary class="btn">Riwayat perubahan (${st.riwayat.length})</summary><ul class="list" style="margin-top:8px">${st.riwayat.slice(0,20).map(r=>`<li><span class="code">${esc(new Date(r.waktu).toLocaleString('id-ID'))}</span> · ${esc(r.oleh)} mengubah ${esc(r.lini)}: ${esc((r.field||[]).join(', '))}</li>`).join('')}</ul></details>`:''}

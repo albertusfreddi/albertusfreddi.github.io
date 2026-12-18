@@ -156,6 +156,27 @@
           <div id="uang-ringkas"></div>
           <div id="kpi-strip" class="kpi-grid"></div>
 
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Jadwal Tayang Menunggu Persetujuan</div>
+                <div class="card-sub">Dikabarkan 5 jam sebelum tayang (juga di Telegram). Terima, Tolak, atau Revisi dengan catatan. Tanpa jawaban: dicek lalu tayang sesuai jadwal.</div>
+              </div>
+            </div>
+            <div id="jadwal-tayang"><div class="card-sub">Memuat jadwal...</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Pusat Laporan &amp; Permintaan Pemilik (Sinkron Telegram &harr; Web)</div>
+                <div class="card-sub">Semua laporan harian, peringatan otomasi, dan permintaan persetujuan yang dikirim ke Telegram juga tampil otomatis di sini.</div>
+              </div>
+              <button class="btn btn-sm" type="button" data-jump-tab="board">Buka Semua Keputusan</button>
+            </div>
+            <div id="pusat-notifikasi"><div class="card-sub">Memuat laporan dan permintaan...</div></div>
+          </div>
+
           <div class="card cmd-card">
             <div class="card-head">
               <div>
@@ -636,5 +657,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="assets/hq-v2.js?v=20261214-cepat"></script>
+  <script src="assets/jadwal.js?v=20261218-v2"></script>
 </body>
 </html>
