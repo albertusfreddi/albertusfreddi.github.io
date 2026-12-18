@@ -105,12 +105,11 @@
   }
 
   function renderBarisJadwal(i, labels, perluAksi) {
-    const imgUrl = resolveGambarUrl(i.gambar);
-    const pratinjau = i.media && /^https?:\/\//i.test(i.media)
-      ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">pratinjau media</a>`
-      : (imgUrl
-        ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">lihat pratinjau JPG</a>`
-        : '');
+    const adaMediaPublik = Boolean(i.media && /^https?:\/\//i.test(i.media));
+    const imgUrl = adaMediaPublik ? resolveGambarUrl(i.gambar) : '';
+    const pratinjau = adaMediaPublik
+      ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">▶ tonton / pratinjau video</a>`
+      : '';
     const catatanTxt = i.catatan && i.status !== 'revisi_selesai'
       ? ` · catatan: ${esc(i.catatan)}`
       : '';
@@ -118,8 +117,8 @@
     const batasAuto = i.batas_approval
       ? `<div style="margin-top:3px;font-size:12px;color:#fbbf24">⏱ Auto-approve &amp; jadwalkan otomatis bila tanpa jawaban: <b>${esc(jam(i.batas_approval))} WIB</b> (${esc(sisaJam(i.batas_approval))})</div>`
       : '';
-    const infoTgFallback = (!imgUrl && !(i.media && /^https?:\/\//i.test(i.media)))
-      ? `<div style="margin-top:4px;font-size:12px;color:#93c5fd">📷 Pratinjau visual dikirim di Telegram — silakan cek gambar/video &amp; approve di Telegram (status keputusan otomatis muncul sinkron di Website Kantor ini).</div>`
+    const infoTgFallback = !adaMediaPublik
+      ? `<div style="margin-top:5px;padding:6px 10px;border-left:3px solid #60a5fa;background:rgba(96,165,250,.1);border-radius:4px;font-size:12.5px;color:#bfdbfe">🎬 <b>Tonton video &amp; approve di Telegram</b> (video belum masuk Buffer sehingga tidak di-host di web GitHub; begitu Anda approve di Telegram, status otomatis sinkron di Website Kantor ini dan langsung dijadwalkan tayang).</div>`
       : '';
     const hookTeks = (i.hook || '').trim();
     const deskTeks = (i.teks || '').trim();
