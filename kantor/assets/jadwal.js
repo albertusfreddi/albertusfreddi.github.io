@@ -96,16 +96,30 @@
     return `${(diffH / 24).toFixed(1)} hari lagi`;
   };
 
+  function resolveGambarUrl(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (s.startsWith('/assets/') && !s.includes('..')) return resolveUrl(s);
+    return '';
+  }
+
   function renderBarisJadwal(i, labels, perluAksi) {
+    const imgUrl = resolveGambarUrl(i.gambar);
     const pratinjau = i.media && /^https?:\/\//i.test(i.media)
       ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">pratinjau media</a>`
-      : '';
+      : (imgUrl
+        ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">lihat pratinjau JPG</a>`
+        : '');
     const catatanTxt = i.catatan && i.status !== 'revisi_selesai'
       ? ` · catatan: ${esc(i.catatan)}`
       : '';
     const sisa = sisaJam(i.jadwal);
     const batasAuto = i.batas_approval
       ? `<div style="margin-top:3px;font-size:12px;color:#fbbf24">⏱ Auto-approve &amp; jadwalkan otomatis bila tanpa jawaban: <b>${esc(jam(i.batas_approval))} WIB</b> (${esc(sisaJam(i.batas_approval))})</div>`
+      : '';
+    const infoTgFallback = (!imgUrl && !(i.media && /^https?:\/\//i.test(i.media)))
+      ? `<div style="margin-top:4px;font-size:12px;color:#93c5fd">📷 Pratinjau visual dikirim di Telegram — silakan cek gambar/video &amp; approve di Telegram (status keputusan otomatis muncul sinkron di Website Kantor ini).</div>`
       : '';
     const hookTeks = (i.hook || '').trim();
     const deskTeks = (i.teks || '').trim();
@@ -136,8 +150,11 @@
           <button class="btn btn-sm" style="min-height:38px" data-jdw="revisi" data-no="${esc(i.no)}" type="button">Revisi + Catatan</button>
         </div>`
       : '';
+    const thumbHtml = imgUrl
+      ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer" title="Klik untuk lihat pratinjau JPG penuh"><img src="${esc(imgUrl)}" alt="Pratinjau" style="width:116px;height:68px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.14)" onerror="this.parentElement.outerHTML='<div style=\\'font-size:11.5px;color:#93c5fd;max-width:120px\\'>📷 Cek pratinjau &amp; approve di Telegram</div>'"></a>`
+      : '';
     return `<div class="jdw-row" style="display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap">
-      ${i.gambar && /^https?:\/\//i.test(i.gambar) ? `<img src="${esc(i.gambar)}" alt="" style="width:68px;height:68px;object-fit:cover;border-radius:8px">` : ''}
+      ${thumbHtml}
       <div style="flex:1;min-width:240px">
         <div style="font-size:13px">
           <b>#${esc(i.no)}</b> ·
@@ -147,6 +164,7 @@
         <div style="margin-top:3px;font-weight:600">${esc(i.judul)}${isYt ? ` <span style="font-weight:400;font-size:12px;opacity:.7">(${lenJudul} kar)</span>` : ''}</div>
         <div class="card-sub" style="margin-top:4px">${badgeStatusJadwal(i, labels)}${catatanTxt}${pratinjau}</div>
         ${perluAksi ? batasAuto : ''}
+        ${perluAksi ? infoTgFallback : ''}
         ${hookHtml}
         ${deskHtml}
         ${aksiHtml}
