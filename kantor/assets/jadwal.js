@@ -86,27 +86,65 @@
     return `<span style="color:#60a5fa;font-weight:600">${esc((labels || {})[i.status] || i.status)}</span>`;
   }
 
+  const sisaJam = (iso) => {
+    if (!iso) return '';
+    const diffH = (new Date(iso).getTime() - Date.now()) / 3600e3;
+    if (Number.isNaN(diffH)) return '';
+    if (diffH <= 0) return 'lewat jam tayang';
+    if (diffH < 1) return `${Math.max(1, Math.round(diffH * 60))} mnt lagi`;
+    if (diffH < 24) return `${diffH.toFixed(1)} jam lagi`;
+    return `${(diffH / 24).toFixed(1)} hari lagi`;
+  };
+
   function renderBarisJadwal(i, labels, perluAksi) {
     const pratinjau = i.media && /^https?:\/\//i.test(i.media)
-      ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">pratinjau</a>`
+      ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">pratinjau media</a>`
       : '';
     const catatanTxt = i.catatan && i.status !== 'revisi_selesai'
       ? ` · catatan: ${esc(i.catatan)}`
       : '';
+    const sisa = sisaJam(i.jadwal);
+    const hookTeks = (i.hook || '').trim();
+    const deskTeks = (i.teks || '').trim();
+    const isYt = String(i.platform || '').toLowerCase() === 'youtube' || String(i.lini || '').toLowerCase().includes('youtube');
+    const lenJudul = (i.judul || '').length;
+    const hookHtml = hookTeks
+      ? `<div style="margin-top:6px;padding:6px 10px;border-left:3px solid #22d3ee;background:rgba(34,211,238,.08);border-radius:4px;font-size:13px">
+          <span style="color:#67e8f9;font-weight:600">Hook:</span> ${esc(hookTeks)}
+        </div>`
+      : '';
+    let deskHtml = '';
+    if (deskTeks) {
+      const potong = deskTeks.length > 260 ? deskTeks.slice(0, 260) + '...' : deskTeks;
+      if (deskTeks.length > 260) {
+        deskHtml = `<details style="margin-top:6px;font-size:12.5px;opacity:.92">
+          <summary style="cursor:pointer;color:#cbd5e1"><b>Deskripsi</b> (${deskTeks.length} karakter) — klik untuk cek lengkap</summary>
+          <div style="margin-top:6px;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:6px;white-space:pre-wrap;line-height:1.45">${esc(deskTeks)}</div>
+        </details>`;
+      } else {
+        deskHtml = `<div style="margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.04);border-radius:6px;font-size:12.5px;white-space:pre-wrap;line-height:1.45"><span style="opacity:.75;font-weight:600">Deskripsi:</span> ${esc(potong)}</div>`;
+      }
+    }
     const aksiHtml = perluAksi
       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
           <button class="btn btn-sm btn-emerald" style="min-height:38px" data-jdw="setuju" data-no="${esc(i.no)}" type="button">Terima</button>
           <button class="btn btn-sm btn-rose" style="min-height:38px" data-jdw="tolak" data-no="${esc(i.no)}" type="button">Tolak</button>
-          <input class="input" type="text" data-jdw-catatan="${esc(i.no)}" placeholder="Catatan revisi..." style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px" />
+          <input class="input" type="text" data-jdw-catatan="${esc(i.no)}" placeholder="Catatan revisi (hook/judul/deskripsi)..." style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px" />
           <button class="btn btn-sm" style="min-height:38px" data-jdw="revisi" data-no="${esc(i.no)}" type="button">Revisi + Catatan</button>
         </div>`
       : '';
-    return `<div class="jdw-row" style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap">
-      ${i.gambar && /^https?:\/\//i.test(i.gambar) ? `<img src="${esc(i.gambar)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px">` : ''}
+    return `<div class="jdw-row" style="display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap">
+      ${i.gambar && /^https?:\/\//i.test(i.gambar) ? `<img src="${esc(i.gambar)}" alt="" style="width:68px;height:68px;object-fit:cover;border-radius:8px">` : ''}
       <div style="flex:1;min-width:240px">
-        <div><b>#${esc(i.no)}</b> · ${esc(jam(i.jadwal))} WIB · ${esc(i.lini)} · ${esc(i.akun || '')} ${i.platform ? '(' + esc(i.platform) + ')' : ''}</div>
-        <div style="margin-top:2px">${esc(i.judul)}</div>
+        <div style="font-size:13px">
+          <b>#${esc(i.no)}</b> ·
+          <span style="color:#fde68a;font-weight:600">Jadwal: ${esc(jam(i.jadwal))} WIB</span>${sisa ? ` <span style="opacity:.75">(${esc(sisa)})</span>` : ''} ·
+          ${esc(i.lini)} · ${esc(i.akun || '')} ${i.platform ? '(' + esc(i.platform) + ')' : ''}
+        </div>
+        <div style="margin-top:3px;font-weight:600">${esc(i.judul)}${isYt ? ` <span style="font-weight:400;font-size:12px;opacity:.7">(${lenJudul} kar)</span>` : ''}</div>
         <div class="card-sub" style="margin-top:4px">${badgeStatusJadwal(i, labels)}${catatanTxt}${pratinjau}</div>
+        ${hookHtml}
+        ${deskHtml}
         ${aksiHtml}
       </div>
     </div>`;
