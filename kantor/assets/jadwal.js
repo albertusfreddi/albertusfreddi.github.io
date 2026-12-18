@@ -1,6 +1,6 @@
 // Panel Approval "Jadwal Tayang Menunggu Persetujuan" & "Pusat Laporan & Permintaan Pemilik" (Sinkron Telegram <-> Web).
-// Mendukung lokal (127.0.0.1:8090) DAN publik (albertusfreddi.github.io/kantor via meta cba-api-base),
-// serta fallback otomatis ke /api/strategi/daily + /api/command + /api/strategi/refresh agar langsung aktif tanpa restart server.
+// - Item yang sudah disetujui/diputuskan TIDAK meminta persetujuan ulang (dipindah ke daftar Sudah Diputuskan).
+// - Item hasil revisi yang sudah jadi tampil dengan status: Sudah direvisi sesuai permintaan "xxx" + tombol Terima, Tolak, Revisi + Catatan.
 (() => {
   'use strict';
 
@@ -56,6 +56,62 @@
     return null;
   }
 
+  function badgeStatusJadwal(i, labels) {
+    if (i.status === 'revisi_selesai') {
+      const perm = (i.permintaan_revisi || '').trim();
+      const ket = perm
+        ? `Sudah direvisi sesuai permintaan "${esc(perm)}"`
+        : 'Sudah direvisi sesuai permintaan';
+      const ref = i.revisi_dari ? ` <span style="opacity:.75">(revisi #${esc(i.revisi_dari)})</span>` : '';
+      return `<span style="color:#22d3ee;font-weight:600">${ket}</span>${ref}`;
+    }
+    if (i.status === 'setuju') {
+      const via = i.diputuskan_lewat ? ` lewat ${esc(i.diputuskan_lewat)}` : '';
+      return `<span style="color:#34d399;font-weight:600">Disetujui${via} · siap tayang sesuai jadwal</span>`;
+    }
+    if (i.status === 'terbit') {
+      const link = i.tautan && /^https?:\/\//i.test(i.tautan)
+        ? ` · <a href="${esc(i.tautan)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">lihat posting</a>`
+        : '';
+      return `<span style="color:#34d399;font-weight:600">Sudah tayang</span>${link}`;
+    }
+    if (i.status === 'tolak') return '<span style="color:#fb7185;font-weight:600">Ditolak</span>';
+    if (i.status === 'revisi') return '<span style="color:#fbbf24;font-weight:600">Sedang direvisi</span>';
+    if (i.status === 'diganti') {
+      const oleh = i.diganti_oleh ? ` (diganti jadwal #${esc(i.diganti_oleh)})` : '';
+      return `<span style="color:#94a3b8;font-weight:600">Diganti versi revisi${oleh}</span>`;
+    }
+    if (i.status === 'batal') return '<span style="color:#94a3b8;font-weight:600">Dibatalkan</span>';
+    if (i.status === 'gagal') return '<span style="color:#fb7185;font-weight:600">Gagal tayang</span>';
+    return `<span style="color:#60a5fa;font-weight:600">${esc((labels || {})[i.status] || i.status)}</span>`;
+  }
+
+  function renderBarisJadwal(i, labels, perluAksi) {
+    const pratinjau = i.media && /^https?:\/\//i.test(i.media)
+      ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">pratinjau</a>`
+      : '';
+    const catatanTxt = i.catatan && i.status !== 'revisi_selesai'
+      ? ` · catatan: ${esc(i.catatan)}`
+      : '';
+    const aksiHtml = perluAksi
+      ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+          <button class="btn btn-sm btn-emerald" style="min-height:38px" data-jdw="setuju" data-no="${esc(i.no)}" type="button">Terima</button>
+          <button class="btn btn-sm btn-rose" style="min-height:38px" data-jdw="tolak" data-no="${esc(i.no)}" type="button">Tolak</button>
+          <input class="input" type="text" data-jdw-catatan="${esc(i.no)}" placeholder="Catatan revisi..." style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px" />
+          <button class="btn btn-sm" style="min-height:38px" data-jdw="revisi" data-no="${esc(i.no)}" type="button">Revisi + Catatan</button>
+        </div>`
+      : '';
+    return `<div class="jdw-row" style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap">
+      ${i.gambar && /^https?:\/\//i.test(i.gambar) ? `<img src="${esc(i.gambar)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px">` : ''}
+      <div style="flex:1;min-width:240px">
+        <div><b>#${esc(i.no)}</b> · ${esc(jam(i.jadwal))} WIB · ${esc(i.lini)} · ${esc(i.akun || '')} ${i.platform ? '(' + esc(i.platform) + ')' : ''}</div>
+        <div style="margin-top:2px">${esc(i.judul)}</div>
+        <div class="card-sub" style="margin-top:4px">${badgeStatusJadwal(i, labels)}${catatanTxt}${pratinjau}</div>
+        ${aksiHtml}
+      </div>
+    </div>`;
+  }
+
   function renderJadwal(d) {
     if (!el) return;
     if (!d || !d.ok) {
@@ -68,32 +124,34 @@
       el.innerHTML = '<div class="card-sub">Tidak ada jadwal tayang dalam antrean saat ini.</div>';
       return;
     }
-    el.innerHTML = items.map((i) => {
-      const bisa = ['menunggu', 'setuju'].includes(i.status) && new Date(i.jadwal).getTime() > kini;
-      const pratinjau = i.media && /^https?:\/\//i.test(i.media)
-        ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">pratinjau</a>`
-        : '';
-      const statusBadge = i.status === 'setuju'
-        ? '<span style="color:#34d399;font-weight:600">Disetujui</span>'
-        : i.status === 'tolak'
-          ? '<span style="color:#fb7185;font-weight:600">Ditolak</span>'
-          : i.status === 'revisi'
-            ? '<span style="color:#fbbf24;font-weight:600">Revisi</span>'
-            : '<span style="color:#60a5fa;font-weight:600">' + esc((d.label || {})[i.status] || i.status) + '</span>';
-      return `<div class="jdw-row" style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap">
-        ${i.gambar && /^https?:\/\//i.test(i.gambar) ? `<img src="${esc(i.gambar)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px">` : ''}
-        <div style="flex:1;min-width:220px">
-          <div><b>#${esc(i.no)}</b> · ${esc(jam(i.jadwal))} WIB · ${esc(i.lini)} · ${esc(i.akun || '')} ${i.platform ? '(' + esc(i.platform) + ')' : ''}</div>
-          <div style="margin-top:2px">${esc(i.judul)}</div>
-          <div class="card-sub" style="margin-top:3px">${statusBadge}${i.catatan ? ' · catatan: ' + esc(i.catatan) : ''}${pratinjau}</div>
-        </div>
-        ${bisa ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-sm btn-emerald" style="min-height:40px" data-jdw="setuju" data-no="${esc(i.no)}" type="button">Terima</button>
-          <button class="btn btn-sm btn-rose" style="min-height:40px" data-jdw="tolak" data-no="${esc(i.no)}" type="button">Tolak</button>
-          <button class="btn btn-sm" style="min-height:40px" data-jdw="revisi" data-no="${esc(i.no)}" type="button">Revisi</button>
-        </div>` : ''}
-      </div>`;
-    }).join('');
+    const perlu = items.filter((i) => ['menunggu', 'revisi_selesai'].includes(i.status) && new Date(i.jadwal).getTime() > kini);
+    const selesai = items.filter((i) => !perlu.includes(i));
+    const bagian = [];
+    if (perlu.length) {
+      bagian.push(`<div style="font-weight:600;margin-bottom:6px">Menunggu Persetujuan Anda (${perlu.length})</div>` +
+        perlu.map((i) => renderBarisJadwal(i, d.label, true)).join(''));
+    } else {
+      bagian.push('<div class="card-sub" style="margin-bottom:10px">Semua jadwal tayang aktif sudah Anda putuskan. Tidak ada yang menunggu persetujuan.</div>');
+    }
+    if (selesai.length) {
+      bagian.push(`<details style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Sudah Diputuskan / Selesai (${selesai.length}) — tidak perlu persetujuan ulang</summary>
+        <div style="margin-top:6px">${selesai.map((i) => renderBarisJadwal(i, d.label, false)).join('')}</div>
+      </details>`);
+    }
+    el.innerHTML = bagian.join('');
+  }
+
+  function badgeStatusReq(m) {
+    if (m.status === 'revisi_selesai') {
+      const perm = (m.permintaan_revisi || '').trim();
+      return `<span style="color:#22d3ee;font-weight:600">${perm ? `Sudah direvisi sesuai permintaan "${esc(perm)}"` : 'Sudah direvisi sesuai permintaan'}</span>`;
+    }
+    if (m.status === 'setuju') return `<span style="color:#34d399;font-weight:600">Disetujui</span>${m.catatan ? ' · ' + esc(m.catatan) : ''}`;
+    if (m.status === 'tolak') return `<span style="color:#fb7185;font-weight:600">Ditolak</span>${m.catatan ? ' · ' + esc(m.catatan) : ''}`;
+    if (m.status === 'revisi') return `<span style="color:#fbbf24;font-weight:600">Sedang direvisi</span>${m.catatan ? ' · catatan: ' + esc(m.catatan) : ''}`;
+    if (m.status === 'ditunda') return `<span style="color:#94a3b8;font-weight:600">Ditunda</span>${m.catatan ? ' · ' + esc(m.catatan) : ''}`;
+    return '<span style="color:#60a5fa;font-weight:600">Menunggu keputusan</span>';
   }
 
   function renderNotifikasi(d) {
@@ -104,18 +162,34 @@
     }
     const parts = [];
     const tunggu = d.menunggu || [];
+    const selesaiReq = d.sudah_diputuskan || [];
     if (tunggu.length) {
-      parts.push('<div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:6px">Permintaan &amp; Keputusan Menunggu Pemilik (' + tunggu.length + ')</div>' +
-        tunggu.slice(0, 8).map((m) =>
-          `<div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px"><b>[${esc(m.kode)}]</b> ${esc(m.ringkas)}</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button class="btn btn-sm btn-emerald" data-req="SETUJUI" data-kode="${esc(m.kode)}" type="button">Setujui</button>
-              <button class="btn btn-sm btn-rose" data-req="TOLAK" data-kode="${esc(m.kode)}" type="button">Tolak</button>
-              <button class="btn btn-sm" data-req="CATATAN" data-kode="${esc(m.kode)}" type="button">Catatan</button>
+      parts.push('<div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:6px">Permintaan Menunggu Persetujuan Anda (' + tunggu.length + ')</div>' +
+        tunggu.slice(0, 10).map((m) =>
+          `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px">
+            <div><b>[${esc(m.kode)}]</b> ${esc(m.ringkas)}</div>
+            <div class="card-sub" style="margin-top:4px">${badgeStatusReq(m)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+              <button class="btn btn-sm btn-emerald" style="min-height:36px" data-req="setuju" data-kode="${esc(m.kode)}" type="button">Terima</button>
+              <button class="btn btn-sm btn-rose" style="min-height:36px" data-req="tolak" data-kode="${esc(m.kode)}" type="button">Tolak</button>
+              <input class="input" type="text" data-req-catatan="${esc(m.kode)}" placeholder="Catatan revisi..." style="flex:1;min-width:170px;min-height:36px;padding:6px 10px;font-size:13px" />
+              <button class="btn btn-sm" style="min-height:36px" data-req="revisi" data-kode="${esc(m.kode)}" type="button">Revisi + Catatan</button>
             </div>
           </div>`
         ).join('') + '</div>');
+    } else {
+      parts.push('<div class="card-sub" style="margin-bottom:12px">Tidak ada permintaan baru yang menunggu persetujuan.</div>');
+    }
+    if (selesaiReq.length) {
+      parts.push(`<details style="margin-bottom:14px">
+        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Permintaan Sudah Diputuskan (${selesaiReq.length}) — tidak perlu persetujuan ulang</summary>
+        <div style="margin-top:6px">${selesaiReq.map((m) =>
+          `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px">
+            <div><b>[${esc(m.kode)}]</b> ${esc(m.ringkas)}</div>
+            <div class="card-sub" style="margin-top:3px">${badgeStatusReq(m)}</div>
+          </div>`
+        ).join('')}</div>
+      </details>`);
     }
     const list = d.notifikasi || [];
     if (list.length) {
@@ -130,7 +204,7 @@
             <div style="margin-top:3px;white-space:normal">${teks}</div>
           </div>`;
         }).join('') + '</div>');
-    } else if (!tunggu.length) {
+    } else if (!tunggu.length && !selesaiReq.length) {
       parts.push('<div class="card-sub">Belum ada notifikasi baru tercatat.</div>');
     }
     elNotif.innerHTML = parts.join('');
@@ -165,7 +239,6 @@
     const r = await rawApi('/api/jadwal/putuskan', { no, aksi, catatan });
     if (r.ok && r.data && r.data.ok) return r.data.message || 'Keputusan tersimpan.';
     if (r.status === 404) {
-      // Fallback langsung pada server aktif: masukkan ke antrean dengan ref khusus lalu jalankan hot-reload strategi/refresh
       const cmd = `Keputusan jadwal #${no}: ${aksi}` + (catatan ? ` | CATATAN: ${catatan}` : '');
       const q = await rawApi('/api/command', {
         command: cmd,
@@ -180,15 +253,32 @@
     throw new Error(r.data?.message || `Gagal (HTTP ${r.status})`);
   }
 
+  async function kirimKeputusanPermintaan(kode, aksi, catatan) {
+    const cmd = `[KEPUTUSAN PEMILIK WEB] ${aksi.toUpperCase()} [${kode}]` + (catatan ? ` | CATATAN: ${catatan}` : '');
+    const q = await rawApi('/api/command', {
+      command: cmd,
+      sumber: 'dasbor',
+      ref: `req:putuskan:${kode}:${aksi}`,
+    });
+    if (!q.ok) throw new Error(q.data?.message || 'Gagal mengirim keputusan ke server.');
+    const ex = await rawApi('/api/strategi/refresh', { sumber: 'dasbor' });
+    if (ex.ok && ex.data?.message) return ex.data.message;
+    return `Keputusan ${aksi} untuk [${kode}] tercatat.`;
+  }
+
   el?.addEventListener('click', async (ev) => {
     const b = ev.target.closest('[data-jdw]');
     if (!b) return;
     const aksi = b.dataset.jdw;
     const no = Number(b.dataset.no);
-    let catatan = '';
-    if (aksi === 'revisi') {
-      catatan = (window.prompt(`Catatan revisi untuk jadwal #${no}:`) || '').trim();
-      if (!catatan) return;
+    const inp = el.querySelector(`[data-jdw-catatan="${CSS.escape(String(no))}"]`);
+    let catatan = (inp?.value || '').trim();
+    if (aksi === 'revisi' && !catatan) {
+      catatan = (window.prompt(`Masukkan catatan revisi untuk jadwal #${no}:`) || '').trim();
+      if (!catatan) {
+        inp?.focus();
+        return;
+      }
     } else if (aksi === 'tolak' && !window.confirm(`Tolak jadwal #${no}? Posting akan dihapus dari antrean tayang.`)) {
       return;
     }
@@ -209,27 +299,29 @@
     if (!b) return;
     const aksi = b.dataset.req;
     const kode = b.dataset.kode;
-    let catatan = '';
-    if (aksi === 'CATATAN') {
-      catatan = (window.prompt(`Catatan / arahan untuk [${kode}]:`) || '').trim();
-      if (!catatan) return;
-    } else if (!window.confirm(`${aksi} permintaan [${kode}]?`)) {
+    const inp = elNotif.querySelector(`[data-req-catatan="${CSS.escape(String(kode))}"]`);
+    let catatan = (inp?.value || '').trim();
+    if (aksi === 'revisi' && !catatan) {
+      catatan = (window.prompt(`Masukkan catatan revisi untuk [${kode}]:`) || '').trim();
+      if (!catatan) {
+        inp?.focus();
+        return;
+      }
+    } else if (aksi === 'tolak' && !window.confirm(`Tolak permintaan [${kode}]?`)) {
       return;
     }
     b.disabled = true;
     try {
-      const cmd = `[KEPUTUSAN PEMILIK WEB] ${aksi} ${kode}` + (catatan ? ` — Catatan: ${catatan}` : '');
-      const r = await rawApi('/api/command', { command: cmd, sumber: 'dasbor', ref: kode });
-      window.alert(r.data?.result?.report || r.data?.message || `Keputusan ${aksi} untuk ${kode} tercatat.`);
-    } catch {
-      window.alert('Gagal mengirim keputusan ke server.');
+      const msg = await kirimKeputusanPermintaan(kode, aksi, catatan);
+      window.alert(msg);
+    } catch (e) {
+      window.alert(e.message || 'Gagal mengirim keputusan ke server.');
     } finally {
       b.disabled = false;
       muatSemua(true);
     }
   });
 
-  // Muat segera begitu sesi login tersedia (tidak menunggu 60 detik sesudah login)
   let sudahMuatAwal = false;
   const cekLoginDanMuat = () => {
     if (token()) {
