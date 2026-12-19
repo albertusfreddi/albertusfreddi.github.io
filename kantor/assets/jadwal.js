@@ -104,7 +104,22 @@
     return '';
   }
 
-  function renderBarisJadwal(i, labels, perluAksi) {
+  function kunciGrupMedia(i) {
+    const lini = String(i.lini || '').trim().toLowerCase();
+    const media = String(i.media || '').trim();
+    if (media && /^https?:\/\//i.test(media)) {
+      return `media:${lini}:${media.split('?')[0].toLowerCase()}`;
+    }
+    const judulNorm = String(i.judul || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const tgl = String(i.jadwal || '').slice(0, 10);
+    return `judul:${lini}:${judulNorm}:${tgl}`;
+  }
+
+  function renderGrupJadwal(members, labels, perluAksi) {
+    const urut = [...members].sort((a, b) => new Date(a.jadwal).getTime() - new Date(b.jadwal).getTime());
+    const i = urut[0];
+    const multi = urut.length > 1;
+    const nosCsv = urut.map((x) => x.no).join(',');
     const adaMediaPublik = Boolean(i.media && /^https?:\/\//i.test(i.media));
     const imgUrl = adaMediaPublik ? resolveGambarUrl(i.gambar) : '';
     const pratinjau = adaMediaPublik
@@ -141,26 +156,35 @@
         deskHtml = `<div style="margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.04);border-radius:6px;font-size:12.5px;white-space:pre-wrap;line-height:1.45"><span style="opacity:.75;font-weight:600">Deskripsi:</span> ${esc(potong)}</div>`;
       }
     }
+    const headerJadwal = multi
+      ? `<div style="font-size:13px"><b>1 Media untuk ${urut.length} Sosmed</b> · ${esc(i.lini)}</div>
+         <div style="margin-top:4px;padding:6px 10px;background:rgba(253,230,138,.07);border-left:3px solid #fde68a;border-radius:4px;font-size:12.5px">
+           ${urut.map((m) => `<div>• <b>#${esc(m.no)}</b> · <b>${esc((m.platform || '-').toUpperCase())}</b> (${esc(m.akun || '')}) — <span style="color:#fde68a;font-weight:600">${esc(jam(m.jadwal))} WIB</span> <span style="opacity:.75">(${esc(sisaJam(m.jadwal))})</span></div>`).join('')}
+         </div>`
+      : `<div style="font-size:13px">
+          <b>#${esc(i.no)}</b> ·
+          <span style="color:#fde68a;font-weight:600">Jadwal: ${esc(jam(i.jadwal))} WIB</span>${sisa ? ` <span style="opacity:.75">(${esc(sisa)})</span>` : ''} ·
+          ${esc(i.lini)} · ${esc(i.akun || '')} ${i.platform ? '(' + esc(i.platform) + ')' : ''}
+        </div>`;
+    const lblTerima = multi ? `Terima Semua (${urut.length} kanal)` : 'Terima';
+    const lblTolak = multi ? 'Tolak Semua' : 'Tolak';
+    const lblRevisi = multi ? 'Revisi Semua + Catatan' : 'Revisi + Catatan';
     const aksiHtml = perluAksi
       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-          <button class="btn btn-sm btn-emerald" style="min-height:38px" data-jdw="setuju" data-no="${esc(i.no)}" type="button">Terima</button>
-          <button class="btn btn-sm btn-rose" style="min-height:38px" data-jdw="tolak" data-no="${esc(i.no)}" type="button">Tolak</button>
-          <input class="input" type="text" data-jdw-catatan="${esc(i.no)}" placeholder="Catatan revisi (hook/judul/deskripsi)..." style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px" />
-          <button class="btn btn-sm" style="min-height:38px" data-jdw="revisi" data-no="${esc(i.no)}" type="button">Revisi + Catatan</button>
+          <button class="btn btn-sm btn-emerald" style="min-height:38px" data-jdw="setuju" data-nos="${esc(nosCsv)}" type="button">${lblTerima}</button>
+          <button class="btn btn-sm btn-rose" style="min-height:38px" data-jdw="tolak" data-nos="${esc(nosCsv)}" type="button">${lblTolak}</button>
+          <input class="input" type="text" data-jdw-catatan="${esc(nosCsv)}" placeholder="Catatan revisi (hook/judul/deskripsi)..." style="flex:1;min-width:170px;min-height:38px;padding:6px 10px;font-size:13px" />
+          <button class="btn btn-sm" style="min-height:38px" data-jdw="revisi" data-nos="${esc(nosCsv)}" type="button">${lblRevisi}</button>
         </div>`
       : '';
     const thumbHtml = imgUrl
-      ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer" title="Klik untuk lihat pratinjau JPG penuh"><img src="${esc(imgUrl)}" alt="Pratinjau" style="width:116px;height:68px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.14)" onerror="this.parentElement.outerHTML='<div style=\\'font-size:11.5px;color:#93c5fd;max-width:120px\\'>📷 Cek pratinjau &amp; approve di Telegram</div>'"></a>`
+      ? `<a href="${esc(imgUrl)}" target="_blank" rel="noopener noreferrer" title="Klik untuk lihat pratinjau penuh"><img src="${esc(imgUrl)}" alt="Pratinjau" style="width:116px;height:68px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.14)" onerror="this.parentElement.outerHTML='<div style=\\'font-size:11.5px;color:#93c5fd;max-width:120px\\'>🎬 Cek video &amp; approve di Telegram</div>'"></a>`
       : '';
     return `<div class="jdw-row" style="display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap">
       ${thumbHtml}
       <div style="flex:1;min-width:240px">
-        <div style="font-size:13px">
-          <b>#${esc(i.no)}</b> ·
-          <span style="color:#fde68a;font-weight:600">Jadwal: ${esc(jam(i.jadwal))} WIB</span>${sisa ? ` <span style="opacity:.75">(${esc(sisa)})</span>` : ''} ·
-          ${esc(i.lini)} · ${esc(i.akun || '')} ${i.platform ? '(' + esc(i.platform) + ')' : ''}
-        </div>
-        <div style="margin-top:3px;font-weight:600">${esc(i.judul)}${isYt ? ` <span style="font-weight:400;font-size:12px;opacity:.7">(${lenJudul} kar)</span>` : ''}</div>
+        ${headerJadwal}
+        <div style="margin-top:4px;font-weight:600">${esc(i.judul)}${isYt ? ` <span style="font-weight:400;font-size:12px;opacity:.7">(${lenJudul} kar)</span>` : ''}</div>
         <div class="card-sub" style="margin-top:4px">${badgeStatusJadwal(i, labels)}${catatanTxt}${pratinjau}</div>
         ${perluAksi ? batasAuto : ''}
         ${perluAksi ? infoTgFallback : ''}
@@ -185,17 +209,29 @@
     }
     const perlu = items.filter((i) => ['menunggu', 'revisi_selesai'].includes(i.status) && new Date(i.jadwal).getTime() > kini);
     const selesai = items.filter((i) => !perlu.includes(i));
+    const grupPerlu = new Map();
+    for (const it of perlu) {
+      const k = kunciGrupMedia(it);
+      if (!grupPerlu.has(k)) grupPerlu.set(k, []);
+      grupPerlu.get(k).push(it);
+    }
+    const grupSelesai = new Map();
+    for (const it of selesai) {
+      const k = `${it.status}:${kunciGrupMedia(it)}`;
+      if (!grupSelesai.has(k)) grupSelesai.set(k, []);
+      grupSelesai.get(k).push(it);
+    }
     const bagian = [];
-    if (perlu.length) {
-      bagian.push(`<div style="font-weight:600;margin-bottom:6px">Menunggu Persetujuan Anda (${perlu.length})</div>` +
-        perlu.map((i) => renderBarisJadwal(i, d.label, true)).join(''));
+    if (grupPerlu.size) {
+      bagian.push(`<div style="font-weight:600;margin-bottom:6px">Menunggu Persetujuan Anda (${grupPerlu.size} media · ${perlu.length} jadwal kanal)</div>` +
+        [...grupPerlu.values()].map((grp) => renderGrupJadwal(grp, d.label, true)).join(''));
     } else {
       bagian.push('<div class="card-sub" style="margin-bottom:10px">Semua jadwal tayang aktif sudah Anda putuskan. Tidak ada yang menunggu persetujuan.</div>');
     }
-    if (selesai.length) {
+    if (grupSelesai.size) {
       bagian.push(`<details style="margin-top:12px">
-        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Sudah Diputuskan / Selesai (${selesai.length}) — tidak perlu persetujuan ulang</summary>
-        <div style="margin-top:6px">${selesai.map((i) => renderBarisJadwal(i, d.label, false)).join('')}</div>
+        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Sudah Diputuskan / Selesai (${grupSelesai.size} media · ${selesai.length} jadwal) — tidak perlu persetujuan ulang</summary>
+        <div style="margin-top:6px">${[...grupSelesai.values()].map((grp) => renderGrupJadwal(grp, d.label, false)).join('')}</div>
       </details>`);
     }
     el.innerHTML = bagian.join('');
@@ -294,20 +330,21 @@
     renderNotifikasi(ntf);
   }
 
-  async function kirimKeputusanJadwal(no, aksi, catatan) {
-    const r = await rawApi('/api/jadwal/putuskan', { no, aksi, catatan });
+  async function kirimKeputusanJadwal(nosCsv, aksi, catatan) {
+    const nos = String(nosCsv).split(',').map((x) => Number(x)).filter((n) => n > 0);
+    const r = await rawApi('/api/jadwal/putuskan', { no: nos[0], nos, aksi, catatan });
     if (r.ok && r.data && r.data.ok) return r.data.message || 'Keputusan tersimpan.';
     if (r.status === 404) {
-      const cmd = `Keputusan jadwal #${no}: ${aksi}` + (catatan ? ` | CATATAN: ${catatan}` : '');
+      const cmd = `Keputusan jadwal #${nosCsv}: ${aksi}` + (catatan ? ` | CATATAN: ${catatan}` : '');
       const q = await rawApi('/api/command', {
         command: cmd,
         sumber: 'dasbor',
-        ref: `jadwal:putuskan:${no}:${aksi}`,
+        ref: `jadwal:putuskan:${nosCsv}:${aksi}`,
       });
       if (!q.ok) throw new Error(q.data?.message || 'Gagal mengirim keputusan ke server.');
       const ex = await rawApi('/api/strategi/refresh', { sumber: 'dasbor' });
       if (ex.ok && ex.data?.message) return ex.data.message;
-      return `Keputusan ${aksi} untuk jadwal #${no} berhasil dijalankan.`;
+      return `Keputusan ${aksi} untuk jadwal #${nosCsv} berhasil dijalankan.`;
     }
     throw new Error(r.data?.message || `Gagal (HTTP ${r.status})`);
   }
@@ -329,21 +366,22 @@
     const b = ev.target.closest('[data-jdw]');
     if (!b) return;
     const aksi = b.dataset.jdw;
-    const no = Number(b.dataset.no);
-    const inp = el.querySelector(`[data-jdw-catatan="${CSS.escape(String(no))}"]`);
+    const nosCsv = b.dataset.nos || b.dataset.no || '';
+    if (!nosCsv) return;
+    const inp = el.querySelector(`[data-jdw-catatan="${CSS.escape(String(nosCsv))}"]`);
     let catatan = (inp?.value || '').trim();
     if (aksi === 'revisi' && !catatan) {
-      catatan = (window.prompt(`Masukkan catatan revisi untuk jadwal #${no}:`) || '').trim();
+      catatan = (window.prompt(`Masukkan catatan revisi untuk jadwal #${nosCsv}:`) || '').trim();
       if (!catatan) {
         inp?.focus();
         return;
       }
-    } else if (aksi === 'tolak' && !window.confirm(`Tolak jadwal #${no}? Posting akan dihapus dari antrean tayang.`)) {
+    } else if (aksi === 'tolak' && !window.confirm(`Tolak jadwal #${nosCsv}? Semua posting kanal pada media ini akan dihapus dari antrean tayang.`)) {
       return;
     }
     b.disabled = true;
     try {
-      const msg = await kirimKeputusanJadwal(no, aksi, catatan);
+      const msg = await kirimKeputusanJadwal(nosCsv, aksi, catatan);
       window.alert(msg);
     } catch (e) {
       window.alert(e.message || 'Gagal menghubungi server dasbor.');
