@@ -1844,8 +1844,21 @@ tailwind.config = {
   var copyBox    = document.getElementById('briefCopyBox');
   var failNote   = document.getElementById('briefFailNote');
   var emailBtn   = document.getElementById('emailBrief');
-  var MAILTO_BODY_MAX = 1800;
+  var MAILTO_BODY_MAX = 1400;
+  var MAILTO_HREF_MAX = 1990;
+  var MAILTO_NOTE = '\n(brief truncated, full text is on the page)';
   var sending    = false;
+
+  /* Cut at the last space or line break before the limit, so a word is never
+     split. A half emoji (lone surrogate) would make encodeURIComponent throw. */
+  function cutAtSpace(s, max) {
+    var c = s.slice(0, max);
+    var sp = Math.max(c.lastIndexOf(' '), c.lastIndexOf('\n'));
+    if (sp > max * 0.8) c = c.slice(0, sp);
+    var last = c.charCodeAt(c.length - 1);
+    if (last >= 0xD800 && last <= 0xDBFF) c = c.slice(0, -1);
+    return c.replace(/\s+$/, '');
+  }
 
   if (privacyP && BRIEF_ENDPOINT) privacyP.hidden = false;
 
@@ -1913,13 +1926,18 @@ tailwind.config = {
         (val('f-message') || '(no additional message)');
 
       if (emailBtn) {
-        var mailBody = briefTxt.textContent;
-        if (mailBody.length > MAILTO_BODY_MAX) {
-          mailBody = mailBody.slice(0, MAILTO_BODY_MAX) + '\n(brief truncated, full text is on the page)';
+        var mailBase = 'mailto:albertus.freddi@gmail.com?subject=' +
+          encodeURIComponent('Collaboration brief: ' + name) + '&body=';
+        var fullBody = briefTxt.textContent;
+        var mailBody = fullBody;
+        if (fullBody.length > MAILTO_BODY_MAX) {
+          var lim = MAILTO_BODY_MAX;
+          do {
+            mailBody = cutAtSpace(fullBody, lim) + MAILTO_NOTE;
+            lim -= 50;
+          } while (lim > 200 && (mailBase + encodeURIComponent(mailBody)).length > MAILTO_HREF_MAX);
         }
-        emailBtn.href = 'mailto:albertus.freddi@gmail.com?subject=' +
-          encodeURIComponent('Collaboration brief: ' + name) +
-          '&body=' + encodeURIComponent(mailBody);
+        emailBtn.href = mailBase + encodeURIComponent(mailBody);
       }
 
       if (!BRIEF_ENDPOINT) { showDone(false); return; }
