@@ -1579,6 +1579,7 @@ tailwind.config = {
            style="background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"></pre>
       <div class="mt-5 flex flex-wrap gap-2.5">
         <button class="btn-red" type="button" id="copyBrief">Copy brief <span class="arrow">&#9113;</span></button>
+        <a class="btn-red" id="emailBrief" href="mailto:albertus.freddi@gmail.com" style="min-height: 44px">Send by email <span class="arrow">&rarr;</span></a>
         <button class="btn-ghost" type="button" id="editBrief">Edit it again</button>
       </div>
       <p id="copyNote" class="mt-3 text-[12.5px] text-white/45" hidden></p>
@@ -1842,6 +1843,8 @@ tailwind.config = {
   var sentBox    = document.getElementById('briefSentBox');
   var copyBox    = document.getElementById('briefCopyBox');
   var failNote   = document.getElementById('briefFailNote');
+  var emailBtn   = document.getElementById('emailBrief');
+  var MAILTO_BODY_MAX = 1800;
   var sending    = false;
 
   if (privacyP && BRIEF_ENDPOINT) privacyP.hidden = false;
@@ -1857,6 +1860,7 @@ tailwind.config = {
     if (sentBox) sentBox.hidden = !sent;
     if (copyBox) copyBox.hidden = sent;
     if (failNote) failNote.hidden = !(BRIEF_ENDPOINT && !sent);
+    if (emailBtn) emailBtn.hidden = sent;
     setSending(false);
     form.hidden = true;
     done.hidden = false;
@@ -1907,6 +1911,16 @@ tailwind.config = {
         'Timeline:  ' + timeline + '\n' +
         'Objective: ' + (val('f-objective') || '-') + '\n\n' +
         (val('f-message') || '(no additional message)');
+
+      if (emailBtn) {
+        var mailBody = briefTxt.textContent;
+        if (mailBody.length > MAILTO_BODY_MAX) {
+          mailBody = mailBody.slice(0, MAILTO_BODY_MAX) + '\n(brief truncated, full text is on the page)';
+        }
+        emailBtn.href = 'mailto:albertus.freddi@gmail.com?subject=' +
+          encodeURIComponent('Collaboration brief: ' + name) +
+          '&body=' + encodeURIComponent(mailBody);
+      }
 
       if (!BRIEF_ENDPOINT) { showDone(false); return; }
 
