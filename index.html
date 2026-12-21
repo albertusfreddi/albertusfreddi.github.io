@@ -1930,12 +1930,19 @@ tailwind.config = {
           encodeURIComponent('Collaboration brief: ' + name) + '&body=';
         var fullBody = briefTxt.textContent;
         var mailBody = fullBody;
-        if (fullBody.length > MAILTO_BODY_MAX) {
-          var lim = MAILTO_BODY_MAX;
+        var hrefTooLong = function (b) {
+          return (mailBase + encodeURIComponent(b)).length > MAILTO_HREF_MAX;
+        };
+        /* Always check the encoded length: one CJK letter becomes 9 encoded
+           letters, so a short brief can still be too long for a mailto link. */
+        if (fullBody.length > MAILTO_BODY_MAX || hrefTooLong(fullBody)) {
+          var lim = Math.min(fullBody.length, MAILTO_BODY_MAX);
           do {
             mailBody = cutAtSpace(fullBody, lim) + MAILTO_NOTE;
-            lim -= 50;
-          } while (lim > 200 && (mailBase + encodeURIComponent(mailBody)).length > MAILTO_HREF_MAX);
+            lim = Math.floor(lim * 0.85);
+          } while (lim > 0 && hrefTooLong(mailBody));
+          if (hrefTooLong(mailBody)) mailBody = MAILTO_NOTE.replace(/^\n/, '');
+          if (hrefTooLong(mailBody)) mailBody = '';
         }
         emailBtn.href = mailBase + encodeURIComponent(mailBody);
       }
