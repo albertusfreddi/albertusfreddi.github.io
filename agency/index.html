@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="index,follow">
 <meta name="description" content="A simulated digital marketing agency floor: 27 roles briefing, drafting, shipping and reporting in real time. Built by Albertus Freddi.">
-<title>Agency Office</title>
+<title>Agency Office Demo: 27 AI Roles at Work | Albertus Freddi</title>
+<link rel="canonical" href="https://albertusfreddi.github.io/agency/">
 <meta name="theme-color" content="#2a2420">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='%232a2420'/><text x='32' y='43' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-size='28' font-weight='800' fill='%23fff4cf'>AF</text></svg>">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -266,9 +267,21 @@ pre.notu{white-space:pre-wrap;font:12px/1.5 var(--f-mono);background:var(--paper
   #detail{top:auto;height:72vh;width:100%;left:0}
 }
 @media (max-width:520px){.kanban{grid-template-columns:1fr}.stat{grid-template-columns:repeat(2,1fr)}.tabs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
+/* demo publik: muat 428px (iPhone 13 Pro Max) dan target sentuh >= 44px, audit [TNG-01] 21 Des 2026 */
+@media (max-width:520px){
+  .tb{height:auto;min-height:44px;flex-wrap:wrap;row-gap:4px;padding:4px 8px}
+  .tb .kanan{flex-wrap:wrap;justify-content:flex-end;max-width:100%;min-width:0}
+  .tb button,.tb .kanan>*{min-width:44px;min-height:44px}
+  .strip{max-width:calc(100vw - 16px);min-width:0;box-sizing:border-box}
+  .ac{flex:0 0 min(220px,calc(100vw - 64px));width:min(220px,calc(100vw - 64px))}
+  .tabs button{height:44px}
+  #fsMin,#fsPlus,#fsVal,#qFile,#qMic,#qKirim,.pb.bic,#v2d,#v3d,#vrs,#memBadge,#btnAuto{min-width:44px;min-height:44px}
+  .sr-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
 </style>
 </head>
 <body>
+<h1 class="sr-h1">Agency Office Demo: a simulated digital marketing agency with 27 AI roles</h1>
 <div id="login" hidden></div>
 
 <div id="app" hidden>
