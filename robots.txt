@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /kantor/
 
 Sitemap: https://albertusfreddi.github.io/sitemap.xml
