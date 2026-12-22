@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar | Albertus Freddi</title>
-<meta name="description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.">
+<title>Agen AI Support RAG untuk Bahasa Gaul Indonesia</title>
+<meta name="description" content="Cara membangun agen AI layanan pelanggan untuk e-commerce Indonesia dengan normalisasi bahasa gaul, retrieval hibrida, dan guardrail produksi.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html">
-<meta property="og:title" content="Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar">
-<meta property="og:description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.">
+<meta property="og:title" content="Agen AI Support RAG untuk Bahasa Gaul Indonesia">
+<meta property="og:description" content="Cara membangun agen AI layanan pelanggan untuk e-commerce Indonesia dengan normalisasi bahasa gaul, retrieval hibrida, dan guardrail produksi.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-10-22T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar">
+<meta property="og:image:alt" content="Agen AI Support RAG untuk Bahasa Gaul Indonesia">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar">
-<meta name="twitter:description" content="Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.">
+<meta name="twitter:title" content="Agen AI Support RAG untuk Bahasa Gaul Indonesia">
+<meta name="twitter:description" content="Cara membangun agen AI layanan pelanggan untuk e-commerce Indonesia dengan normalisasi bahasa gaul, retrieval hibrida, dan guardrail produksi.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/ai-agents-customer-support-rag-indonesian-slang.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar","description":"Implementasi nyata agen AI support untuk e-commerce Indonesia: normalisasi bahasa gaul, retrieval hybrid, guardrail, dan arsitektur produksi untuk volume query harian yang tinggi.","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Agen AI Support RAG untuk Bahasa Gaul Indonesia","description":"Cara membangun agen AI layanan pelanggan untuk e-commerce Indonesia dengan normalisasi bahasa gaul, retrieval hibrida, dan guardrail produksi.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-10-22T09:00:00+07:00","dateModified":"2026-10-22T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/ai-agents-customer-support-rag-indonesian-slang.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Membangun Agen AI RAG Produksi yang Menangani Bahasa Gaul Indonesia dalam Skala Besar</h1>
+<h1>Agen AI Support RAG untuk Bahasa Gaul Indonesia</h1>
 <div class="meta">
 <span>12 menit</span>
 <span>•</span>

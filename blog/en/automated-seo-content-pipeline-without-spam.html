@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>How to Build a High-Authority SEO Content Engine Without Triggering Google Spam Filters | Albertus Freddi</title>
-<meta name="description" content="A production content pipeline that publishes 10 deeply-researched technical articles per month without triggering Google spam filters: topical authority, E-E-A-T signals, programmatic guardrails, and real indexing metrics.">
+<title>Building an SEO Content Engine Without Spam Filters</title>
+<meta name="description" content="Designing an automated technical content pipeline using topical authority clusters, E-E-A-T checks, and programmatic quality guardrails.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html">
-<meta property="og:title" content="How to Build a High-Authority SEO Content Engine Without Triggering Google Spam Filters">
-<meta property="og:description" content="A production content pipeline that publishes 10 deeply-researched technical articles per month without triggering Google spam filters: topical authority, E-E-A-T signals, programmatic guardrails, and real indexing metrics.">
+<meta property="og:title" content="Building an SEO Content Engine Without Spam Filters">
+<meta property="og:description" content="Designing an automated technical content pipeline using topical authority clusters, E-E-A-T checks, and programmatic quality guardrails.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-10-02T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="How to Build a High-Authority SEO Content Engine Without Triggering Google Spam Filters">
+<meta property="og:image:alt" content="Building an SEO Content Engine Without Spam Filters">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How to Build a High-Authority SEO Content Engine Without Triggering Google Spam Filters">
-<meta name="twitter:description" content="A production content pipeline that publishes 10 deeply-researched technical articles per month without triggering Google spam filters: topical authority, E-E-A-T signals, programmatic guardrails, and real indexing metrics.">
+<meta name="twitter:title" content="Building an SEO Content Engine Without Spam Filters">
+<meta name="twitter:description" content="Designing an automated technical content pipeline using topical authority clusters, E-E-A-T checks, and programmatic quality guardrails.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/automated-seo-content-pipeline-without-spam.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"How to Build a High-Authority SEO Content Engine Without Triggering Google Spam Filters","description":"A production content pipeline that publishes 10 deeply-researched technical articles per month without triggering Google spam filters: topical authority, E-E-A-T signals, programmatic guardrails, and real indexing metrics.","datePublished":"2026-10-02T09:00:00+07:00","dateModified":"2026-10-02T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Building an SEO Content Engine Without Spam Filters","description":"Designing an automated technical content pipeline using topical authority clusters, E-E-A-T checks, and programmatic quality guardrails.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-10-02T09:00:00+07:00","dateModified":"2026-10-02T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/automated-seo-content-pipeline-without-spam.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>How to Build a High-Authority SEO Content Engine Without Triggering Google Spam Filters</h1>
+<h1>Building an SEO Content Engine Without Spam Filters</h1>
 <div class="meta">
 <span>14 min read</span>
 <span>•</span>

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>WhatsApp Order Automation for Indonesian SMEs: Stopping Lead Loss Without Extra Admin | Albertus Freddi</title>
-<meta name="description" content="How Indonesian SMEs automate WhatsApp product catalogs, order intake, QRIS payment confirmation, and daily profit recaps without hiring extra customer service staff.">
+<title>Chat Order Automation for Indonesian SMEs | Albertus Freddi</title>
+<meta name="description" content="How Indonesian SMEs automate chat product catalogs, order intake, payment confirmation, and daily profit recaps without extra admin staff.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html">
-<meta property="og:title" content="WhatsApp Order Automation for Indonesian SMEs: Stopping Lead Loss Without Extra Admin">
-<meta property="og:description" content="How Indonesian SMEs automate WhatsApp product catalogs, order intake, QRIS payment confirmation, and daily profit recaps without hiring extra customer service staff.">
+<meta property="og:title" content="Chat Order Automation for Indonesian SMEs">
+<meta property="og:description" content="How Indonesian SMEs automate chat product catalogs, order intake, payment confirmation, and daily profit recaps without extra admin staff.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-12-05T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="WhatsApp Order Automation for Indonesian SMEs: Stopping Lead Loss Without Extra Admin">
+<meta property="og:image:alt" content="Chat Order Automation for Indonesian SMEs">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="WhatsApp Order Automation for Indonesian SMEs: Stopping Lead Loss Without Extra Admin">
-<meta name="twitter:description" content="How Indonesian SMEs automate WhatsApp product catalogs, order intake, QRIS payment confirmation, and daily profit recaps without hiring extra customer service staff.">
+<meta name="twitter:title" content="Chat Order Automation for Indonesian SMEs">
+<meta name="twitter:description" content="How Indonesian SMEs automate chat product catalogs, order intake, payment confirmation, and daily profit recaps without extra admin staff.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/whatsapp-umkm-order-automation-indonesia.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"WhatsApp Order Automation for Indonesian SMEs: Stopping Lead Loss Without Extra Admin","description":"How Indonesian SMEs automate WhatsApp product catalogs, order intake, QRIS payment confirmation, and daily profit recaps without hiring extra customer service staff.","datePublished":"2026-12-05T09:00:00+07:00","dateModified":"2026-12-05T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does WhatsApp order automation risk getting my business number banned?","acceptedAnswer":{"@type":"Answer","text":"Not when built on the official WhatsApp Business Cloud API with approved templates and opt-in customer replies. Unofficial Web automation scripts carry high ban risk and should be avoided for primary business numbers."}},{"@type":"Question","name":"Can small businesses start without a monthly SaaS subscription?","acceptedAnswer":{"@type":"Answer","text":"Yes. Micro-businesses can start with Profit Pocket (one-time offline app) for structured invoices, stock, and profit tracking, and upgrade to custom Cloud API automation when daily chat volume exceeds manual capacity."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Chat Order Automation for Indonesian SMEs","description":"How Indonesian SMEs automate chat product catalogs, order intake, payment confirmation, and daily profit recaps without extra admin staff.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-12-05T09:00:00+07:00","dateModified":"2026-12-05T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/whatsapp-umkm-order-automation-indonesia.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does WhatsApp order automation risk getting my business number banned?","acceptedAnswer":{"@type":"Answer","text":"Not when built on the official WhatsApp Business Cloud API with approved templates and opt-in customer replies. Unofficial Web automation scripts carry high ban risk and should be avoided for primary business numbers."}},{"@type":"Question","name":"Can small businesses start without a monthly SaaS subscription?","acceptedAnswer":{"@type":"Answer","text":"Yes. Micro-businesses can start with Profit Pocket (one-time offline app) for structured invoices, stock, and profit tracking, and upgrade to custom Cloud API automation when daily chat volume exceeds manual capacity."}}]}]}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>WhatsApp Order Automation for Indonesian SMEs: Stopping Lead Loss Without Extra Admin</h1>
+<h1>Chat Order Automation for Indonesian SMEs</h1>
 <div class="meta">
 <span>8 min read</span>
 <span>•</span>

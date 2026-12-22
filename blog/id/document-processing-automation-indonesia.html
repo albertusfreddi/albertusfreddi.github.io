@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Otomasi Pemrosesan Dokumen Enterprise Indonesia: Arsitektur OCR, Benchmark, dan Kepatuhan UU PDP | Albertus Freddi</title>
-<meta name="description" content="Panduan arsitektur rekayasa lengkap otomasi ekstraksi dokumen logistik dan distribusi Indonesia: restorasi citra OpenCV, OCR hibrida lokal dengan vision model terkuantisasi, sanitasi PII sesuai UU PDP No. 27/2022, dan rekonsiliasi ERP.">
+<title>Otomasi OCR Dokumen Enterprise & Kepatuhan UU PDP</title>
+<meta name="description" content="Arsitektur ekstraksi dokumen logistik Indonesia: restorasi citra OpenCV, OCR lokal hibrida, sanitasi PII UU PDP, dan rekonsiliasi ERP.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/document-processing-automation-indonesia.html">
-<meta property="og:title" content="Otomasi Pemrosesan Dokumen Enterprise Indonesia: Arsitektur OCR, Benchmark, dan Kepatuhan UU PDP">
-<meta property="og:description" content="Panduan arsitektur rekayasa lengkap otomasi ekstraksi dokumen logistik dan distribusi Indonesia: restorasi citra OpenCV, OCR hibrida lokal dengan vision model terkuantisasi, sanitasi PII sesuai UU PDP No. 27/2022, dan rekonsiliasi ERP.">
+<meta property="og:title" content="Otomasi OCR Dokumen Enterprise & Kepatuhan UU PDP">
+<meta property="og:description" content="Arsitektur ekstraksi dokumen logistik Indonesia: restorasi citra OpenCV, OCR lokal hibrida, sanitasi PII UU PDP, dan rekonsiliasi ERP.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/document-processing-automation-indonesia.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-10-24T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Otomasi Pemrosesan Dokumen Enterprise Indonesia: Arsitektur OCR, Benchmark, dan Kepatuhan UU PDP">
+<meta property="og:image:alt" content="Otomasi OCR Dokumen Enterprise & Kepatuhan UU PDP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Otomasi Pemrosesan Dokumen Enterprise Indonesia: Arsitektur OCR, Benchmark, dan Kepatuhan UU PDP">
-<meta name="twitter:description" content="Panduan arsitektur rekayasa lengkap otomasi ekstraksi dokumen logistik dan distribusi Indonesia: restorasi citra OpenCV, OCR hibrida lokal dengan vision model terkuantisasi, sanitasi PII sesuai UU PDP No. 27/2022, dan rekonsiliasi ERP.">
+<meta name="twitter:title" content="Otomasi OCR Dokumen Enterprise & Kepatuhan UU PDP">
+<meta name="twitter:description" content="Arsitektur ekstraksi dokumen logistik Indonesia: restorasi citra OpenCV, OCR lokal hibrida, sanitasi PII UU PDP, dan rekonsiliasi ERP.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/document-processing-automation-indonesia.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/document-processing-automation-indonesia.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/document-processing-automation-indonesia.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Otomasi Pemrosesan Dokumen Enterprise Indonesia: Arsitektur OCR, Benchmark, dan Kepatuhan UU PDP","description":"Panduan arsitektur rekayasa lengkap otomasi ekstraksi dokumen logistik dan distribusi Indonesia: restorasi citra OpenCV, OCR hibrida lokal dengan vision model terkuantisasi, sanitasi PII sesuai UU PDP No. 27/2022, dan rekonsiliasi ERP.","datePublished":"2026-10-24T09:00:00+07:00","dateModified":"2026-10-24T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/document-processing-automation-indonesia.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mengapa tidak menggunakan cloud OCR komersial seperti Google Document AI atau AWS Textract secara langsung?","acceptedAnswer":{"@type":"Answer","text":"Ada dua alasan utama mengapa API cloud murni dihindari untuk dokumen enterprise bervolume tinggi di Indonesia. Pertama adalah kepatuhan terhadap UU Pelindungan Data Pribadi (UU PDP No. 27/2022): mengirim dokumen yang memuat NIK karyawan, data medis, atau Faktur Pajak DJP ke server multi-tenant luar negeri berisiko melanggar kedaulatan data dan sanksi denda regulasi. Kedua adalah efisiensi biaya dan akurasi pada dokumen lokal: API cloud berbiaya $1.50 hingga $4.00 per 1.000 halaman, dan sering gagal membaca kertas tembusan karbon rangkap tiga (carbon copy) atau cetakan dot-matrix beresolusi rendah."}},{"@type":"Question","name":"Bagaimana sistem menangani foto dokumen buram dari sopir truk di lapangan?","acceptedAnswer":{"@type":"Answer","text":"Sistem menerapkan pipeline pra-pemrosesan citra tiga tahap dengan OpenCV sebelum masuk ke mesin OCR. Tahap pertama mendeteksi kontur batas kertas dan melakukan four-point perspective transform untuk meluruskan dokumen yang miring. Tahap kedua menerapkan CLAHE (Contrast Limited Adaptive Histogram Equalization) dan binarisasi adaptif Otsu guna memisahkan tinta karbon tipis dari latar belakang kertas berwarna. Jika skor variansi Laplacian di bawah 120 (indikator foto buram/goyang), bot WhatsApp seketika mengirim notifikasi balasan otomatis kepada pengemudi untuk mengambil foto ulang."}},{"@type":"Question","name":"Berapa spesifikasi server lokal yang dibutuhkan untuk menjalankan pipeline inferensi ini?","acceptedAnswer":{"@type":"Answer","text":"Satu unit server on-premise atau server bare-metal lokal dengan dua kartu grafis NVIDIA RTX 4090 (24GB VRAM per unit) atau satu unit NVIDIA L40S mampu memproses puluhan ribu dokumen per bulan secara stabil, tergantung kompleksitas halaman. Tahap deteksi teks (PaddleOCR/DocTr) berjalan dalam 220ms, sedangkan tahap ekstraksi JSON terstruktur menggunakan vision-language model 4-bit (seperti Qwen2-VL 7B) membutuhkan waktu 1.8 hingga 2.4 detik per halaman dengan konsumsi VRAM di bawah 14GB."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Otomasi OCR Dokumen Enterprise & Kepatuhan UU PDP","description":"Arsitektur ekstraksi dokumen logistik Indonesia: restorasi citra OpenCV, OCR lokal hibrida, sanitasi PII UU PDP, dan rekonsiliasi ERP.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-10-24T09:00:00+07:00","dateModified":"2026-10-24T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/document-processing-automation-indonesia.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mengapa tidak menggunakan cloud OCR komersial seperti Google Document AI atau AWS Textract secara langsung?","acceptedAnswer":{"@type":"Answer","text":"Ada dua alasan utama mengapa API cloud murni dihindari untuk dokumen enterprise bervolume tinggi di Indonesia. Pertama adalah kepatuhan terhadap UU Pelindungan Data Pribadi (UU PDP No. 27/2022): mengirim dokumen yang memuat NIK karyawan, data medis, atau Faktur Pajak DJP ke server multi-tenant luar negeri berisiko melanggar kedaulatan data dan sanksi denda regulasi. Kedua adalah efisiensi biaya dan akurasi pada dokumen lokal: API cloud berbiaya $1.50 hingga $4.00 per 1.000 halaman, dan sering gagal membaca kertas tembusan karbon rangkap tiga (carbon copy) atau cetakan dot-matrix beresolusi rendah."}},{"@type":"Question","name":"Bagaimana sistem menangani foto dokumen buram dari sopir truk di lapangan?","acceptedAnswer":{"@type":"Answer","text":"Sistem menerapkan pipeline pra-pemrosesan citra tiga tahap dengan OpenCV sebelum masuk ke mesin OCR. Tahap pertama mendeteksi kontur batas kertas dan melakukan four-point perspective transform untuk meluruskan dokumen yang miring. Tahap kedua menerapkan CLAHE (Contrast Limited Adaptive Histogram Equalization) dan binarisasi adaptif Otsu guna memisahkan tinta karbon tipis dari latar belakang kertas berwarna. Jika skor variansi Laplacian di bawah 120 (indikator foto buram/goyang), bot WhatsApp seketika mengirim notifikasi balasan otomatis kepada pengemudi untuk mengambil foto ulang."}},{"@type":"Question","name":"Berapa spesifikasi server lokal yang dibutuhkan untuk menjalankan pipeline inferensi ini?","acceptedAnswer":{"@type":"Answer","text":"Satu unit server on-premise atau server bare-metal lokal dengan dua kartu grafis NVIDIA RTX 4090 (24GB VRAM per unit) atau satu unit NVIDIA L40S mampu memproses puluhan ribu dokumen per bulan secara stabil, tergantung kompleksitas halaman. Tahap deteksi teks (PaddleOCR/DocTr) berjalan dalam 220ms, sedangkan tahap ekstraksi JSON terstruktur menggunakan vision-language model 4-bit (seperti Qwen2-VL 7B) membutuhkan waktu 1.8 hingga 2.4 detik per halaman dengan konsumsi VRAM di bawah 14GB."}}]}]}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Otomasi Pemrosesan Dokumen Enterprise Indonesia: Arsitektur OCR, Benchmark, dan Kepatuhan UU PDP</h1>
+<h1>Otomasi OCR Dokumen Enterprise & Kepatuhan UU PDP</h1>
 <div class="meta">
 <span>16 menit baca</span>
 <span>•</span>

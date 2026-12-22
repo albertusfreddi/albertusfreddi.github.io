@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Membangun Pipeline Ingest Pesanan WhatsApp yang Tahan Banting dengan Python dan Webhook | Albertus Freddi</title>
-<meta name="description" content="Arsitektur produksi memproses 12.000 pesanan grosir harian dari WhatsApp Cloud API: ingest webhook asinkron, idempotency key, ekstraksi entitas LLM, dan sinkronisasi ERP.">
+<title>Pipeline Pesanan Chat Tahan Banting dengan Python</title>
+<meta name="description" content="Arsitektur pemrosesan pesanan chat grosir dengan ingest webhook asinkron, idempotency key, ekstraksi entitas, dan sinkronisasi ERP.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/whatsapp-order-management-pipeline-python.html">
-<meta property="og:title" content="Membangun Pipeline Ingest Pesanan WhatsApp yang Tahan Banting dengan Python dan Webhook">
-<meta property="og:description" content="Arsitektur produksi memproses 12.000 pesanan grosir harian dari WhatsApp Cloud API: ingest webhook asinkron, idempotency key, ekstraksi entitas LLM, dan sinkronisasi ERP.">
+<meta property="og:title" content="Pipeline Pesanan Chat Tahan Banting dengan Python">
+<meta property="og:description" content="Arsitektur pemrosesan pesanan chat grosir dengan ingest webhook asinkron, idempotency key, ekstraksi entitas, dan sinkronisasi ERP.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/whatsapp-order-management-pipeline-python.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-03-09T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Membangun Pipeline Ingest Pesanan WhatsApp yang Tahan Banting dengan Python dan Webhook">
+<meta property="og:image:alt" content="Pipeline Pesanan Chat Tahan Banting dengan Python">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Membangun Pipeline Ingest Pesanan WhatsApp yang Tahan Banting dengan Python dan Webhook">
-<meta name="twitter:description" content="Arsitektur produksi memproses 12.000 pesanan grosir harian dari WhatsApp Cloud API: ingest webhook asinkron, idempotency key, ekstraksi entitas LLM, dan sinkronisasi ERP.">
+<meta name="twitter:title" content="Pipeline Pesanan Chat Tahan Banting dengan Python">
+<meta name="twitter:description" content="Arsitektur pemrosesan pesanan chat grosir dengan ingest webhook asinkron, idempotency key, ekstraksi entitas, dan sinkronisasi ERP.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/whatsapp-order-management-pipeline-python.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/whatsapp-order-management-pipeline-python.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/whatsapp-order-management-pipeline-python.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Membangun Pipeline Ingest Pesanan WhatsApp yang Tahan Banting dengan Python dan Webhook","description":"Arsitektur produksi memproses 12.000 pesanan grosir harian dari WhatsApp Cloud API: ingest webhook asinkron, idempotency key, ekstraksi entitas LLM, dan sinkronisasi ERP.","datePublished":"2026-03-09T09:00:00+07:00","dateModified":"2026-03-09T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/whatsapp-order-management-pipeline-python.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mengapa Meta mengirim ulang webhook WhatsApp secara berulang?","acceptedAnswer":{"@type":"Answer","text":"Meta mewajibkan endpoint webhook Anda mengembalikan HTTP 200 OK dalam waktu maksimal 15 detik. Jika server Anda terlambat merespon karena proses query database atau inferensi model yang lama, Meta menganggap transmisi gagal dan mengirim ulang pesan tersebut secara bertahap sehingga memicu duplikasi pesanan."}},{"@type":"Question","name":"Bagaimana pipeline memproses rekaman pesan suara (voice note) pelanggan?","acceptedAnswer":{"@type":"Answer","text":"Worker mengunduh berkas audio dari WhatsApp Cloud API, mengirimkan stream data ke layanan speech-to-text yang disetel untuk bahasa Indonesia santai, lalu meneruskan teks hasil transkripsi ke fungsi ekstraksi entitas terstruktur Pydantic."}},{"@type":"Question","name":"Bagaimana cara mencegah duplikasi transaksi jika pelanggan menekan tombol kirim berkali-kali?","acceptedAnswer":{"@type":"Answer","text":"Setiap pesan membawa kode unik wamid (WhatsApp Message ID). Pipeline mengeksekusi operasi atomik Redis SETNX dengan masa kedaluwarsa 48 jam sebelum memproses logika apa pun, sehingga pesan duplikat langsung diabaikan secara aman."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Pipeline Pesanan Chat Tahan Banting dengan Python","description":"Arsitektur pemrosesan pesanan chat grosir dengan ingest webhook asinkron, idempotency key, ekstraksi entitas, dan sinkronisasi ERP.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-03-09T09:00:00+07:00","dateModified":"2026-03-09T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/whatsapp-order-management-pipeline-python.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mengapa Meta mengirim ulang webhook WhatsApp secara berulang?","acceptedAnswer":{"@type":"Answer","text":"Meta mewajibkan endpoint webhook Anda mengembalikan HTTP 200 OK dalam waktu maksimal 15 detik. Jika server Anda terlambat merespon karena proses query database atau inferensi model yang lama, Meta menganggap transmisi gagal dan mengirim ulang pesan tersebut secara bertahap sehingga memicu duplikasi pesanan."}},{"@type":"Question","name":"Bagaimana pipeline memproses rekaman pesan suara (voice note) pelanggan?","acceptedAnswer":{"@type":"Answer","text":"Worker mengunduh berkas audio dari WhatsApp Cloud API, mengirimkan stream data ke layanan speech-to-text yang disetel untuk bahasa Indonesia santai, lalu meneruskan teks hasil transkripsi ke fungsi ekstraksi entitas terstruktur Pydantic."}},{"@type":"Question","name":"Bagaimana cara mencegah duplikasi transaksi jika pelanggan menekan tombol kirim berkali-kali?","acceptedAnswer":{"@type":"Answer","text":"Setiap pesan membawa kode unik wamid (WhatsApp Message ID). Pipeline mengeksekusi operasi atomik Redis SETNX dengan masa kedaluwarsa 48 jam sebelum memproses logika apa pun, sehingga pesan duplikat langsung diabaikan secara aman."}}]}]}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Membangun Pipeline Ingest Pesanan WhatsApp yang Tahan Banting dengan Python dan Webhook</h1>
+<h1>Pipeline Pesanan Chat Tahan Banting dengan Python</h1>
 <div class="meta">
 <span>15 menit</span>
 <span>•</span>

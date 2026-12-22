@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Deploy Microservices FastAPI Ringan Menggunakan Docker Swarm di Cloud Lokal | Albertus Freddi</title>
+<title>Deploy Microservices FastAPI dengan Docker Swarm</title>
 <meta name="description" content="Mengapa Kubernetes terlalu kompleks untuk 95% startup: mengelola 8 microservices di cluster VPS lokal seharga $40/bulan.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/fastapi-microservices-docker-swarm-indonesia.html">
-<meta property="og:title" content="Deploy Microservices FastAPI Ringan Menggunakan Docker Swarm di Cloud Lokal">
+<meta property="og:title" content="Deploy Microservices FastAPI dengan Docker Swarm">
 <meta property="og:description" content="Mengapa Kubernetes terlalu kompleks untuk 95% startup: mengelola 8 microservices di cluster VPS lokal seharga $40/bulan.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/fastapi-microservices-docker-swarm-indonesia.html">
 <meta property="og:type" content="article">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Deploy Microservices FastAPI Ringan Menggunakan Docker Swarm di Cloud Lokal">
+<meta property="og:image:alt" content="Deploy Microservices FastAPI dengan Docker Swarm">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Deploy Microservices FastAPI Ringan Menggunakan Docker Swarm di Cloud Lokal">
+<meta name="twitter:title" content="Deploy Microservices FastAPI dengan Docker Swarm">
 <meta name="twitter:description" content="Mengapa Kubernetes terlalu kompleks untuk 95% startup: mengelola 8 microservices di cluster VPS lokal seharga $40/bulan.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/fastapi-microservices-docker-swarm-indonesia.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Deploy Microservices FastAPI Ringan Menggunakan Docker Swarm di Cloud Lokal","description":"Mengapa Kubernetes terlalu kompleks untuk 95% startup: mengelola 8 microservices di cluster VPS lokal seharga $40/bulan.","datePublished":"2026-10-05T09:00:00+07:00","dateModified":"2026-10-05T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/fastapi-microservices-docker-swarm-indonesia.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Deploy Microservices FastAPI dengan Docker Swarm","description":"Mengapa Kubernetes terlalu kompleks untuk 95% startup: mengelola 8 microservices di cluster VPS lokal seharga $40/bulan.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-10-05T09:00:00+07:00","dateModified":"2026-10-05T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/fastapi-microservices-docker-swarm-indonesia.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Deploy Microservices FastAPI Ringan Menggunakan Docker Swarm di Cloud Lokal</h1>
+<h1>Deploy Microservices FastAPI dengan Docker Swarm</h1>
 <div class="meta">
 <span>16 menit</span>
 <span>•</span>
@@ -637,7 +656,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
     <h2>Mengapa Docker Swarm, Secara Khusus</h2>
 <p>Nilai Swarm bukan karena ia kuat. Melainkan karena ia <em>proporsional</em>. Ia memakai ulang konsep Docker yang sudah dikenal tim, image dan network dan volume, dan hanya menambah sedikit: <em>service</em> (keadaan yang diinginkan dari N replika), <em>stack</em> (file YAML yang menggambarkan banyak service), dan overlay network yang membuat kontainer bisa berbicara lintas host. Itu hampir seluruh permukaan API yang harus dipegang kepala tim kecil.</p>
 <p>Alasan kedua bersifat operasional. Swarm tidak butuh control plane terpisah yang Anda rawat; peran manager berjalan di salah satu node yang sudah ada, dengan replika yang dipilih otomatis. Untuk sistem delapan service, tiga manager adalah keseluruhan "platform"-nya, dan ia menurun dengan anggun ke kuorum dua manager saat pemeliharaan. Bandingkan dengan mendirikan etcd, scheduler, API server, dan controller-manager, masing-masing dengan log dan cara gagalnya sendiri.</p>
-<div class="code-block"><div class="code-header">docker-stack.yml &mdash; seluruh deskripsi sistem tingkat atas</div><pre><code>version: "3.8"
+<div class="code-block"><div class="code-header">docker-stack.yml - seluruh deskripsi sistem tingkat atas</div><pre><code>version: "3.8"
 
 services:
   api:
@@ -686,7 +705,7 @@ networks:
 
     <h2>Routing dan TLS dengan Traefik, Bukan Nginx Rakitan Tangan</h2>
 <p>Kesalahan paling umum yang kami lihat di deploy kecil adalah memelihara konfigurasi Nginx manual yang memetakan nama host ke IP upstream. Begitu replika pindah atau IP berubah, konfigurasi itu berbohong kepada Anda, dan outage datang dari bagian yang tadinya tampak paling sederhana. Provider Swarm Traefik membaca Docker API secara langsung: ia menemukan replika sehat secara otomatis dan memuat aturan routing dari label pada service itu sendiri.</p>
-<div class="code-block"><div class="code-header">label pada service api &mdash; routing dideklarasikan di sebelah aplikasi</div><pre><code>  api:
+<div class="code-block"><div class="code-header">label pada service api - routing dideklarasikan di sebelah aplikasi</div><pre><code>  api:
     image: registry.example.id/logistics-api:2.4.0
     deploy:
       labels:
@@ -701,7 +720,7 @@ networks:
 
     <h2>Sisi FastAPI: Stateless, Terperiksa Kesehatan, dan Horizontal</h2>
 <p>Agar microservices benar-benar bisa skala horizontal, mereka harus mematuhi satu aturan: sebuah request bisa mendarat di replika mana pun dan menghasilkan hasil yang sama. Artinya tidak ada session dalam memori yang tidak ikut dibagikan, tidak ada file lokal server yang diandalkan request berikutnya, dan tidak ada state di proses yang berarti melampaui satu request. FastAPI memudahkan menegakkan ini karena framework menjaga semuanya eksplisit: dependency dirakit per request, dan apa pun yang punya siklus hidup lewat konteks lifespan.</p>
-<div class="code-block"><div class="code-header">main.py &mdash; titik masuk service yang tangguh dan terperiksa</div><pre><code>from contextlib import asynccontextmanager
+<div class="code-block"><div class="code-header">main.py - titik masuk service yang tangguh dan terperiksa</div><pre><code>from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 @asynccontextmanager
@@ -729,7 +748,7 @@ async def readyz():
 
     <h2>Deploy Bergulir yang Tidak Menjatuhkan Satu Request Pun</h2>
 <p>Alasan utama repot-repot memakai orkestrasi adalah untuk deploy tanpa menjatuhkan traffic. <code>update_config</code> Swarm memberi tiga tuas yang bersama-sama membuat deploy bergulir aman: <code>parallelism</code> mengontrol berapa replika berubah sekaligus, <code>order: start-first</code> berarti kontainer baru mulai dan lolos health check sebelum yang lama berhenti, dan <code>failure_action: rollback</code> berarti deploy gagal mengembalikan Anda ke titik awal alih-alih meninggalkan Anda dalam keadaan setengah naik.</p>
-<div class="code-block"><div class="code-header">skrip deploy &mdash; build sekali, promosikan berdasarkan digest</div><pre><code>#!/usr/bin/env bash
+<div class="code-block"><div class="code-header">skrip deploy - build sekali, promosikan berdasarkan digest</div><pre><code>#!/usr/bin/env bash
 set -euo pipefail
 
 SERVICE="$1"

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>AI-Powered Recruitment Screening for Indonesian Companies | Albertus Freddi</title>
-<meta name="description" content="Deep engineering breakdown on ai-powered recruitment screening for indonesian companies: real-world architecture, metrics, and production implementations in Indonesia.">
+<title>AI-Powered Recruitment Screening for Indonesian Companies</title>
+<meta name="description" content="Architecture for AI-assisted CV screening in Indonesian hiring pipelines: structured extraction, bias checks, and human review guardrails.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html">
 <meta property="og:title" content="AI-Powered Recruitment Screening for Indonesian Companies">
-<meta property="og:description" content="Deep engineering breakdown on ai-powered recruitment screening for indonesian companies: real-world architecture, metrics, and production implementations in Indonesia.">
+<meta property="og:description" content="Architecture for AI-assisted CV screening in Indonesian hiring pipelines: structured extraction, bias checks, and human review guardrails.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-10-15T09:00:00+07:00">
@@ -24,12 +24,12 @@
 <meta property="og:image:alt" content="AI-Powered Recruitment Screening for Indonesian Companies">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI-Powered Recruitment Screening for Indonesian Companies">
-<meta name="twitter:description" content="Deep engineering breakdown on ai-powered recruitment screening for indonesian companies: real-world architecture, metrics, and production implementations in Indonesia.">
+<meta name="twitter:description" content="Architecture for AI-assisted CV screening in Indonesian hiring pipelines: structured extraction, bias checks, and human review guardrails.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/ai-recruitment-screening-indonesia.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI-Powered Recruitment Screening for Indonesian Companies","description":"Deep engineering breakdown on ai-powered recruitment screening for indonesian companies: real-world architecture, metrics, and production implementations in Indonesia.","datePublished":"2026-10-15T09:00:00+07:00","dateModified":"2026-10-15T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"AI-Powered Recruitment Screening for Indonesian Companies","description":"Architecture for AI-assisted CV screening in Indonesian hiring pipelines: structured extraction, bias checks, and human review guardrails.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-10-15T09:00:00+07:00","dateModified":"2026-10-15T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/ai-recruitment-screening-indonesia.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {

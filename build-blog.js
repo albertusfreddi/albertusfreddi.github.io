@@ -190,11 +190,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -761,6 +780,7 @@ function buildArticlePage(article, lang) {
     "@type": "BlogPosting",
     "headline": title,
     "description": desc,
+    "image": OG_IMAGE,
     "datePublished": `${article.date}T09:00:00+07:00`,
     "dateModified": `${article.date}T09:00:00+07:00`,
     "author": {
@@ -839,13 +859,18 @@ function buildConsultationCta(lang) {
 </aside>`;
 }
 
+  if (title.length > 60 || desc.length > 160) {
+    console.warn(`[WARN] Meta length exceeded for ${article.slug} (${lang}): title=${title.length}, desc=${desc.length}`);
+  }
+  const pageTitle = title.length + 18 <= 60 ? `${title} | Albertus Freddi` : title;
+
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 ${FAVICON}
-<title>${title} | Albertus Freddi</title>
+<title>${pageTitle}</title>
 <meta name="description" content="${desc}">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="${canonical}">
@@ -913,6 +938,32 @@ function buildIndexPage(articles, lang) {
     `<a href="/blog/${l}/" class="${l === lang ? 'active' : ''}"><span class="lang-desktop">${langNames[l]}</span><span class="lang-mobile">${langShort[l]}</span></a>`
   ).join('');
 
+  const alternates = langs.map(l =>
+    `<link rel="alternate" hreflang="${l}" href="https://albertusfreddi.github.io/blog/${l}/">`
+  ).join('\n');
+
+  const indexLd = {
+    "@context": "https://schema.org",
+    "@type": ["CollectionPage", "Blog"],
+    "name": title,
+    "description": desc,
+    "url": `https://albertusfreddi.github.io/blog/${lang}/`,
+    "inLanguage": lang,
+    "image": OG_IMAGE,
+    "author": {
+      "@type": "Person",
+      "name": "Albertus Freddi",
+      "url": "https://albertusfreddi.github.io/"
+    },
+    "blogPost": articles.map(a => ({
+      "@type": "BlogPosting",
+      "headline": a.title?.[lang] || '',
+      "url": `https://albertusfreddi.github.io/blog/${lang}/${a.slug}.html`,
+      "datePublished": `${a.date}T09:00:00+07:00`,
+      "image": OG_IMAGE
+    }))
+  };
+
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -928,6 +979,9 @@ ${FAVICON}
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/${lang}/">
 ${socialMeta(title, desc, lang)}
+${alternates}
+<link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/">
+<script type="application/ld+json">${JSON.stringify(indexLd)}</script>
 <style>${baseStyles}</style>
 ${THREE_CDN}
 </head>
@@ -970,12 +1024,25 @@ langs.forEach(lang => {
   console.log(`Built index ${lang}`);
 });
 
+const staticPages = [
+  { loc: 'https://albertusfreddi.github.io/', priority: '1.0' },
+  { loc: 'https://albertusfreddi.github.io/services/ai-agents/', priority: '0.9' },
+  { loc: 'https://albertusfreddi.github.io/services/web-scraping/', priority: '0.9' },
+  { loc: 'https://albertusfreddi.github.io/services/dashboards/', priority: '0.9' },
+  { loc: 'https://albertusfreddi.github.io/agency/', priority: '0.7' }
+];
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${staticPages.map(p => `  <url>
+    <loc>${p.loc}</loc>
+    <priority>${p.priority}</priority>
+  </url>`).join('\n')}
 ${langs.map(lang => `  <url>
     <loc>https://albertusfreddi.github.io/blog/${lang}/</loc>
     <priority>1.0</priority>
     ${langs.map(l => `<xhtml:link rel="alternate" hreflang="${l}" href="https://albertusfreddi.github.io/blog/${l}/"/>`).join('\n    ')}
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/"/>
   </url>`).join('\n')}
 ${articles.flatMap(a => langs.map(lang =>
   `  <url>
@@ -983,6 +1050,7 @@ ${articles.flatMap(a => langs.map(lang =>
     <lastmod>${a.date}</lastmod>
     <priority>0.8</priority>
     ${langs.map(l => `<xhtml:link rel="alternate" hreflang="${l}" href="https://albertusfreddi.github.io/blog/${l}/${a.slug}.html"/>`).join('\n    ')}
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/${a.slug}.html"/>
   </url>`
 )).join('\n')}
 </urlset>`;

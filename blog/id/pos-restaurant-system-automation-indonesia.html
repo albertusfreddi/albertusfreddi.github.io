@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Otomasi Pesanan Dapur & Pelacakan Inventaris Restoran Multi-Outlet | Albertus Freddi</title>
-<meta name="description" content="Integrasi printer thermal kasir lokal dengan database cloud inventaris, menghemat pemborosan bahan baku senilai Rp 36 juta per bulan.">
+<title>Otomasi Dapur & Stok Restoran Multi-Outlet | Albertus Freddi</title>
+<meta name="description" content="Integrasi printer thermal kasir lokal dengan database stok cloud untuk sinkronisasi pesanan dapur dan bahan baku multi-outlet.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/pos-restaurant-system-automation-indonesia.html">
-<meta property="og:title" content="Otomasi Pesanan Dapur & Pelacakan Inventaris Restoran Multi-Outlet">
-<meta property="og:description" content="Integrasi printer thermal kasir lokal dengan database cloud inventaris, menghemat pemborosan bahan baku senilai Rp 36 juta per bulan.">
+<meta property="og:title" content="Otomasi Dapur & Stok Restoran Multi-Outlet">
+<meta property="og:description" content="Integrasi printer thermal kasir lokal dengan database stok cloud untuk sinkronisasi pesanan dapur dan bahan baku multi-outlet.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/pos-restaurant-system-automation-indonesia.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-09-27T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Otomasi Pesanan Dapur & Pelacakan Inventaris Restoran Multi-Outlet">
+<meta property="og:image:alt" content="Otomasi Dapur & Stok Restoran Multi-Outlet">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Otomasi Pesanan Dapur & Pelacakan Inventaris Restoran Multi-Outlet">
-<meta name="twitter:description" content="Integrasi printer thermal kasir lokal dengan database cloud inventaris, menghemat pemborosan bahan baku senilai Rp 36 juta per bulan.">
+<meta name="twitter:title" content="Otomasi Dapur & Stok Restoran Multi-Outlet">
+<meta name="twitter:description" content="Integrasi printer thermal kasir lokal dengan database stok cloud untuk sinkronisasi pesanan dapur dan bahan baku multi-outlet.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/pos-restaurant-system-automation-indonesia.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/pos-restaurant-system-automation-indonesia.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/pos-restaurant-system-automation-indonesia.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Otomasi Pesanan Dapur & Pelacakan Inventaris Restoran Multi-Outlet","description":"Integrasi printer thermal kasir lokal dengan database cloud inventaris, menghemat pemborosan bahan baku senilai Rp 36 juta per bulan.","datePublished":"2026-09-27T09:00:00+07:00","dateModified":"2026-09-27T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/pos-restaurant-system-automation-indonesia.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Otomasi Dapur & Stok Restoran Multi-Outlet","description":"Integrasi printer thermal kasir lokal dengan database stok cloud untuk sinkronisasi pesanan dapur dan bahan baku multi-outlet.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-09-27T09:00:00+07:00","dateModified":"2026-09-27T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/pos-restaurant-system-automation-indonesia.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Otomasi Pesanan Dapur & Pelacakan Inventaris Restoran Multi-Outlet</h1>
+<h1>Otomasi Dapur & Stok Restoran Multi-Outlet</h1>
 <div class="meta">
 <span>16 menit</span>
 <span>•</span>
@@ -637,7 +656,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
     <h2>Menyadap Aliran Byte ESC/POS Tanpa Mengganti Printer</h2>
 <p>Printer termal Epson berbicara menggunakan ESC/POS, bahasa perintah level byte yang sudah dipakai sejak tahun 1980-an. Alih-alih meng-upgrade perangkat keras, kami menyadap jalur cetak pada lapisan sistem operasi. Pada setiap PC POS kami memasang driver spool virtual tipis (berbasis CUPS di Linux, atau port redirector di Windows). Spool meneruskan byte yang sama ke printer fisik sekaligus menyalin aliran itu ke proses decode di Raspberry Pi terdekat. Printer tetap bekerja persis seperti sebelumnya; kami hanya membuat keran cabang pada pipa yang sudah ada.</p>
 <p>Inilah yang membedakan pendekatan ini dari integrasi API pada umumnya. Mayoritas POS modern memang mengekspos webhook, tapi gerai kecil di Indonesia sering memakai software POS desktop lawas yang sama sekali tidak punya API, dan vendornya tidak mau menandatangani kontrak dukungan untuk integrasi pihak ketiga. Menyadap jalur cetak membuat kami agnostik terhadap vendor: selama perangkat mengirim ESC/POS, kami bisa membaca pesanannya.</p>
-<div class="code-block"><div class="code-header">decode_ticket.cjs &mdash; mengubah aliran ESC/POS mentah menjadi tiket terstruktur</div><pre><code>// ESC/POS mengawali perintah dengan GS atau ESC, diikuti byte parameter.
+<div class="code-block"><div class="code-header">decode_ticket.cjs - mengubah aliran ESC/POS mentah menjadi tiket terstruktur</div><pre><code>// ESC/POS mengawali perintah dengan GS atau ESC, diikuti byte parameter.
 // Baris yang kita pedulikan adalah nomor meja, item (sku), dan qty.
 const ESC = 0x1b, GS = 0x1d;
 
@@ -716,7 +735,7 @@ CREATE INDEX idx_stock_movement_ingredient
 
     <h2>Mendeplesi BOM secara Atomik dari Setiap Tiket</h2>
 <p>Begitu tiket ter-decode, sistem harus mengubahnya menjadi deretan pergerakan stok atomik. Dua risiko duduk di sini: (1) tiket yang sama diproses dua kali karena spool mengirim ulang saat timeout cetak, dan (2) dua tiket diproses bersamaan lalu bertabrakan. Keduanya ditangani dengan idempotensi eksplisit dan transaksi satu unit kerja.</p>
-<div class="code-block"><div class="code-header">apply_ticket.py &mdash; deplesi BOM idempoten dalam satu transaksi</div><pre><code>import hashlib
+<div class="code-block"><div class="code-header">apply_ticket.py - deplesi BOM idempoten dalam satu transaksi</div><pre><code>import hashlib
 from psycopg2 import IntegrityError
 
 def ticket_hash(outlet_id, ticket_no, items):
@@ -767,7 +786,7 @@ def apply_ticket(conn, outlet_id, ticket_no, items):
     <h2>Ambang Aman yang Memperhitungkan Volume Akhir Pekan</h2>
 <p>Titik pemesanan ulang yang naif berbunyi "pesan kalau stok turun di bawah 10 kg." Itu terlalu statis. Gerai dekat kawasan perkantoran bisa melonjak 2,4x pada hari Jumat, sementara gerai mal melonjak di akhir pekan. Kalau ambangnya sama setiap hari, kita kehabisan tepat saat ramai, atau menumpuk stok menganggur saat sepi.</p>
 <p>Kami menghitung ulang ambang setiap malam dengan rumus titik pemesanan ulang yang memperhitungkan permintaan lead time. Kuncinya melipat konsumsi harian historis ke pola hari-dalam-minggu, lalu menambah penyangga untuk volatilitas.</p>
-<div class="code-block"><div class="code-header">reorder_point.py &mdash; ambang dinamis yang mengikuti musim harian</div><pre><code>import numpy as np
+<div class="code-block"><div class="code-header">reorder_point.py - ambang dinamis yang mengikuti musim harian</div><pre><code>import numpy as np
 
 def reorder_point(history, lead_days, service_level=0.95, outlier_floor=2):
     """
@@ -794,7 +813,7 @@ def reorder_point(history, lead_days, service_level=0.95, outlier_floor=2):
     <h2>Mengirim Draft Purchase Order ke WhatsApp Pemasok</h2>
 <p>Langkah terakhir adalah mempersempit jarak dari "stok menipis" ke "barang datang." Di Indonesia, sebagian besar pemasok daging, susu, dan sayur merespons WhatsApp lebih cepat daripada email atau portal B2B. Jadi purchase order (PO) awal tidak masuk ke ERP yang berat; ia menjadi pesan teks tersusun yang dikirim ke grup WhatsApp pemasok, dengan tombol konfirmasi satu ketuk.</p>
 <p>Poin desainnya: sistem tidak pernah memesan sendiri. Sistem hanya menyusun draft yang sudah dihitung dan meminta manajer dapur satu ketuk persetujuan. Itu menjaga manusia tetap memegang keputusan belanja sekaligus menghilangkan hitung-hitungan yang rawan salah.</p>
-<div class="code-block"><div class="code-header">propose_order.py &mdash; draft PO terstruktur, bukan auto-reorder buta</div><pre><code>def propose_purchase_order(shortages):
+<div class="code-block"><div class="code-header">propose_order.py - draft PO terstruktur, bukan auto-reorder buta</div><pre><code>def propose_purchase_order(shortages):
     """shortages: daftar {ingredient, on_hand_kg, rop_kg, suggested_kg}"""
     lines = []
     total_est = 0

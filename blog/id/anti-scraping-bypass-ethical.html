@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Melewati Sistem Anti-Bot Secara Etis: Reverse Engineering, Rate Limiting, dan Cloudflare Turnstile di 2026 | Albertus Freddi</title>
-<meta name="description" content="Cara mengekstrak data bisnis penting melewati proteksi Cloudflare Turnstile, Akamai, dan sidik jari mobile API secara etis tanpa memicu blokir, alarm DDoS, atau risiko hukum.">
+<title>Web Scraping Etis: Rate Limit & Proteksi Anti-Bot</title>
+<meta name="description" content="Cara mengambil data bisnis publik secara etis melewati proteksi anti-bot dan API mobile dengan batas laju serta kepatuhan hukum.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/anti-scraping-bypass-ethical.html">
-<meta property="og:title" content="Melewati Sistem Anti-Bot Secara Etis: Reverse Engineering, Rate Limiting, dan Cloudflare Turnstile di 2026">
-<meta property="og:description" content="Cara mengekstrak data bisnis penting melewati proteksi Cloudflare Turnstile, Akamai, dan sidik jari mobile API secara etis tanpa memicu blokir, alarm DDoS, atau risiko hukum.">
+<meta property="og:title" content="Web Scraping Etis: Rate Limit & Proteksi Anti-Bot">
+<meta property="og:description" content="Cara mengambil data bisnis publik secara etis melewati proteksi anti-bot dan API mobile dengan batas laju serta kepatuhan hukum.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/anti-scraping-bypass-ethical.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-03-08T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Melewati Sistem Anti-Bot Secara Etis: Reverse Engineering, Rate Limiting, dan Cloudflare Turnstile di 2026">
+<meta property="og:image:alt" content="Web Scraping Etis: Rate Limit & Proteksi Anti-Bot">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Melewati Sistem Anti-Bot Secara Etis: Reverse Engineering, Rate Limiting, dan Cloudflare Turnstile di 2026">
-<meta name="twitter:description" content="Cara mengekstrak data bisnis penting melewati proteksi Cloudflare Turnstile, Akamai, dan sidik jari mobile API secara etis tanpa memicu blokir, alarm DDoS, atau risiko hukum.">
+<meta name="twitter:title" content="Web Scraping Etis: Rate Limit & Proteksi Anti-Bot">
+<meta name="twitter:description" content="Cara mengambil data bisnis publik secara etis melewati proteksi anti-bot dan API mobile dengan batas laju serta kepatuhan hukum.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/anti-scraping-bypass-ethical.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Melewati Sistem Anti-Bot Secara Etis: Reverse Engineering, Rate Limiting, dan Cloudflare Turnstile di 2026","description":"Cara mengekstrak data bisnis penting melewati proteksi Cloudflare Turnstile, Akamai, dan sidik jari mobile API secara etis tanpa memicu blokir, alarm DDoS, atau risiko hukum.","datePublished":"2026-03-08T09:00:00+07:00","dateModified":"2026-03-08T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/anti-scraping-bypass-ethical.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah melewati sistem proteksi anti-scraping legal di Indonesia?","acceptedAnswer":{"@type":"Answer","text":"Mengekstrak data katalog komersial publik (seperti harga, nama barang, dan ketersediaan stok) sah secara hukum selama Anda tidak mengambil data pribadi individu di bawah UU PDP, tidak membobol akun berbayar berotentikasi, dan tidak mengganggu stabilitas infrastruktur server target di bawah UU ITE."}},{"@type":"Question","name":"Mengapa library requests biasa di Python langsung terkena 403 Forbidden di Cloudflare?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare memeriksa paket TLS Client Hello pada fase jabat tangan HTTPS. Library requests menghasilkan sidik jari JA4/JA3 khas OpenSSL yang langsung diidentifikasi sebagai bot. Menggunakan curl_cffi mereplikasi urutan cipher dan ekstensi Chrome atau Safari secara persis."}},{"@type":"Question","name":"Bagaimana cara mencegah server target terbebani oleh scraping?","acceptedAnswer":{"@type":"Answer","text":"Kami menerapkan pembatasan laju sliding window dengan Redis (maksimal 2-5 request per detik per host), menyimpan cache snapshot data selama 12 jam, dan mengaktifkan circuit breaker otomatis jika latensi respon server target meningkat drastis."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Web Scraping Etis: Rate Limit & Proteksi Anti-Bot","description":"Cara mengambil data bisnis publik secara etis melewati proteksi anti-bot dan API mobile dengan batas laju serta kepatuhan hukum.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-03-08T09:00:00+07:00","dateModified":"2026-03-08T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/anti-scraping-bypass-ethical.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apakah melewati sistem proteksi anti-scraping legal di Indonesia?","acceptedAnswer":{"@type":"Answer","text":"Mengekstrak data katalog komersial publik (seperti harga, nama barang, dan ketersediaan stok) sah secara hukum selama Anda tidak mengambil data pribadi individu di bawah UU PDP, tidak membobol akun berbayar berotentikasi, dan tidak mengganggu stabilitas infrastruktur server target di bawah UU ITE."}},{"@type":"Question","name":"Mengapa library requests biasa di Python langsung terkena 403 Forbidden di Cloudflare?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare memeriksa paket TLS Client Hello pada fase jabat tangan HTTPS. Library requests menghasilkan sidik jari JA4/JA3 khas OpenSSL yang langsung diidentifikasi sebagai bot. Menggunakan curl_cffi mereplikasi urutan cipher dan ekstensi Chrome atau Safari secara persis."}},{"@type":"Question","name":"Bagaimana cara mencegah server target terbebani oleh scraping?","acceptedAnswer":{"@type":"Answer","text":"Kami menerapkan pembatasan laju sliding window dengan Redis (maksimal 2-5 request per detik per host), menyimpan cache snapshot data selama 12 jam, dan mengaktifkan circuit breaker otomatis jika latensi respon server target meningkat drastis."}}]}]}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Melewati Sistem Anti-Bot Secara Etis: Reverse Engineering, Rate Limiting, dan Cloudflare Turnstile di 2026</h1>
+<h1>Web Scraping Etis: Rate Limit & Proteksi Anti-Bot</h1>
 <div class="meta">
 <span>14 menit</span>
 <span>•</span>

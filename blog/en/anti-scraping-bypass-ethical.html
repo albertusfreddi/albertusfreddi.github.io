@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Bypassing Anti-Bot Systems Ethically: Reverse Engineering, Rate Limits, and Cloudflare Turnstile in 2026 | Albertus Freddi</title>
-<meta name="description" content="How to extract mission-critical business data past Cloudflare Turnstile, Akamai, and mobile API fingerprinting ethically without triggering bans, DDoS alarms, or legal landmines.">
+<title>Ethical Web Scraping: Rate Limits & Anti-Bot Systems</title>
+<meta name="description" content="How to gather public business data ethically across modern anti-bot layers and mobile APIs using rate limits and legal compliance.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html">
-<meta property="og:title" content="Bypassing Anti-Bot Systems Ethically: Reverse Engineering, Rate Limits, and Cloudflare Turnstile in 2026">
-<meta property="og:description" content="How to extract mission-critical business data past Cloudflare Turnstile, Akamai, and mobile API fingerprinting ethically without triggering bans, DDoS alarms, or legal landmines.">
+<meta property="og:title" content="Ethical Web Scraping: Rate Limits & Anti-Bot Systems">
+<meta property="og:description" content="How to gather public business data ethically across modern anti-bot layers and mobile APIs using rate limits and legal compliance.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-03-08T09:00:00+07:00">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bypassing Anti-Bot Systems Ethically: Reverse Engineering, Rate Limits, and Cloudflare Turnstile in 2026">
+<meta property="og:image:alt" content="Ethical Web Scraping: Rate Limits & Anti-Bot Systems">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bypassing Anti-Bot Systems Ethically: Reverse Engineering, Rate Limits, and Cloudflare Turnstile in 2026">
-<meta name="twitter:description" content="How to extract mission-critical business data past Cloudflare Turnstile, Akamai, and mobile API fingerprinting ethically without triggering bans, DDoS alarms, or legal landmines.">
+<meta name="twitter:title" content="Ethical Web Scraping: Rate Limits & Anti-Bot Systems">
+<meta name="twitter:description" content="How to gather public business data ethically across modern anti-bot layers and mobile APIs using rate limits and legal compliance.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/anti-scraping-bypass-ethical.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Bypassing Anti-Bot Systems Ethically: Reverse Engineering, Rate Limits, and Cloudflare Turnstile in 2026","description":"How to extract mission-critical business data past Cloudflare Turnstile, Akamai, and mobile API fingerprinting ethically without triggering bans, DDoS alarms, or legal landmines.","datePublished":"2026-03-08T09:00:00+07:00","dateModified":"2026-03-08T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is bypassing anti-scraping protections legal in Indonesia?","acceptedAnswer":{"@type":"Answer","text":"Extracting public commercial catalog data (pricing, product names, inventory levels) is legal as long as you do not access protected personal data (PII) under UU PDP, do not bypass authenticated account paywalls, and do not degrade target server infrastructure under UU ITE."}},{"@type":"Question","name":"Why does standard Python requests get 403 Forbidden on Cloudflare?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare inspects the TLS Client Hello packet. Python requests uses default OpenSSL ciphers and extension orders that generate a known bot JA4/JA3 fingerprint. Using curl_cffi matches the exact TLS handshake of modern desktop and mobile browsers."}},{"@type":"Question","name":"How do you avoid crashing smaller target servers?","acceptedAnswer":{"@type":"Answer","text":"We implement centralized Redis sliding window rate limiting (max 2-5 requests per second per host), cache snapshots locally for 12 hours, and configure automatic circuit breakers that halt requests if target response latency spikes."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","headline":"Ethical Web Scraping: Rate Limits & Anti-Bot Systems","description":"How to gather public business data ethically across modern anti-bot layers and mobile APIs using rate limits and legal compliance.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-03-08T09:00:00+07:00","dateModified":"2026-03-08T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/anti-scraping-bypass-ethical.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is bypassing anti-scraping protections legal in Indonesia?","acceptedAnswer":{"@type":"Answer","text":"Extracting public commercial catalog data (pricing, product names, inventory levels) is legal as long as you do not access protected personal data (PII) under UU PDP, do not bypass authenticated account paywalls, and do not degrade target server infrastructure under UU ITE."}},{"@type":"Question","name":"Why does standard Python requests get 403 Forbidden on Cloudflare?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare inspects the TLS Client Hello packet. Python requests uses default OpenSSL ciphers and extension orders that generate a known bot JA4/JA3 fingerprint. Using curl_cffi matches the exact TLS handshake of modern desktop and mobile browsers."}},{"@type":"Question","name":"How do you avoid crashing smaller target servers?","acceptedAnswer":{"@type":"Answer","text":"We implement centralized Redis sliding window rate limiting (max 2-5 requests per second per host), cache snapshots locally for 12 hours, and configure automatic circuit breakers that halt requests if target response latency spikes."}}]}]}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Bypassing Anti-Bot Systems Ethically: Reverse Engineering, Rate Limits, and Cloudflare Turnstile in 2026</h1>
+<h1>Ethical Web Scraping: Rate Limits & Anti-Bot Systems</h1>
 <div class="meta">
 <span>14 min read</span>
 <span>•</span>

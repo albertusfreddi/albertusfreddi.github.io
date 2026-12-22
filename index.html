@@ -1,6 +1,9 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
 <title>Albertus Freddi, Tech Lead &amp; Automation Specialist | Jakarta</title>
-<meta name="description" content="Albertus Freddi is a Jakarta-based Tech Lead building AI agents, automation systems, web scrapers, dashboards and custom web apps for businesses worldwide. 10+ years, 150+ projects.">
+<meta name="description" content="Jakarta-based Tech Lead building AI agents, automation systems, web scrapers, dashboards, and custom web apps worldwide. 10+ years, 150+ projects.">
 <meta name="keywords" content="Albertus Freddi, tech lead Jakarta, AI automation, Python automation, web scraping, freelance developer Indonesia, AI agents, dashboard development, software engineer Jakarta">
 <meta name="author" content="Albertus Freddi">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -10,7 +13,7 @@
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://albertusfreddi.github.io/">
 <meta property="og:title" content="Albertus Freddi, Tech Lead &amp; Automation Specialist | Jakarta">
-<meta property="og:description" content="Jakarta-based Tech Lead. AI agents, automation, web scraping, dashboards and web apps. 10+ years of delivery across hospitality, government and private enterprise.">
+<meta property="og:description" content="Jakarta-based Tech Lead building AI agents, automation systems, web scrapers, dashboards, and custom web apps worldwide. 10+ years, 150+ projects.">
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -75,6 +78,7 @@
   "@type": "ProfessionalService",
   "name": "Albertus Freddi, Tech Agency",
   "url": "https://albertusfreddi.github.io/",
+  "image": "https://albertusfreddi.github.io/og-image.jpg",
   "description": "Tech agency led by Albertus Freddi offering AI automation, web development, data analytics, content writing, and security audit services.",
   "areaServed": "Worldwide",
   "address": {
@@ -540,6 +544,8 @@ tailwind.config = {
   #nav.on-light .lang-pick { background-color: rgba(12,12,12,.05); border-color: rgba(12,12,12,.18); }
   #nav.on-light .lang-pick:hover { border-color: rgba(12,12,12,.36); }
 </style>
+</head>
+<body>
 
 <!-- ══════════════════════════════════════ NAV ══════════════════════════════════════ -->
 <header id="nav">
@@ -2075,8 +2081,13 @@ tailwind.config = {
   if (!LANGS[saved]) saved = 'en';
   pick.value = saved;
   pick.addEventListener('change', function () { apply(pick.value); });
-  function boot() { if (saved !== 'en') apply(saved); }
+  function boot() {
+    document.documentElement.lang = LANGS[saved] || 'en';
+    if (saved !== 'en') apply(saved);
+  }
   if (window.AF_I18N) boot();
   else window.addEventListener('load', boot);
 })();
 </script>
+</body>
+</html>

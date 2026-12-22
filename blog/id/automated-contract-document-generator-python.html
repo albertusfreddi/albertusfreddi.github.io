@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Otomasi Pembuatan Kontrak Hukum B2B & Tanda Tangan Elektronik Menggunakan Python | Albertus Freddi</title>
+<title>Otomasi Kontrak Hukum B2B Menggunakan Python</title>
 <meta name="description" content="Menghasilkan NDA dan perjanjian vendor secara otomatis dari data deal CRM, terintegrasi langsung dengan PrivyID dan DocuSign.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/id/automated-contract-document-generator-python.html">
-<meta property="og:title" content="Otomasi Pembuatan Kontrak Hukum B2B & Tanda Tangan Elektronik Menggunakan Python">
+<meta property="og:title" content="Otomasi Kontrak Hukum B2B Menggunakan Python">
 <meta property="og:description" content="Menghasilkan NDA dan perjanjian vendor secara otomatis dari data deal CRM, terintegrasi langsung dengan PrivyID dan DocuSign.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/id/automated-contract-document-generator-python.html">
 <meta property="og:type" content="article">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Otomasi Pembuatan Kontrak Hukum B2B & Tanda Tangan Elektronik Menggunakan Python">
+<meta property="og:image:alt" content="Otomasi Kontrak Hukum B2B Menggunakan Python">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Otomasi Pembuatan Kontrak Hukum B2B & Tanda Tangan Elektronik Menggunakan Python">
+<meta name="twitter:title" content="Otomasi Kontrak Hukum B2B Menggunakan Python">
 <meta name="twitter:description" content="Menghasilkan NDA dan perjanjian vendor secara otomatis dari data deal CRM, terintegrasi langsung dengan PrivyID dan DocuSign.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/automated-contract-document-generator-python.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Otomasi Pembuatan Kontrak Hukum B2B & Tanda Tangan Elektronik Menggunakan Python","description":"Menghasilkan NDA dan perjanjian vendor secara otomatis dari data deal CRM, terintegrasi langsung dengan PrivyID dan DocuSign.","datePublished":"2026-09-29T09:00:00+07:00","dateModified":"2026-09-29T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/automated-contract-document-generator-python.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Otomasi Kontrak Hukum B2B Menggunakan Python","description":"Menghasilkan NDA dan perjanjian vendor secara otomatis dari data deal CRM, terintegrasi langsung dengan PrivyID dan DocuSign.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-09-29T09:00:00+07:00","dateModified":"2026-09-29T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"id","mainEntityOfPage":"https://albertusfreddi.github.io/blog/id/automated-contract-document-generator-python.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Otomasi Pembuatan Kontrak Hukum B2B & Tanda Tangan Elektronik Menggunakan Python</h1>
+<h1>Otomasi Kontrak Hukum B2B Menggunakan Python</h1>
 <div class="meta">
 <span>16 menit</span>
 <span>•</span>
@@ -636,7 +655,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 
     <h2>Merepresentasikan Deal sebagai Skema Ketat, Bukan Dict</h2>
 <p>Fondasinya adalah skema yang harus dipenuhi record deal sebelum boleh menjadi kontrak. Alternatifnya, menyalurkan dictionary longgar ke hilir dan berharap setiap key ada, adalah resep untuk kontrak dengan tabel biaya kosong dan nama pihak yang blank. Kami mendefinisikan bentuknya di depan dan menolak apa pun yang tidak cocok, sehingga langkah render bisa mengasumsikan masukannya lengkap.</p>
-<div class="code-block"><div class="code-header">deal_schema.py &mdash; model deal yang ketat dan tervalidasi</div><pre><code>from pydantic import BaseModel, Field, validator
+<div class="code-block"><div class="code-header">deal_schema.py - model deal yang ketat dan tervalidasi</div><pre><code>from pydantic import BaseModel, Field, validator
 from typing import List, Literal
 
 class FeeLine(BaseModel):
@@ -670,7 +689,7 @@ class Deal(BaseModel):
     <h2>Merender Template yang Sudah Disetujui Tim Legal</h2>
 <p>Aturan kedua: sistem tidak pernah menciptakan bahasa kontrak. Ia hanya mengganti. Tim legal Anda menulis dan menyetujui template sekali, dengan placeholder bernama di tempat nilai kolom berada dan blok kondisional untuk klausa yang hanya muncul pada jenis deal tertentu. Renderer mengisi placeholder itu dan menyalakan atau mematikan blok; ia tidak menyumbang kalimat orisinal apa pun.</p>
 <p>Kami memakai <code>python-docx</code> untuk menggerakkan file .docx secara langsung, sehingga template tetap dalam format yang bisa dikoreksi pengacara di Word sendiri, bukan markup khusus yang harus mereka pelajari.</p>
-<div class="code-block"><div class="code-header">render_contract.py &mdash; penggantian placeholder dan blok kondisional</div><pre><code>from docx import Document
+<div class="code-block"><div class="code-header">render_contract.py - penggantian placeholder dan blok kondisional</div><pre><code>from docx import Document
 
 def render_contract(template_path: str, deal: Deal) -> Document:
     doc = Document(template_path)
@@ -705,7 +724,7 @@ def toggle_conditional_blocks(doc, contract_type):
 
     <h2>Memvalidasi Nomor Indonesia di Perbatasan</h2>
 <p>Aturan digit periksa NPWP pantas dibahas sendiri karena di sinilah skrip dangkal dan skrip benar berbeda. String 15 digit mengodekan jenis wajib pajak di dua digit pertama, dan tiga digit terakhir adalah nilai periksa yang diturunkan dari dua belas digit sebelumnya. Skrip yang hanya memeriksa posisi tanda hubung akan meloloskan nomor yang tampak nyata tapi tidak valid; skrip yang menghitung ulang digit periksa menolaknya.</p>
-<div class="code-block"><div class="code-header">npwp_check.py &mdash; pengecekan bentuk plus digit periksa</div><pre><code>def normalize_npwp(raw: str) -> str:
+<div class="code-block"><div class="code-header">npwp_check.py - pengecekan bentuk plus digit periksa</div><pre><code>def normalize_npwp(raw: str) -> str:
     digits = "".join(ch for ch in raw if ch.isdigit())
     if len(digits) != 15:
         raise ValueError("NPWP must contain exactly 15 digits")
@@ -736,7 +755,7 @@ def validate_npwp(raw: str) -> bool:
     <h2>Kepatuhan Tanda Tangan Elektronik di Indonesia (PSrE)</h2>
 <p>Indonesia memperlakukan tanda tangan digital sebagai alat bukti hanya jika memenuhi rezim sertifikasi PSrE (Penyelenggara Sertifikat Elektronik) di bawah Kementerian Komunikasi dan Informatika, sering disingkat Kominfo. Secara operasional, artinya Anda tidak membangun upacara kunci tanda tangan sendiri. Anda mengarahkan envelope melalui penyedia tersertifikasi seperti Privy atau VIDA yang sudah memegang sertifikasi PSrE, dan Anda menyimpan jejak audit yang mengaitkan orang tertentu ke sertifikat tertentu pada saat penandatanganan.</p>
 <p>Konsekuensi rekayasanya: "tandatangani dokumen" bukan satu panggilan. Ia adalah envelope dengan urutan penerima yang ditentukan dan hook callback, dan sistem Anda harus memperlakukan webhook penyedia sebagai sumber kebenaran apakah tanda tangan benar-benar terjadi. Status "terkirim" bukanlah tanda tangan; webhook yang terkirim dengan fingerprint sertifikat penandatanganan barulah tanda tangan.</p>
-<div class="code-block"><div class="code-header">signature_router.py &mdash; satu antarmuka, dua penyedia tersertifikasi</div><pre><code>def route_for_signature(deal: Deal, pdf_bytes: bytes):
+<div class="code-block"><div class="code-header">signature_router.py - satu antarmuka, dua penyedia tersertifikasi</div><pre><code>def route_for_signature(deal: Deal, pdf_bytes: bytes):
     provider = choose_provider(deal)
     if provider == "privy":
         envelope_id = privy_create_envelope(
@@ -765,7 +784,7 @@ def on_signature_webhook(payload):
 
     <h2>Arsip Tamper-Evident, Bukan Sekadar Penyimpanan</h2>
 <p>Menyimpan PDF tertandatangani di suatu tempat itu perlu, tapi belum cukup untuk sebuah kontrak. Anda juga butuh cara untuk membuktikan di kemudian hari bahwa file yang Anda simpan adalah file yang ditandatangani, tanpa perubahan. Itulah yang diberikan hash SHA-256 plus penyimpanan append-only yang diberi versi. Anda menghash byte tertandatangani begitu tiba, mencatat digest dan fingerprint sertifikat penandatangan bersama-sama, dan tidak pernah menimpa.</p>
-<div class="code-block"><div class="code-header">archive.py &mdash; hash dulu lalu simpan, dengan baris audit append-only</div><pre><code>import hashlib
+<div class="code-block"><div class="code-header">archive.py - hash dulu lalu simpan, dengan baris audit append-only</div><pre><code>import hashlib
 from datetime import datetime, timezone
 
 def archive_signed(envelope_id: str, pdf_bytes: bytes,

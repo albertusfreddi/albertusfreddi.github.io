@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Automating B2B Legal Contract Generation & E-Signatures with Python | Albertus Freddi</title>
+<title>Automating B2B Legal Contracts with Python | Albertus Freddi</title>
 <meta name="description" content="Generating customized NDA and vendor service agreements from CRM deals, automatically routed to PrivyID and DocuSign endpoints.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html">
-<meta property="og:title" content="Automating B2B Legal Contract Generation & E-Signatures with Python">
+<meta property="og:title" content="Automating B2B Legal Contracts with Python">
 <meta property="og:description" content="Generating customized NDA and vendor service agreements from CRM deals, automatically routed to PrivyID and DocuSign endpoints.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html">
 <meta property="og:type" content="article">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Automating B2B Legal Contract Generation & E-Signatures with Python">
+<meta property="og:image:alt" content="Automating B2B Legal Contracts with Python">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Automating B2B Legal Contract Generation & E-Signatures with Python">
+<meta name="twitter:title" content="Automating B2B Legal Contracts with Python">
 <meta name="twitter:description" content="Generating customized NDA and vendor service agreements from CRM deals, automatically routed to PrivyID and DocuSign endpoints.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/automated-contract-document-generator-python.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Automating B2B Legal Contract Generation & E-Signatures with Python","description":"Generating customized NDA and vendor service agreements from CRM deals, automatically routed to PrivyID and DocuSign endpoints.","datePublished":"2026-09-29T09:00:00+07:00","dateModified":"2026-09-29T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Automating B2B Legal Contracts with Python","description":"Generating customized NDA and vendor service agreements from CRM deals, automatically routed to PrivyID and DocuSign endpoints.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-09-29T09:00:00+07:00","dateModified":"2026-09-29T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/automated-contract-document-generator-python.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Automating B2B Legal Contract Generation & E-Signatures with Python</h1>
+<h1>Automating B2B Legal Contracts with Python</h1>
 <div class="meta">
 <span>16 min read</span>
 <span>•</span>
@@ -636,7 +655,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 
     <h2>Representing the Deal as a Strict Schema, Not a Dict</h2>
 <p>The foundation is a schema that a deal record must satisfy before it may become a contract. The alternative, passing a loose dictionary downstream and hoping every key exists, is how you get a contract with an empty fee table and a blank party name. We define the shape up front and reject anything that does not fit, so the render step can assume its inputs are complete.</p>
-<div class="code-block"><div class="code-header">deal_schema.py &mdash; a strict, validated model of the deal</div><pre><code>from pydantic import BaseModel, Field, validator
+<div class="code-block"><div class="code-header">deal_schema.py - a strict, validated model of the deal</div><pre><code>from pydantic import BaseModel, Field, validator
 from typing import List, Literal
 
 class FeeLine(BaseModel):
@@ -670,7 +689,7 @@ class Deal(BaseModel):
     <h2>Rendering a Template That Legal Already Approved</h2>
 <p>The second rule is that the system never invents contract language. It only substitutes. Your legal team writes and approves the template once, with named placeholders where field values belong and conditional blocks where a clause exists only for some deal types. The renderer fills those placeholders and toggles blocks; it contributes no original wording of its own.</p>
 <p>We use <code>python-docx</code> to drive the .docx directly, which keeps the template in a format lawyers can proof in Word themselves, rather than a bespoke markup they would have to learn.</p>
-<div class="code-block"><div class="code-header">render_contract.py &mdash; placeholder substitution and conditional blocks</div><pre><code>from docx import Document
+<div class="code-block"><div class="code-header">render_contract.py - placeholder substitution and conditional blocks</div><pre><code>from docx import Document
 
 def render_contract(template_path: str, deal: Deal) -> Document:
     doc = Document(template_path)
@@ -705,7 +724,7 @@ def toggle_conditional_blocks(doc, contract_type):
 
     <h2>Validating Indonesian Numbers at the Boundary</h2>
 <p>The NPWP check-digit rule deserves its own treatment because it is a place where a shallow script and a correct script diverge. The 15-digit string encodes the taxpayer type in the first two digits, and the last three digits are a check value derived from the preceding twelve. A script that only checks the hyphen positions will pass real-looking but invalid numbers; a script that recomputes the check digits rejects them.</p>
-<div class="code-block"><div class="code-header">npwp_check.py &mdash; shape plus check-digit verification</div><pre><code>def normalize_npwp(raw: str) -> str:
+<div class="code-block"><div class="code-header">npwp_check.py - shape plus check-digit verification</div><pre><code>def normalize_npwp(raw: str) -> str:
     digits = "".join(ch for ch in raw if ch.isdigit())
     if len(digits) != 15:
         raise ValueError("NPWP must contain exactly 15 digits")
@@ -736,7 +755,7 @@ def validate_npwp(raw: str) -> bool:
     <h2>Electronic Signature Compliance in Indonesia (PSrE)</h2>
 <p>Indonesia treats a digital signature as evidentiary only when it meets the PSrE (Penyelenggara Sertifikat Elektronik) certification regime under the Ministry of Communication and Informatics, often abbreviated Kominfo. Operationally, that means you do not build your own signing key ceremony. You route envelopes through a certified provider such as Privy or VIDA, which already holds the PSrE certification, and you keep the audit trail that ties a specific person to a specific certificate at signing time.</p>
 <p>The engineering consequence is that "sign the document" is not a single call. It is an envelope with a defined recipient order and a callback hook, and your system must treat the provider's webhook as the source of truth for whether a signature happened. A returned "sent" is not a signature; a delivered webhook with a signing certificate fingerprint is.</p>
-<div class="code-block"><div class="code-header">signature_router.py &mdash; one interface, two certified providers</div><pre><code>def route_for_signature(deal: Deal, pdf_bytes: bytes):
+<div class="code-block"><div class="code-header">signature_router.py - one interface, two certified providers</div><pre><code>def route_for_signature(deal: Deal, pdf_bytes: bytes):
     provider = choose_provider(deal)
     if provider == "privy":
         envelope_id = privy_create_envelope(
@@ -765,7 +784,7 @@ def on_signature_webhook(payload):
 
     <h2>Tamper-Evident Archival, Not Just Storage</h2>
 <p>Storing a signed PDF somewhere is necessary but not sufficient for a contract. You also need a way to later prove that the file you stored is the file that was signed, unchanged. That is what the SHA-256 hash plus an append-only, versioned store gives you. You hash the signed bytes the moment they arrive, record the digest and the signing certificate fingerprint together, and never overwrite.</p>
-<div class="code-block"><div class="code-header">archive.py &mdash; hash-then-store, with an append-only audit row</div><pre><code>import hashlib
+<div class="code-block"><div class="code-header">archive.py - hash-then-store, with an append-only audit row</div><pre><code>import hashlib
 from datetime import datetime, timezone
 
 def archive_signed(envelope_id: str, pdf_bytes: bytes,

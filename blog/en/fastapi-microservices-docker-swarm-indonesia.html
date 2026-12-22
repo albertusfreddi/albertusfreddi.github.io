@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Deploying Lightweight FastAPI Microservices with Docker Swarm on Local Cloud | Albertus Freddi</title>
+<title>Deploying FastAPI Microservices with Docker Swarm</title>
 <meta name="description" content="Why Kubernetes is overkill for 95% of Indonesian startups: managing 8 distributed microservices on a $40/month local VPS cluster.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html">
-<meta property="og:title" content="Deploying Lightweight FastAPI Microservices with Docker Swarm on Local Cloud">
+<meta property="og:title" content="Deploying FastAPI Microservices with Docker Swarm">
 <meta property="og:description" content="Why Kubernetes is overkill for 95% of Indonesian startups: managing 8 distributed microservices on a $40/month local VPS cluster.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html">
 <meta property="og:type" content="article">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Deploying Lightweight FastAPI Microservices with Docker Swarm on Local Cloud">
+<meta property="og:image:alt" content="Deploying FastAPI Microservices with Docker Swarm">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Deploying Lightweight FastAPI Microservices with Docker Swarm on Local Cloud">
+<meta name="twitter:title" content="Deploying FastAPI Microservices with Docker Swarm">
 <meta name="twitter:description" content="Why Kubernetes is overkill for 95% of Indonesian startups: managing 8 distributed microservices on a $40/month local VPS cluster.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/fastapi-microservices-docker-swarm-indonesia.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Deploying Lightweight FastAPI Microservices with Docker Swarm on Local Cloud","description":"Why Kubernetes is overkill for 95% of Indonesian startups: managing 8 distributed microservices on a $40/month local VPS cluster.","datePublished":"2026-10-05T09:00:00+07:00","dateModified":"2026-10-05T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Deploying FastAPI Microservices with Docker Swarm","description":"Why Kubernetes is overkill for 95% of Indonesian startups: managing 8 distributed microservices on a $40/month local VPS cluster.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-10-05T09:00:00+07:00","dateModified":"2026-10-05T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/fastapi-microservices-docker-swarm-indonesia.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Deploying Lightweight FastAPI Microservices with Docker Swarm on Local Cloud</h1>
+<h1>Deploying FastAPI Microservices with Docker Swarm</h1>
 <div class="meta">
 <span>16 min read</span>
 <span>•</span>
@@ -637,7 +656,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
     <h2>Why Docker Swarm, Specifically</h2>
 <p>Swarm's value is not that it is powerful. It is that it is <em>proportionate</em>. It reuses the Docker concepts a team already knows, images and networks and volumes, and adds only a few: a <em>service</em> (a desired state of N replicas), a <em>stack</em> (a YAML file describing many services), and an overlay network that lets containers talk across hosts. That is nearly the entire API surface a small team has to hold in its head.</p>
 <p>The second reason is operational. Swarm does not need a separate control plane you babysit; the manager role runs on one of your existing nodes, with replicas elected automatically. For an eight-service system, a three-manager setup is the whole of the "platform," and it degrades gracefully to a two-manager quorum during maintenance. Compare that with standing up etcd, a scheduler, an API server, and a controller-manager, each with its own logs and its own way of failing.</p>
-<div class="code-block"><div class="code-header">docker-stack.yml &mdash; the entire top-level description of the system</div><pre><code>version: "3.8"
+<div class="code-block"><div class="code-header">docker-stack.yml - the entire top-level description of the system</div><pre><code>version: "3.8"
 
 services:
   api:
@@ -686,7 +705,7 @@ networks:
 
     <h2>Routing and TLS with Traefik, Not a Hand-Rolled Nginx</h2>
 <p>The most common mistake we see in small deployments is hand-maintaining an Nginx config that maps hostnames to upstream IPs. The moment replicas move or an IP changes, that config lies to you, and the outage comes from the one piece that was supposed to look simple. Traefik's Swarm provider reads the Docker API directly: it discovers healthy replicas automatically and loads routing rules from labels on the service itself.</p>
-<div class="code-block"><div class="code-header">labels on the api service &mdash; routing declared next to the app</div><pre><code>  api:
+<div class="code-block"><div class="code-header">labels on the api service - routing declared next to the app</div><pre><code>  api:
     image: registry.example.id/logistics-api:2.4.0
     deploy:
       labels:
@@ -701,7 +720,7 @@ networks:
 
     <h2>The FastAPI Side: Stateless, Health-Checked, and Horizontal</h2>
 <p>For microservices to actually scale horizontally, they have to obey one rule: a request can land on any replica and produce the same result. That means no in-memory session that is not also shared, no server-local file the next request depends on, and no state in the process that matters beyond a single request. FastAPI makes this easy to enforce because the framework keeps things explicit: dependencies are wired per-request, and anything with a lifecycle goes through a lifespan context.</p>
-<div class="code-block"><div class="code-header">main.py &mdash; a resilient, health-checked service entry point</div><pre><code>from contextlib import asynccontextmanager
+<div class="code-block"><div class="code-header">main.py - a resilient, health-checked service entry point</div><pre><code>from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 @asynccontextmanager
@@ -729,7 +748,7 @@ async def readyz():
 
     <h2>Rolling Deploys That Do Not Drop a Request</h2>
 <p>The whole reason to bother with orchestration at all is to deploy without dropping traffic. Swarm's <code>update_config</code> gives you three levers that, together, make a rolling deploy safe: <code>parallelism</code> controls how many replicas change at once, <code>order: start-first</code> means the new container starts and passes its health check before the old one stops, and <code>failure_action: rollback</code> means a failed deploy puts you back where you started instead of leaving you in a half-upgraded state.</p>
-<div class="code-block"><div class="code-header">deploy script &mdash; build once, promote by digest</div><pre><code>#!/usr/bin/env bash
+<div class="code-block"><div class="code-header">deploy script - build once, promote by digest</div><pre><code>#!/usr/bin/env bash
 set -euo pipefail
 
 SERVICE="$1"

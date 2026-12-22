@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<title>Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards | Albertus Freddi</title>
+<title>Edge Functions vs AWS Lambda for Live Dashboards</title>
 <meta name="description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.">
 <meta name="author" content="Albertus Freddi">
 <link rel="canonical" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
-<meta property="og:title" content="Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards">
+<meta property="og:title" content="Edge Functions vs AWS Lambda for Live Dashboards">
 <meta property="og:description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.">
 <meta property="og:url" content="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <meta property="og:type" content="article">
@@ -21,15 +21,15 @@
 <meta property="og:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards">
+<meta property="og:image:alt" content="Edge Functions vs AWS Lambda for Live Dashboards">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards">
+<meta name="twitter:title" content="Edge Functions vs AWS Lambda for Live Dashboards">
 <meta name="twitter:description" content="A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.">
 <meta name="twitter:image" content="https://albertusfreddi.github.io/og-image.jpg">
 <link rel="alternate" hreflang="en" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <link rel="alternate" hreflang="id" href="https://albertusfreddi.github.io/blog/id/supabase-edge-functions-vs-aws-lambda-dashboards.html">
 <link rel="alternate" hreflang="x-default" href="https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards","description":"A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.","datePublished":"2026-09-26T09:00:00+07:00","dateModified":"2026-09-26T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Edge Functions vs AWS Lambda for Live Dashboards","description":"A zero-cold-start architecture running on Deno at edge nodes close to Jakarta users, and what actually decides dashboard API latency.","image":"https://albertusfreddi.github.io/og-image.jpg","datePublished":"2026-09-26T09:00:00+07:00","dateModified":"2026-09-26T09:00:00+07:00","author":{"@type":"Person","name":"Albertus Freddi","url":"https://albertusfreddi.github.io/"},"publisher":{"@type":"Person","name":"Albertus Freddi"},"inLanguage":"en","mainEntityOfPage":"https://albertusfreddi.github.io/blog/en/supabase-edge-functions-vs-aws-lambda-dashboards.html"}</script>
 <style>
 :root {
   --ink: #0e0e0e;
@@ -181,11 +181,30 @@ article a {
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+article p a,
+article li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  margin: 0.2rem 0.15rem 0.2rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-bottom-color: rgba(200, 169, 110, 0.28);
+  border-radius: 6px;
+  vertical-align: middle;
 }
 
 article a:hover {
-  border-bottom-color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200, 169, 110, 0.14);
 }
 
 article ul, article ol {
@@ -614,7 +633,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
   <canvas id="hero-canvas"></canvas>
   <div class="hero-overlay"></div>
 </div>
-<h1>Why We Chose Supabase Edge Functions Over AWS Lambda for Real-Time Dashboards</h1>
+<h1>Edge Functions vs AWS Lambda for Live Dashboards</h1>
 <div class="meta">
 <span>16 min read</span>
 <span>•</span>
