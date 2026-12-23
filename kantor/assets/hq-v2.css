@@ -924,3 +924,39 @@ tr:hover td { background: var(--bg-subtle); }
 .tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(100, 116, 139, 0.18); vertical-align: top; }
 .tbl th { font-size: 12px; font-weight: 700; opacity: .8; white-space: nowrap; }
 .tbl td a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Infografis Stok Konten per Merek (24 Des 2026). Warna lolos validator dataviz: biru/oranye slot 1-2. */
+:root { --stok-siap: #257de0; --stok-naskah: #f47230; }
+body.theme-dark { --stok-siap: #338ced; --stok-naskah: #e76624; }
+#kartu-stok .card-head { gap: 10px; flex-wrap: wrap; }
+.stok-ubin { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-top: 12px; }
+.stok-ubin-isi { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; min-width: 0; }
+.stok-ubin-angka { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--ink); }
+.stok-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 16px 0 4px; font-size: 12.5px; color: var(--ink-muted); }
+.stok-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.stok-kotak { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.stok-bagian { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin: 18px 0 10px; }
+.stok-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+.stok-merek { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; background: var(--bg-surface); min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.stok-kepala { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.stok-nama { font-size: 15px; font-weight: 700; min-width: 0; overflow-wrap: break-word; }
+.stok-kepala-angka { display: flex; flex-direction: column; align-items: flex-end; text-align: right; flex-shrink: 0; }
+.stok-hari { font-size: 20px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+.stok-hari-nol { color: var(--ink-dim); }
+.stok-bar { display: flex; gap: 2px; height: 12px; border-radius: 4px; background: var(--bg-muted); overflow: hidden; }
+.stok-seg { display: block; height: 100%; border-radius: 4px; }
+.stok-seg-siap { background: var(--stok-siap); }
+.stok-seg-naskah { background: var(--stok-naskah); }
+.stok-bar-kosong { font-size: 10.5px; line-height: 12px; padding-left: 6px; color: var(--ink-dim); }
+.stok-rinci { display: grid; gap: 4px; font-size: 13px; }
+.stok-rinci div { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed var(--border); padding-top: 4px; }
+.stok-rinci div:first-child { border-top: 0; padding-top: 0; }
+.stok-rinci dt { color: var(--ink-muted); min-width: 0; overflow-wrap: break-word; }
+.stok-rinci dd { font-weight: 700; text-align: right; color: var(--ink); }
+.stok-catatan { margin-top: 12px; }
+.stok-tabel { margin-top: 8px; }
+.stok-tabel summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--primary); }
+body.theme-dark .stok-tabel summary { color: var(--stok-siap); }
+.stok-tabel table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.stok-tabel th, .stok-tabel td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.stok-tabel th[scope="row"], .stok-tabel thead th:first-child { text-align: left; }
