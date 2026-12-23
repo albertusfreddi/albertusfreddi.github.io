@@ -31,6 +31,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     business: ['Lini Bisnis (6 Unit Mandiri)', 'Peta 3D dan bedah detail per unit usaha agar kategori, pendapatan, dan hambatan tidak tercampur'],
     clipper: ['Auto-Clipper & 6 Portal', 'Tracker klip MP4, upload Buffer, website campaign, views, estimasi pendapatan, dan submit'],
     media: ['Media, Berita & YouTube Studio', 'Pemisahan jelas akun konten harian, akun brand, YouTube Lumen Fidei, Kids Music, dan SEO Blog'],
+    affiliate: ['Affiliate', 'Link produk, draf komentar, dan komentar tayang dari robot Threads @yuksa887'],
     board: ['Keputusan & Antrean', 'Approval gate pemilik, filter per lini, papan antrean kerja, dan perintah langsung'],
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
     api: ['API, MCP dan login', 'Edit API dan uji koneksi layanan setiap lini bisnis'],
@@ -40,6 +41,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     izzistack: ['Izzistack', 'Aplikasi kasir, stok, dan karyawan untuk usaha. Uang masuk dari biaya langganan bulanan.'],
     bittybe: ['Bittybe', 'Aplikasi kenalan 18+. Uang masuk dari top up dan premium.'],
     kiddosia_com: ['Kiddosia', 'Toko mainan anak. Uang masuk dari pesanan.'],
+    katolik: ['Lumen Fidei', 'Kanal YouTube Katolik, akun Katekese Katolik, dan balasan Threads-nya.'],
+    sosmed: ['Media Sosial', 'Akun Fakta Jarang Tau dan Bedah Berita: jadwal konten dan balasan Threads.'],
     freelance: ['Freelance & Produk Digital', 'Jasa web/konten dan produk digital. Uang masuk dari proyek dan penjualan.'],
   };
 
@@ -249,6 +252,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       loadOrders(),
       loadBudget(),
       loadMedia(),
+      loadAffiliate(),
       loadOrg(),
       loadIntegrasi(),
       loadRingkasan(),
@@ -1350,6 +1354,68 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     }
   }
 
+  /* ==================== MENU AFFILIATE ==================== */
+
+  async function loadAffiliate() {
+    const el = $('affiliate-isi');
+    if (!el) return;
+    try {
+      const d = await apiFetch('/api/affiliate');
+      if (!d.ok) throw new Error(d.message || 'Data affiliate tidak terbaca');
+      renderAffiliate(el, d);
+    } catch (err) {
+      el.innerHTML = `<div class="card"><p class="card-sub">Gagal memuat data affiliate: ${escapeHtml(err.message)}</p></div>`;
+    }
+  }
+
+  function renderAffiliate(el, d) {
+    const j = d.jumlah || {};
+    const t = d.tugas || {};
+    const tautan = (url, teks) => (/^https:\/\//.test(url || '')
+      ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(teks)}</a>` : '-');
+    const warna = { tayang: 'badge-emerald', disetujui: 'badge-primary', 'siap ditinjau': 'badge-amber' };
+    const kpi = (label, nilai, sub) => `<div class="kpi-card"><div class="kpi-label">${escapeHtml(label)}</div>
+      <div class="kpi-val">${escapeHtml(String(nilai))}</div><div class="kpi-sub">${escapeHtml(sub)}</div></div>`;
+    const barang = (d.riset || {}).barang || [];
+    el.innerHTML = `
+      <div class="kpi-grid">
+        ${kpi('Link produk masuk', j.kiriman ?? 0, `${j.menunggu_draf ?? 0} menunggu draf`)}
+        ${kpi('Perlu persetujuan Anda', j.siap_ditinjau ?? 0, 'Setujui atau tolak di bot Telegram')}
+        ${kpi('Disetujui, menunggu tayang', j.disetujui ?? 0, `Batas ${d.batas_harian ?? '-'} komentar per hari`)}
+        ${kpi('Sudah tayang', j.tayang ?? 0, `${j.tayang_hari_ini ?? 0} hari ini dari ${d.akun || '-'}`)}
+      </div>
+      <div class="card">
+        <div class="card-head"><div>
+          <div class="card-title">Robot affiliate</div>
+          <div class="card-sub">Terakhir jalan: ${escapeHtml(t.terakhir || '-')} · Berikutnya: ${escapeHtml(t.berikut || '-')}</div>
+        </div><span class="badge ${t.ok ? 'badge-emerald' : 'badge-rose'}">${t.ok ? 'Berjalan normal' : 'Putaran terakhir gagal'}</span></div>
+        ${t.ok ? '' : `<p class="card-sub">${escapeHtml(d.galat_terakhir || t.pesan || `Kode hasil ${t.kode || '-'}`)}</p>`}
+        <p class="card-sub"><strong>Komisi:</strong> ${escapeHtml((d.komisi || {}).pesan || '-')}</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Link dan komentar</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>No</th><th>Produk</th><th>Status</th><th>Komentar</th><th>Tautan</th></tr></thead>
+          <tbody>${(d.kiriman || []).map((k) => `<tr>
+            <td class="mono">#${escapeHtml(String(k.id))}</td>
+            <td>${escapeHtml(k.catatan || k.domain || '-')}</td>
+            <td><span class="badge ${warna[k.status] || 'badge-muted'}">${escapeHtml(k.status || '-')}</span></td>
+            <td>${escapeHtml(k.teks || 'Belum ada draf')}</td>
+            <td>${tautan(k.url, 'Produk')}<br>${tautan(k.target, 'Utas')}<br>${tautan(k.url_tayang, 'Komentar tayang')}</td>
+          </tr>`).join('') || '<tr><td colspan="5" class="card-sub">Belum ada link produk. Kirim lewat tombol "Kirim link affiliate" di Telegram.</td></tr>'}</tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Barang yang sedang ramai (riset ${escapeHtml((d.riset || {}).tanggal || 'belum ada')})</div>
+        ${barang.map((b) => `<p class="card-sub" style="margin-top:8px"><strong>${escapeHtml(b.nama)}</strong> · cari di Shopee: ${escapeHtml(b.kata_kunci_shopee)}<br>${escapeHtml(b.alasan)}</p>`).join('') || '<p class="card-sub">Belum ada hasil riset.</p>'}
+      </div>
+      <div class="card">
+        <div class="card-title">Catatan robot terbaru</div>
+        ${(d.log || []).map((b) => `<div class="card-sub mono">${escapeHtml(b)}</div>`).join('') || '<p class="card-sub">Belum ada catatan.</p>'}
+      </div>
+    `;
+  }
+
   function renderSosmedAccounts(sos) {
     const grid = $('media-accounts-grid');
     if (!grid) return;
@@ -1380,7 +1446,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
                   <div class="card-title">${escapeHtml(m)}</div>
                   <div class="card-sub">${escapeHtml(a.handle || '-')} · ${escapeHtml(a.platform || '-')}</div>
                 </div>
-                <span class="badge ${a.tersambung ? 'badge-emerald' : 'badge-amber'}">${a.tersambung ? 'Aktif' : 'Butuh Setup'}</span>
+                <span class="badge ${(a.keadaan ? a.keadaan === 'aktif' : a.tersambung) ? 'badge-emerald' : 'badge-amber'}">${escapeHtml(a.label_status || (a.tersambung ? 'Aktif' : 'Butuh Setup'))}</span>
               </div>
               <div class="card-sub"><strong>Jalur:</strong> ${escapeHtml(a.terhubung_di || '-')}</div>
               <div class="account-counts">
@@ -2505,7 +2571,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     // Menu per sektor (perintah pemilik 13 Des 2026): tab "business" dengan satu lini terpilih dari sidebar.
     if (tab === 'business') STATE.selectedBizId = biz || 'all';
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active',
-      b.dataset.tab === tab && (b.dataset.biz || '') === (tab === 'business' ? biz : (b.dataset.biz || ''))));
+      b.dataset.tab === tab && (b.dataset.biz || '') === biz));
     document.querySelectorAll('.view-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${tab}`));
     $('panel-business')?.classList.toggle('fokus-sektor', tab === 'business' && Boolean(biz));
     const meta = TAB_META[tab];
@@ -2514,7 +2580,15 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
       if ($('page-subtitle')) $('page-subtitle').textContent = meta[1];
     }
     const sektor = SEKTOR_META[biz];
-    if (tab === 'business' && sektor) {
+    // Tiap menu bisnis hanya menampilkan laporan Threads miliknya; tanpa pilihan bisnis, semuanya tampil.
+    document.querySelectorAll(`#panel-${tab} [data-threads-menu]`).forEach((k) => {
+      k.style.display = ['business', 'media'].includes(tab) && biz && k.dataset.threadsMenu !== biz ? 'none' : '';
+    });
+    if (tab === 'media') {
+      applyMediaSubTab(biz || 'all');
+      document.querySelectorAll('#lagu-anak-card, #panel-media > .sektor-info').forEach((k) => { k.style.display = biz ? 'none' : ''; });
+    }
+    if (sektor) {
       if ($('page-title')) $('page-title').textContent = sektor[0];
       if ($('page-subtitle')) $('page-subtitle').textContent = sektor[1];
     }
@@ -2524,6 +2598,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js';
     }
     if (tab === 'api') {
       loadIntegrasi();
+    }
+    if (tab === 'affiliate') {
+      loadAffiliate();
     }
   }
 

@@ -85,6 +85,18 @@
           <span class="nav-dot"></span>
           <span>Lagu Anak &amp; YouTube</span>
         </button>
+        <button class="nav-btn" data-tab="media" data-biz="katolik" type="button">
+          <span class="nav-dot"></span>
+          <span>Lumen Fidei</span>
+        </button>
+        <button class="nav-btn" data-tab="media" data-biz="sosmed" type="button">
+          <span class="nav-dot"></span>
+          <span>Media Sosial (Fakta &amp; Berita)</span>
+        </button>
+        <button class="nav-btn" data-tab="affiliate" type="button">
+          <span class="nav-dot"></span>
+          <span>Affiliate</span>
+        </button>
         <button class="nav-btn" data-tab="business" data-biz="izzistack" type="button">
           <span class="nav-dot"></span>
           <span>Izzistack</span>
@@ -165,6 +177,12 @@
               </div>
             </div>
             <div id="jadwal-tayang"><div class="card-sub">Memuat jadwal...</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Balasan Threads Menunggu Persetujuan</div>
+            <div class="card-sub">Sama dengan yang dikirim ke Telegram. Cukup jawab di salah satu tempat. Laporan lengkap ada di menu tiap bisnis.</div>
+            <div id="threads-persetujuan"><div class="card-sub">Memuat balasan Threads...</div></div>
           </div>
 
           <div class="card">
@@ -250,6 +268,11 @@
           </div>
 
           <div id="sektor-info-biz" class="sektor-info"></div>
+          <div class="threads-bisnis">
+            <div class="card" data-threads-menu="izzistack"><p class="card-sub">Memuat laporan balasan Threads...</p></div>
+            <div class="card" data-threads-menu="bittybe"><p class="card-sub">Memuat laporan balasan Threads...</p></div>
+            <div class="card" data-threads-menu="kiddosia_com"><p class="card-sub">Memuat laporan balasan Threads...</p></div>
+          </div>
           <div id="business-cards"></div>
 
           <div class="card">
@@ -276,6 +299,7 @@
         <!-- Panel 3: Auto-Clipper & Portal (Khusus ClipForge AI, Terpisah Total) -->
         <section id="panel-clipper" class="view-panel">
           <div class="sektor-info" data-lini="clipper"></div>
+          <div class="card" data-threads-menu="clipper"><p class="card-sub">Memuat laporan balasan Threads...</p></div>
           <div class="card">
             <div class="card-head">
               <div>
@@ -314,8 +338,16 @@
           </div>
         </section>
 
+        <!-- Panel Affiliate: pantauan autopilot Threads (hanya baca) -->
+        <section id="panel-affiliate" class="view-panel">
+          <div class="card" data-threads-menu="affiliate"><p class="card-sub">Memuat laporan balasan Threads...</p></div>
+          <div id="affiliate-isi"style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px"><p class="card-sub">Memuat data affiliate...</p></div>
+        </section>
+
         <!-- Panel 4: Media, Berita & YouTube Studio -->
         <section id="panel-media" class="view-panel">
+          <div class="card" data-threads-menu="katolik"><p class="card-sub">Memuat laporan balasan Threads...</p></div>
+          <div class="card" data-threads-menu="sosmed"><p class="card-sub">Memuat laporan balasan Threads...</p></div>
           <div class="sektor-info" data-lini="lagu_anak"></div>
           <div class="card" id="lagu-anak-card">
             <div class="card-head">
@@ -657,7 +689,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js?v=20261214-cepat"></script>
-  <script src="assets/jadwal.js?v=20261219-v8"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261223-threads"></script>
+  <script src="assets/jadwal.js?v=20261223-threads"></script>
 </body>
 </html>

@@ -293,9 +293,10 @@
           const badge = n.jenis === 'permintaan'
             ? '<span style="color:#fbbf24;font-weight:600">[PERMINTAAN]</span>'
             : '<span style="color:#34d399;font-weight:600">[LAPORAN]</span>';
+          const putus = n.keputusan ? ` <span style="color:#34d399;font-weight:600">· ${esc(n.keputusan)}</span>` : '';
           const teks = esc(n.teks || '').replace(/\n/g, '<br>');
           return `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px">
-            <div class="card-sub">${badge} · ${esc(jam(n.waktu))} WIB</div>
+            <div class="card-sub">${n.keputusan ? badge.replace('#fbbf24', '#94a3b8') : badge} · ${esc(jam(n.waktu))} WIB${putus}</div>
             <div style="margin-top:3px;white-space:normal">${teks}</div>
           </div>`;
         }).join('') + '</div>');
@@ -304,6 +305,82 @@
     }
     elNotif.innerHTML = parts.join('');
   }
+
+  // ===== Balasan Threads: laporan per menu bisnis dan persetujuan (perintah pemilik 23 Des 2026) =====
+  const NOMOR_THREADS = 9000000; // sama dengan NOMOR_THREADS di persetujuan_jadwal.py
+  const STATUS_THREADS = {
+    siap: ['Menunggu persetujuan Anda', 'badge-amber'], disetujui: ['Disetujui, antre tayang', 'badge-primary'], mengirim: ['Sedang dikirim', 'badge-primary'],
+    tayang: ['Sudah tayang', 'badge-emerald'], sebagian: ['Tayang, link menyusul', 'badge-amber'], gagal: ['Gagal tayang', 'badge-rose'],
+    periksa: ['Perlu dicek', 'badge-rose'], ditolak: ['Ditolak', 'badge-muted'],
+  };
+  const tautan = (url, teks) => (/^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 12px 12px 0;text-decoration:underline">${esc(teks)}</a>` : '');
+
+  function kartuDrafThreads(d, akun, menu = '') {
+    const [label, warna] = STATUS_THREADS[d.status] || [d.status, 'badge-muted'];
+    const tombol = d.status === 'siap'
+      ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-emerald" style="min-height:44px;min-width:88px" data-threads="setuju" data-id="${esc(d.id)}" type="button">Terima</button>
+          <button class="btn btn-sm btn-rose" style="min-height:44px;min-width:88px" data-threads="tolak" data-id="${esc(d.id)}" type="button">Tolak</button></div>` : '';
+    return `<div style="padding:12px 0;border-bottom:1px solid rgba(148,163,184,.25);overflow-wrap:anywhere">
+      <div><b>#${esc(d.id)}</b> ${menu ? esc(menu) + ' · ' : ''}@${esc(akun)} <span class="badge ${warna}">${esc(label)}</span>${d.tayang ? ` <span class="card-sub">${esc(d.tayang.slice(0, 16).replace('T', ' '))} WIB</span>` : ''}</div>
+      <div class="card-sub" style="margin-top:4px">Utas: ${esc(d.utas)}</div>
+      <div style="margin-top:6px;white-space:pre-wrap">${esc(d.komentar1)}</div>
+      <div class="card-sub" style="margin-top:6px;white-space:pre-wrap">${esc(d.komentar2)}</div>
+      <div class="card-sub">${tautan(d.target, 'Buka utas')}${tautan(d.url1, 'Buka balasan kita')}${tautan(d.sumber, 'Sumber fakta')}</div>
+      ${tombol}</div>`;
+  }
+
+  function renderThreads(t) {
+    const kotak = [...document.querySelectorAll('[data-threads-menu]')];
+    const antre = document.getElementById('threads-persetujuan');
+    if (!t || t.galat) {
+      const pesan = '<p class="card-sub">Data balasan Threads belum bisa dibaca. Coba klik Segarkan Data.</p>';
+      kotak.forEach((k) => { k.innerHTML = pesan; });
+      if (antre) antre.innerHTML = pesan;
+      return;
+    }
+    if (antre) {
+      antre.innerHTML = Object.values(t).flatMap((m) => m.akun.flatMap((a) => a.draf.filter((d) => d.status === 'siap').map((d) => kartuDrafThreads(d, a.akun, m.nama)))).join('')
+        || '<p class="card-sub" style="margin-top:8px">Semua balasan Threads sudah Anda putuskan.</p>';
+    }
+    kotak.forEach((k) => {
+      const m = t[k.dataset.threadsMenu];
+      if (!m) { k.innerHTML = '<p class="card-sub">Belum ada akun Threads untuk bisnis ini.</p>'; return; }
+      const terbuka = Boolean(k.querySelector('details[open]'));
+      k.innerHTML = `<div class="card-title">Laporan balasan Threads: ${esc(m.nama)}</div>` + m.akun.map((a) => {
+        const tunggu = a.draf.filter((d) => d.status === 'siap');
+        const lain = a.draf.filter((d) => d.status !== 'siap');
+        const angka = (l, v, s) => `<div class="kpi-card"><div class="kpi-label">${l}</div><div class="kpi-val">${esc(v)}</div><div class="kpi-sub">${s}</div></div>`;
+        return `<div style="margin-top:12px"><b>@${esc(a.akun)}</b>${a.belum_login ? ' <span class="badge badge-rose">Belum login di komputer kantor</span>' : ''}
+          <div class="kpi-grid" style="margin-top:8px;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+            ${angka('Tayang hari ini', `${a.tayang_hari_ini} dari ${a.target}`, '7 hari terakhir: ' + a.sepekan.map((h) => esc(h.tayang)).join(', '))}
+            ${angka('Menunggu Anda', a.menunggu, 'Terima atau tolak di bawah')}
+            ${angka('Antre tayang', a.disetujui, 'Sudah disetujui')}
+            ${angka('Bermasalah hari ini', a.bermasalah, 'Gagal atau perlu dicek')}
+          </div>
+          ${a.catatan ? `<p class="card-sub" style="margin-top:8px;overflow-wrap:anywhere">Catatan robot terakhir: ${esc(a.catatan)}</p>` : ''}
+          ${tunggu.map((d) => kartuDrafThreads(d, a.akun)).join('')}
+          ${lain.length ? `<details${terbuka ? ' open' : ''} style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;line-height:44px">Antrean dan riwayat (${lain.length})</summary>${lain.map((d) => kartuDrafThreads(d, a.akun)).join('')}</details>` : ''}
+        </div>`;
+      }).join('');
+    });
+  }
+
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-threads]');
+    if (!b) return;
+    if (b.dataset.threads === 'tolak' && !window.confirm(`Tolak balasan Threads #${b.dataset.id}?`)) return;
+    b.disabled = true;
+    try {
+      const r = await rawApi('/api/jadwal/putuskan', { nos: [NOMOR_THREADS + Number(b.dataset.id)], aksi: b.dataset.threads });
+      window.alert(r.data?.message || `Gagal (HTTP ${r.status})`);
+    } catch {
+      window.alert('Gagal menghubungi server dasbor.');
+    } finally {
+      b.disabled = false;
+      muatSemua(true);
+    }
+  });
 
   async function muatSemua(paksa = false) {
     if (!token()) return;
@@ -328,6 +405,7 @@
     }
     renderJadwal(jdw);
     renderNotifikasi(ntf);
+    renderThreads(ntf?.threads);
   }
 
   async function kirimKeputusanJadwal(nosCsv, aksi, catatan) {
