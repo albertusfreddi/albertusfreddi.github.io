@@ -54,7 +54,7 @@
       baris.push([`Threads @${esc(m.threads.akun)}`, `${angka(m.threads.siap)} disetujui${m.threads.menunggu ? `, ${angka(m.threads.menunggu)} menunggu jawaban` : ''}`]);
     }
     const kepala = m.video
-      ? `<div class="stok-kepala-angka">${hari(v.video)}<span class="muted-xs">video medsos siap</span></div>`
+      ? `<div class="stok-kepala-angka">${hari(v.video)}<span class="muted-xs">video medsos siap, target 30</span></div>`
       : `<div class="stok-kepala-angka"><span class="muted-xs">khusus Threads</span></div>`;
     return `<article class="stok-merek">
       <div class="stok-kepala"><h4 class="stok-nama">${esc(m.nama)}</h4>${kepala}</div>
