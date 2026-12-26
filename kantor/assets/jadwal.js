@@ -223,7 +223,12 @@
     }
     const bagian = [];
     if (grupPerlu.size) {
-      bagian.push(`<div style="font-weight:600;margin-bottom:6px">Menunggu Persetujuan Anda (${grupPerlu.size} media · ${perlu.length} jadwal kanal)</div>` +
+      // Tombol Approve Semua (perintah pemilik 27 Des 2026): setujui semua jadwal yang menunggu dalam 1 klik.
+      const semuaNos = perlu.map((x) => x.no).join(',');
+      bagian.push(`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div style="font-weight:600">Menunggu Persetujuan Anda (${grupPerlu.size} media · ${perlu.length} jadwal kanal)</div>
+          <button class="btn btn-sm btn-emerald" style="min-height:44px" data-jdw-semua="${esc(semuaNos)}" type="button">Approve Semua (${perlu.length} jadwal)</button>
+        </div>` +
         [...grupPerlu.values()].map((grp) => renderGrupJadwal(grp, d.label, true)).join(''));
     } else {
       bagian.push('<div class="card-sub" style="margin-bottom:10px">Semua jadwal tayang aktif sudah Anda putuskan. Tidak ada yang menunggu persetujuan.</div>');
@@ -259,7 +264,9 @@
     const tunggu = d.menunggu || [];
     const selesaiReq = d.sudah_diputuskan || [];
     if (tunggu.length) {
-      parts.push('<div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:6px">Permintaan Menunggu Persetujuan Anda (' + tunggu.length + ')</div>' +
+      const semuaKode = tunggu.slice(0, 10).map((m) => m.kode).join(',');
+      parts.push('<div style="margin-bottom:14px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-weight:600">Permintaan Menunggu Persetujuan Anda (' + tunggu.length + ')</div>' +
+        `<button class="btn btn-sm btn-emerald" style="min-height:44px" data-req-semua="${esc(semuaKode)}" type="button">Approve Semua (${Math.min(tunggu.length, 10)} permintaan)</button></div>` +
         tunggu.slice(0, 10).map((m) =>
           `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px">
             <div><b>[${esc(m.kode)}]</b> ${esc(m.ringkas)}</div>
@@ -340,8 +347,13 @@
       return;
     }
     if (antre) {
-      antre.innerHTML = Object.values(t).flatMap((m) => m.akun.flatMap((a) => a.draf.filter((d) => d.status === 'siap').map((d) => kartuDrafThreads(d, a.akun, m.nama)))).join('')
-        || '<p class="card-sub" style="margin-top:8px">Semua balasan Threads sudah Anda putuskan.</p>';
+      const siap = Object.values(t).flatMap((m) => m.akun.flatMap((a) => a.draf.filter((d) => d.status === 'siap').map((d) => ({ d, akun: a.akun, menu: m.nama }))));
+      const tombolSemua = siap.length
+        ? `<div style="margin-top:8px"><button class="btn btn-sm btn-emerald" style="min-height:44px" data-threads-semua="${esc(siap.map((x) => x.d.id).join(','))}" type="button">Approve Semua (${siap.length} balasan)</button></div>`
+        : '';
+      antre.innerHTML = siap.length
+        ? tombolSemua + siap.map((x) => kartuDrafThreads(x.d, x.akun, x.menu)).join('')
+        : '<p class="card-sub" style="margin-top:8px">Semua balasan Threads sudah Anda putuskan.</p>';
     }
     kotak.forEach((k) => {
       const m = t[k.dataset.threadsMenu];
@@ -367,6 +379,22 @@
   }
 
   document.addEventListener('click', async (ev) => {
+    const bs = ev.target.closest('[data-threads-semua]');
+    if (bs) {
+      const ids = String(bs.dataset.threadsSemua || '').split(',').map((x) => Number(x)).filter((n) => n > 0);
+      if (!ids.length || !window.confirm(`Setujui semua ${ids.length} balasan Threads yang menunggu?`)) return;
+      bs.disabled = true;
+      try {
+        const r = await rawApi('/api/jadwal/putuskan', { nos: ids.map((n) => NOMOR_THREADS + n), aksi: 'setuju' });
+        window.alert(r.data?.message || `Gagal (HTTP ${r.status})`);
+      } catch {
+        window.alert('Gagal menghubungi server dasbor.');
+      } finally {
+        bs.disabled = false;
+        muatSemua(true);
+      }
+      return;
+    }
     const b = ev.target.closest('[data-threads]');
     if (!b) return;
     if (b.dataset.threads === 'tolak' && !window.confirm(`Tolak balasan Threads #${b.dataset.id}?`)) return;
@@ -441,6 +469,22 @@
   }
 
   el?.addEventListener('click', async (ev) => {
+    const bs = ev.target.closest('[data-jdw-semua]');
+    if (bs) {
+      const nos = String(bs.dataset.jdwSemua || '').split(',').map((x) => Number(x)).filter((n) => n > 0);
+      if (!nos.length || !window.confirm(`Setujui semua ${nos.length} jadwal tayang yang menunggu? Semuanya akan tayang sesuai jadwal.`)) return;
+      bs.disabled = true;
+      try {
+        const r = await rawApi('/api/jadwal/putuskan', { no: nos[0], nos, aksi: 'setuju' });
+        window.alert(r.ok && r.data?.ok ? `${nos.length} jadwal disetujui.` : (r.data?.message || `Gagal (HTTP ${r.status})`));
+      } catch {
+        window.alert('Gagal menghubungi server dasbor.');
+      } finally {
+        bs.disabled = false;
+        muatSemua(true);
+      }
+      return;
+    }
     const b = ev.target.closest('[data-jdw]');
     if (!b) return;
     const aksi = b.dataset.jdw;
@@ -470,6 +514,27 @@
   });
 
   elNotif?.addEventListener('click', async (ev) => {
+    const bs = ev.target.closest('[data-req-semua]');
+    if (bs) {
+      const kodes = String(bs.dataset.reqSemua || '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (!kodes.length || !window.confirm(`Setujui semua ${kodes.length} permintaan (${kodes.join(', ')})? Kantor akan menjalankan rekomendasinya, termasuk yang menghapus berkas atau mengubah harga.`)) return;
+      bs.disabled = true;
+      let ok = 0;
+      const gagal = [];
+      for (const kode of kodes) {
+        try {
+          const q = await rawApi('/api/command', { command: `[KEPUTUSAN PEMILIK WEB] SETUJU [${kode}]`, sumber: 'dasbor', ref: `req:putuskan:${kode}:setuju` });
+          if (q.ok) ok += 1; else gagal.push(kode);
+        } catch {
+          gagal.push(kode);
+        }
+      }
+      try { await rawApi('/api/strategi/refresh', { sumber: 'dasbor' }); } catch {}
+      window.alert(`${ok} dari ${kodes.length} permintaan disetujui.` + (gagal.length ? ` Gagal: ${gagal.join(', ')}` : ''));
+      bs.disabled = false;
+      muatSemua(true);
+      return;
+    }
     const b = ev.target.closest('[data-req]');
     if (!b) return;
     const aksi = b.dataset.req;
