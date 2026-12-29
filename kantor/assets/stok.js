@@ -63,13 +63,16 @@
     </article>`;
   }
 
-  // Empat bisnis (Personal Branding tidak punya stok) tampil di Ringkasan; akun lain cukup sisa stoknya di Statistik Medsos.
+  // Empat bisnis (Personal Branding tidak punya stok) tampil di Ringkasan, Katekese di menunya sendiri, sisanya di Bisnis Discontinue.
   const BISNIS = ['izzistack', 'bittybe', 'kiddosia'];
 
   function renderLain(d) {
+    const kat = d.merek.find((m) => m.id === 'katekese' && m.video);
+    const elKat = document.getElementById('stok-katekese');
+    if (elKat && kat) elKat.innerHTML = kartuMerek(kat, Math.max(1, kat.video.video + kat.video.naskah));
     const elLain = document.getElementById('stok-lain');
     if (!elLain) return;
-    const isi = d.merek.filter((m) => !BISNIS.includes(m.id) && m.video).map((m) => [m.nama, m.video.video, 'video'])
+    const isi = d.merek.filter((m) => !BISNIS.includes(m.id) && m.id !== 'katekese' && m.video).map((m) => [m.nama, m.video.video, 'video'])
       .concat(d.youtube.map((y) => [y.nama, (y.video || 0) + (y.terjadwal || 0), y.satuan]));
     elLain.innerHTML = `<dl class="stok-rinci">${isi.map(([n, j, sat]) => `<div><dt>${esc(n)}</dt><dd>${angka(j)} ${esc(sat)}</dd></div>`).join('')}</dl>`;
   }
@@ -85,6 +88,8 @@
   }
 
   function render(d) {
+    // Angka naskah dari server mencakup yang videonya sudah jadi; yang ditampilkan hanya yang belum dirender.
+    d = { ...d, merek: d.merek.map((m) => (m.video ? { ...m, video: { ...m.video, naskah: Math.max(0, m.video.naskah - m.video.video) } } : m)) };
     renderLain(d);
     d = { ...d, merek: d.merek.filter((m) => BISNIS.includes(m.id)) };
     const jml = (f) => d.merek.reduce((n, m) => n + Number(f(m) || 0), 0);

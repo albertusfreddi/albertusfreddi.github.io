@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/hq-v2.css?v=20261229-4bisnis-b">
+  <link rel="stylesheet" href="assets/hq-v2.css?v=20261229-4bisnis-d">
 </head>
 <body class="auth-locked">
   <!-- Zero-Trust Auth Gate -->
@@ -97,10 +97,19 @@
           <span class="nav-dot"></span>
           <span>Peta 4 Bisnis</span>
         </button>
+        <div class="nav-group">Misi ibadah</div>
+        <button class="nav-btn" data-tab="katekese" type="button">
+          <span class="nav-dot"></span>
+          <span>Katekese Katolik</span>
+        </button>
         <div class="nav-group">Medsos</div>
         <button class="nav-btn" data-tab="statistik" type="button">
           <span class="nav-dot"></span>
           <span>Statistik Medsos</span>
+        </button>
+        <button class="nav-btn" data-tab="discontinue" type="button">
+          <span class="nav-dot"></span>
+          <span>Bisnis Discontinue</span>
         </button>
         <div class="nav-group">Kantor</div>
         <button class="nav-btn" data-tab="target" type="button">
@@ -158,7 +167,7 @@
             <div class="card-head">
               <div>
                 <div class="card-title">Stok Konten Izzistack, Bittybe, dan Kiddosia</div>
-                <div class="card-sub">Video, naskah, blog, dan Threads yang sudah siap tayang. Stok akun lain ada di menu Statistik Medsos.</div>
+                <div class="card-sub">Video, naskah, blog, dan Threads yang sudah siap tayang. Stok Katekese Katolik dan Bisnis Discontinue ada di menunya masing-masing.</div>
               </div>
               <span id="stok-waktu" class="muted-xs mono"></span>
             </div>
@@ -291,11 +300,27 @@
         <!-- Panel Statistik Medsos: hanya baca, semua akun (perintah pemilik 29 Des 2026) -->
         <section id="panel-statistik" class="view-panel">
           <div id="statistik-isi"><div class="card"><p class="card-sub">Memuat statistik...</p></div></div>
+        </section>
+
+        <!-- Panel Katekese Katolik: misi ibadah pemilik, dipertahankan; produksi dijeda (tugas PT_CBA_Produksi_Katekese dimatikan 29 Des 2026) -->
+        <section id="panel-katekese" class="view-panel">
           <div class="card">
-            <div class="card-title">Sisa konten akun media yang masih akan diunggah</div>
-            <div class="card-sub" style="margin-bottom:12px">Persetujuan jadwal dan balasan Threads akun-akun ini tetap ada di Ringkasan.</div>
+            <div class="card-title">Produksi sedang dijeda</div>
+            <div class="card-sub" style="margin-bottom:12px">Pembuatan video baru dihentikan sementara atas permintaan pemilik, 29 Des 2026. Video yang sudah jadi tetap tayang satu per hari. Persetujuan jadwal ada di Ringkasan.</div>
+            <div id="stok-katekese"><p class="card-sub">Menghitung stok...</p></div>
+          </div>
+          <div id="katekese-isi"><div class="card"><p class="card-sub">Memuat statistik...</p></div></div>
+        </section>
+
+        <!-- Panel Bisnis Discontinue: tidak dihapus, hanya habiskan stok dan pantau angkanya (29 Des 2026) -->
+        <section id="panel-discontinue" class="view-panel">
+          <div class="card">
+            <div class="card-title">Catatan</div>
+            <div class="card-sub">Bisnis di halaman ini tidak dikembangkan lagi, tetapi tidak dihapus. Sisa video yang sudah diproduksi tetap diunggah sampai habis, tanpa membuat video baru. Views, like, dan komentar tetap dipantau.</div>
+            <h3 class="stok-bagian">Sisa yang akan diunggah</h3>
             <div id="stok-lain"><p class="card-sub">Menghitung stok...</p></div>
           </div>
+          <div id="discontinue-isi"><div class="card"><p class="card-sub">Memuat statistik...</p></div></div>
         </section>
 
         <!-- Panel 5: Keputusan & Antrean -->
@@ -496,8 +521,8 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js?v=20261229-4bisnis-b"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261229-4bisnis-d"></script>
   <script src="assets/jadwal.js?v=20261227-approve-semua"></script>
-  <script src="assets/stok.js?v=20261229-4bisnis-b"></script>
+  <script src="assets/stok.js?v=20261229-4bisnis-d"></script>
 </body>
 </html>

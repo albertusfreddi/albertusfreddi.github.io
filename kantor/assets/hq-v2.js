@@ -1,4 +1,4 @@
-import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
+import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
 
 (() => {
   'use strict';
@@ -23,6 +23,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
     overview: ['Ringkasan Semua Bisnis', 'Uang, target, keputusan yang menunggu Anda, dan kondisi tiap bisnis dalam satu layar'],
     business: ['Peta 4 Bisnis', 'Izzistack, Bittybe, Kiddosia, dan Personal Branding: angka, uang, dan hambatan tiap bisnis'],
     statistik: ['Statistik Medsos', 'Views, like, komentar, dan jumlah video tiap akun, termasuk YouTube Shorts, YouTube lagu anak, dan Lumen Fidei'],
+    katekese: ['Katekese Katolik', 'Misi ibadah: tetap dipertahankan, produksi video baru sedang dijeda'],
+    discontinue: ['Bisnis Discontinue', 'Tidak dikembangkan lagi. Sisa video tetap diunggah dan angkanya tetap dipantau'],
     board: ['Keputusan & Antrean', 'Approval gate pemilik, filter per lini, papan antrean kerja, dan perintah langsung'],
     org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
     api: ['API, MCP dan login', 'Edit API dan uji koneksi layanan setiap lini bisnis'],
@@ -247,14 +249,16 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
     ]);
   }
 
-  // Keputusan dan antrean milik bisnis yang dimatikan tidak ditampilkan (perintah pemilik 29 Des 2026), tetapi jumlahnya disebut.
+  // Keputusan dan antrean milik bisnis yang dimatikan dipindah ke menu Bisnis Discontinue (perintah pemilik 29 Des 2026).
   const UNIT_MATI = /^(affiliate|lini 6|kids music)/i;
   const KODE_MATI = /^\[?(YT|KIDS)-/i;
   function tanpaBisnisMati(s) {
     const gates = (s.approval_gates || []).filter((g) => !KODE_MATI.test(g.title || ''));
     const queue = (s.antrean_kerja || []).filter((q) => !UNIT_MATI.test(q.business_unit || ''));
     const buka = (l) => l.filter((q) => !q.done).length;
-    return { ...s, approval_gates: gates, antrean_kerja: queue,
+    const mati = (s.approval_gates || []).filter((g) => KODE_MATI.test(g.title || '')).map((g) => ['Keputusan', g.title])
+      .concat((s.antrean_kerja || []).filter((q) => !q.done && UNIT_MATI.test(q.business_unit || '')).map((q) => [q.business_unit, q.title || q.task]));
+    return { ...s, approval_gates: gates, antrean_kerja: queue, pekerjaan_mati: mati,
       disembunyikan: (s.approval_gates || []).length - gates.length + buka(s.antrean_kerja || []) - buka(queue) };
   }
 
@@ -931,7 +935,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
 
     const sumEl = $('gates-summary-sub');
     if (sumEl) {
-      sumEl.textContent = `Menampilkan ${filteredGates.length} dari ${gates.length} item menunggu keputusan pemilik${s.disembunyikan ? ` · ${s.disembunyikan} item milik bisnis yang dimatikan tidak ditampilkan` : ''}`;
+      sumEl.textContent = `Menampilkan ${filteredGates.length} dari ${gates.length} item menunggu keputusan pemilik${s.disembunyikan ? ` · ${s.disembunyikan} item lain ada di menu Bisnis Discontinue` : ''}`;
     }
 
     const gatesEl = $('gates-list');
@@ -1634,6 +1638,40 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
     </article>`;
   }
 
+  // Bisnis discontinue tanpa akun video, jadi tidak punya angka views.
+  const TANPA_VIDEO = [
+    ['Affiliate', 'Tidak punya akun video. Pembuatan balasan Threads @yuksa887 sudah berhenti.'],
+    ['Produk digital (Gumroad dan Lynk.id)', 'Tidak punya akun video. Toko dan berkas produknya tidak diubah.'],
+  ];
+
+  const ubinStatistik = (akun) => {
+    const t = jumlahStatistik({ ok: true, akun });
+    return `<div class="stok-ubin">${[['Views', t.views], ['Like', t.suka], ['Komentar', t.komentar], ['Dibagikan', t.dibagikan], ['Video tayang', t.video]]
+      .map(([j, n]) => `<div class="stok-ubin-isi"><div class="muted-xs">${j}</div><div class="stok-ubin-angka">${angkaId(n)}</div></div>`).join('')}</div>`;
+  };
+
+  // Halaman disegarkan berkala; daftar yang sedang dibuka pemilik tidak boleh tertutup sendiri.
+  function isiTetapTerbuka(el, html) {
+    if (!el) return;
+    const buka = new Set([...el.querySelectorAll('details[open]')].map((x) => x.dataset.kunci));
+    el.innerHTML = html;
+    el.querySelectorAll('details').forEach((x, i) => { x.dataset.kunci = String(i); if (buka.has(String(i))) x.open = true; });
+  }
+
+  function renderKelompok(s, d) {
+    const pilih = (kelompok) => d.akun.filter((a) => a.kelompok === kelompok).sort((a, b) => b.views - a.views);
+    const waktu = `Diperbarui ${tglWib(d.diperbarui, true)} WIB. Instagram dan Threads: views 30 hari terakhir dari Buffer.`;
+    const misi = pilih('misi');
+    isiTetapTerbuka($('katekese-isi'), `<div class="card"><div class="card-title">Views, like, dan komentar</div><div class="card-sub">${waktu}</div>
+      ${ubinStatistik(misi)}<div class="stok-grid" style="margin-top:12px">${misi.map(kartuStatistik).join('')}</div></div>`);
+    const mati = pilih('discontinue');
+    const kerja = s.pekerjaan_mati || [];
+    isiTetapTerbuka($('discontinue-isi'), `<div class="card"><div class="card-title">Views, like, dan komentar</div><div class="card-sub">${waktu}</div>
+      ${ubinStatistik(mati)}<div class="stok-grid" style="margin-top:12px">${mati.map(kartuStatistik).join('')}
+      ${TANPA_VIDEO.map(([n, k]) => `<article class="stok-merek"><h4 class="stok-nama">${escapeHtml(n)}</h4><p class="card-sub">${escapeHtml(k)}</p></article>`).join('')}</div></div>
+      ${kerja.length ? `<div class="card stat-teratas"><details><summary>${kerja.length} keputusan dan pekerjaan lama, tidak dikerjakan lagi</summary><ol>${kerja.map(([u, j]) => `<li><span class="stat-kerja"><strong>${escapeHtml(u)}</strong><br>${escapeHtml(String(j || '').slice(0, 220))}</span></li>`).join('')}</ol></details></div>` : ''}`);
+  }
+
   function renderStatistik(s) {
     const el = $('statistik-isi');
     if (!el) return;
@@ -1643,26 +1681,22 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
       el.innerHTML = '<div class="card"><p class="card-sub">Angka pertama sedang diambil dari TikTok dan YouTube. Coba Segarkan Data beberapa menit lagi.</p></div>';
       return;
     }
-    // Halaman disegarkan berkala; daftar yang sedang dibuka pemilik tidak boleh tertutup sendiri.
-    const buka = new Set([...el.querySelectorAll('details[open]')].map((x) => x.dataset.kunci));
+    renderKelompok(s, d);
     const urut = [...d.akun].sort((a, b) => b.views - a.views);
     const maks = Math.max(1, ...urut.map((a) => a.views));
-    const ubin = [['Views', t.views], ['Like', t.suka], ['Komentar', t.komentar], ['Dibagikan', t.dibagikan], ['Video tayang', t.video]];
     const grup = (judul, sub, kelompok) => `<div class="card"><div class="card-title">${judul}</div><div class="card-sub" style="margin-bottom:12px">${sub}</div>
       <div class="stok-grid">${urut.filter((a) => a.kelompok === kelompok).map(kartuStatistik).join('')}</div></div>`;
-    el.innerHTML = `
+    isiTetapTerbuka(el, `
       <div class="card">
         <div class="card-head"><div><div class="card-title">Total semua akun</div>
           <div class="card-sub">Angka TikTok dan YouTube diambil dari halaman publik ${tglWib(d.diperbarui, true)} WIB. Instagram dan Threads: views 30 hari terakhir dari Buffer.</div></div></div>
-        <div class="stok-ubin">${ubin.map(([j, n]) => `<div class="stok-ubin-isi"><div class="muted-xs">${j}</div><div class="stok-ubin-angka">${angkaId(n)}</div></div>`).join('')}</div>
+        ${ubinStatistik(d.akun)}
         <h3 class="stok-bagian">Views per akun</h3>
         <div class="stat-batang">${urut.map((a) => `<div class="stat-batang-baris" title="${escapeHtml(a.nama)}: ${angkaId(a.views)} views, ${angkaId(a.suka)} like, ${angkaId(a.video)} video">
           <span>${escapeHtml(a.nama)}</span><div class="stat-jalur"><i style="width:${a.views ? Math.max(0.6, (a.views / maks) * 100) : 0}%"></i></div><strong>${angkaId(a.views)}</strong></div>`).join('')}</div>
       </div>
-      ${grup('Akun media', 'Bukan bisnis aktif. Konten yang sudah jadi tetap diunggah sampai habis, tanpa produksi baru.', 'media')}
-      ${grup('Akun empat bisnis', 'Izzistack, Bittybe, Kiddosia, dan Personal Branding.', 'bisnis')}
-      <p class="card-sub">Tanda - berarti platform tidak menampilkan angkanya. Like dan komentar Instagram serta Threads tidak tersedia per kanal.${d.banding_sejak && d.banding_sejak !== d.diperbarui ? ` Kenaikan dihitung sejak ${tglWib(d.banding_sejak)}.` : ''}</p>`;
-    el.querySelectorAll('details').forEach((x, i) => { x.dataset.kunci = String(i); if (buka.has(String(i))) x.open = true; });
+      ${grup('Akun empat bisnis', 'Izzistack, Bittybe, Kiddosia, dan Personal Branding. Rincian Katekese Katolik dan Bisnis Discontinue ada di menunya masing-masing.', 'bisnis')}
+      <p class="card-sub">Tanda - berarti platform tidak menampilkan angkanya. Like dan komentar Instagram serta Threads tidak tersedia per kanal.${d.banding_sejak && d.banding_sejak !== d.diperbarui ? ` Kenaikan dihitung sejak ${tglWib(d.banding_sejak)}.` : ''}</p>`);
   }
 
   async function loadRingkasan() {
@@ -1774,11 +1808,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
     finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan'; } }
   }
 
-  // Tautan lama (misal dari Telegram) ke menu media dan lagu anak sekarang membuka Statistik Medsos.
+  // Tautan lama (misal dari Telegram) ke menu media dan lagu anak sekarang membuka Bisnis Discontinue.
   function bukaTautanHash() {
     if (document.body.classList.contains('auth-locked')) return;
     const h = (location.hash || '').toLowerCase();
-    if (['#statistik', '#kids-music', '#media', '#clipper', '#affiliate'].includes(h)) switchTab('statistik');
+    if (['#kids-music', '#media', '#clipper', '#affiliate', '#discontinue'].includes(h)) switchTab('discontinue');
+    else if (['#statistik', '#katekese'].includes(h)) switchTab(h.slice(1));
     else if (['#api', '#mcp', '#api-mcp'].includes(h)) switchTab('api');
   }
 
