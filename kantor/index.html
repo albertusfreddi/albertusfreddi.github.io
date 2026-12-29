@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/hq-v2.css?v=20261229-4bisnis-d">
+  <link rel="stylesheet" href="assets/hq-v2.css?v=20261229-santai-b">
 </head>
 <body class="auth-locked">
   <!-- Zero-Trust Auth Gate -->
@@ -38,7 +38,7 @@
             <label for="auth-password">Kata Sandi</label>
             <input id="auth-password" class="input" type="password" autocomplete="current-password" required>
           </div>
-          <button id="btn-login" class="btn btn-primary btn-block" type="submit">Verifikasi &amp; Minta OTP</button>
+          <button id="btn-login" class="btn btn-primary btn-block" type="submit">Minta kode OTP</button>
         </div>
       </form>
 
@@ -48,7 +48,7 @@
             <label for="auth-otp">Kode OTP 6-Digit (Telegram / Authenticator)</label>
             <input id="auth-otp" class="input mono" type="text" inputmode="numeric" maxlength="6" placeholder="000000" required>
           </div>
-          <button id="btn-otp" class="btn btn-primary btn-block" type="submit">Buka Command Center</button>
+          <button id="btn-otp" class="btn btn-primary btn-block" type="submit">Masuk</button>
         </div>
       </form>
     </div>
@@ -152,8 +152,8 @@
         <div class="topbar-actions">
           <button id="btn-goto-api" class="btn btn-emerald" type="button" data-jump-tab="api">+ Kelola API &amp; MCP</button>
           <button id="btn-refresh" class="btn" type="button">Segarkan Data</button>
-          <button id="btn-cycle" class="btn btn-primary" type="button">Picu Siklus Kantor</button>
-          <button id="btn-toggle-office" class="btn" type="button">Jeda / Lanjut</button>
+          <button id="btn-cycle" class="btn btn-primary" type="button">Suruh kantor kerja sekarang</button>
+          <button id="btn-toggle-office" class="btn" type="button">Jeda atau lanjutkan</button>
         </div>
       </header>
 
@@ -166,8 +166,8 @@
           <div class="card" id="kartu-stok">
             <div class="card-head">
               <div>
-                <div class="card-title">Stok Konten Izzistack, Bittybe, dan Kiddosia</div>
-                <div class="card-sub">Video, naskah, blog, dan Threads yang sudah siap tayang. Stok Katekese Katolik dan Bisnis Discontinue ada di menunya masing-masing.</div>
+                <div class="card-title">Stok konten yang siap tayang</div>
+                <div class="card-sub">Untuk Izzistack, Bittybe, dan Kiddosia. Yang lain ada di menunya sendiri.</div>
               </div>
               <span id="stok-waktu" class="muted-xs mono"></span>
             </div>
@@ -177,26 +177,26 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Jadwal Tayang Menunggu Persetujuan</div>
-                <div class="card-sub">Dikabarkan 5 jam sebelum tayang (juga di Telegram). Terima, Tolak, atau Revisi dengan catatan. Tanpa jawaban: dicek lalu tayang sesuai jadwal.</div>
+                <div class="card-title">Yang mau tayang</div>
+                <div class="card-sub">Muncul 5 jam sebelum tayang, di sini dan di Telegram. Kalau tidak dijawab, tetap tayang.</div>
               </div>
             </div>
             <div id="jadwal-tayang"><div class="card-sub">Memuat jadwal...</div></div>
           </div>
 
           <div class="card">
-            <div class="card-title">Balasan Threads Menunggu Persetujuan</div>
-            <div class="card-sub">Sama dengan yang dikirim ke Telegram. Cukup jawab di salah satu tempat. Laporan lengkap ada di menu tiap bisnis.</div>
+            <div class="card-title">Balasan Threads yang perlu dicek</div>
+            <div class="card-sub">Sama dengan yang di Telegram, cukup jawab di salah satu.</div>
             <div id="threads-persetujuan"><div class="card-sub">Memuat balasan Threads...</div></div>
           </div>
 
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Pusat Laporan &amp; Permintaan Pemilik (Sinkron Telegram &harr; Web)</div>
-                <div class="card-sub">Semua laporan harian, peringatan otomasi, dan permintaan persetujuan yang dikirim ke Telegram juga tampil otomatis di sini.</div>
+                <div class="card-title">Laporan dan permintaan terbaru</div>
+                <div class="card-sub">Isinya sama dengan yang masuk ke Telegram Anda.</div>
               </div>
-              <button class="btn btn-sm" type="button" data-jump-tab="board">Buka Semua Keputusan</button>
+              <button class="btn btn-sm" type="button" data-jump-tab="board">Lihat yang perlu dijawab</button>
             </div>
             <div id="pusat-notifikasi"><div class="card-sub">Memuat laporan dan permintaan...</div></div>
           </div>
@@ -204,20 +204,20 @@
           <div class="card cmd-card">
             <div class="card-head">
               <div>
-                <div class="card-title">Perintah Cepat ke Kantor</div>
-                <div class="card-sub">Pilih tujuan divisi. Paperclip memberi nomor tiket, antrean lokal HQ memberi nomor perintah.</div>
+                <div class="card-title">Suruh kantor sesuatu</div>
+                <div class="card-sub">Pilih bisnisnya, lalu tulis perintahnya dengan bahasa biasa.</div>
               </div>
               <button class="btn btn-sm btn-emerald" type="button" data-jump-tab="api">+ Tambah / Kelola API &amp; MCP</button>
             </div>
             <form id="form-command" class="cmd-bar">
               <select id="cmd-target" class="input input-sm" aria-label="Tujuan perintah">
-                <option value="holding">CBA-CEO · Paperclip</option>
-                <option value="izzistack">Izzistack · Paperclip</option>
-                <option value="bittybe">Bittybe · Paperclip</option>
-                <option value="kiddosia">Kiddosia · Paperclip</option>
-                <option value="local">COO Grup · Antrean lokal HQ</option>
+                <option value="holding">Semua bisnis</option>
+                <option value="izzistack">Izzistack</option>
+                <option value="bittybe">Bittybe</option>
+                <option value="kiddosia">Kiddosia</option>
+                <option value="local">Kantor pusat</option>
               </select>
-              <input id="cmd-input" class="input" type="text" required aria-label="Isi perintah" placeholder="Contoh: Periksa status Izzistack dan sertakan bukti.">
+              <input id="cmd-input" class="input" type="text" required aria-label="Isi perintah" placeholder="Contoh: cek Izzistack hari ini ada masalah atau tidak">
               <button class="btn btn-primary" type="submit">Kirim Perintah</button>
             </form>
             <p id="cmd-result" role="status" aria-live="polite" hidden></p>
@@ -227,8 +227,8 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Kesehatan Otomasi &amp; Layanan</div>
-                <div class="card-sub">Otomasi yang menyala: unggah konten, sistem HQ, dan server produk</div>
+                <div class="card-title">Mesin otomatis</div>
+                <div class="card-sub">Pekerjaan yang jalan sendiri, lancar atau tidak</div>
               </div>
             </div>
             <div id="infographic-tasks"></div>
@@ -236,7 +236,7 @@
 
           <div class="card">
             <div class="card-head">
-              <div class="card-title">Aktivitas Kantor Terbaru (Live)</div>
+              <div class="card-title">Kegiatan terbaru</div>
             </div>
             <div id="recent-actions-list"></div>
           </div>
@@ -247,8 +247,8 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Peta 4 Bisnis PT Connect Base Asia</div>
-                <div class="card-sub">Pilih satu bisnis pada peta 3D atau daftar di samping untuk melihat angka dan hambatannya</div>
+                <div class="card-title">Peta 4 bisnis</div>
+                <div class="card-sub">Pilih satu bisnis di peta atau di daftar</div>
               </div>
               <button id="btn-biz-show-all" class="btn btn-sm" type="button">Lihat Ringkasan 4 Bisnis</button>
             </div>
@@ -269,8 +269,8 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Progres 4 Bisnis</div>
-                <div class="card-sub">Tahap dan status kelancaran tiap bisnis</div>
+                <div class="card-title">4 bisnis sekilas</div>
+                <div class="card-sub">Mana yang sudah jalan, mana yang masih disiapkan</div>
               </div>
             </div>
             <div id="biz-infographic-readiness"></div>
@@ -279,8 +279,8 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Anggaran &amp; Kebijakan Zero Paid API (/api/anggaran)</div>
-                <div class="card-sub">Seluruh produksi konten dan visualisasi berjalan dengan perkakas lokal gratis</div>
+                <div class="card-title">Biaya</div>
+                <div class="card-sub">Konten dibuat tanpa layanan AI yang dibayar per pemakaian</div>
               </div>
             </div>
             <div id="budget-summary"></div>
@@ -289,8 +289,8 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Artikel &amp; SEO Blog</div>
-                <div class="card-sub">Jumlah artikel per merek</div>
+                <div class="card-title">Artikel blog</div>
+                <div class="card-sub">Jumlah artikel tiap situs</div>
               </div>
             </div>
             <div id="media-blog"><p class="card-sub">Memuat artikel...</p></div>
@@ -306,7 +306,7 @@
         <section id="panel-katekese" class="view-panel">
           <div class="card">
             <div class="card-title">Produksi sedang dijeda</div>
-            <div class="card-sub" style="margin-bottom:12px">Pembuatan video baru dihentikan sementara atas permintaan pemilik, 29 Des 2026. Video yang sudah jadi tetap tayang satu per hari. Persetujuan jadwal ada di Ringkasan.</div>
+            <div class="card-sub" style="margin-bottom:12px">Bikin video baru disetop dulu sejak 29 Des 2026 sesuai permintaan Anda. Yang sudah jadi tetap tayang satu per hari.</div>
             <div id="stok-katekese"><p class="card-sub">Menghitung stok...</p></div>
           </div>
           <div id="katekese-isi"><div class="card"><p class="card-sub">Memuat statistik...</p></div></div>
@@ -316,7 +316,7 @@
         <section id="panel-discontinue" class="view-panel">
           <div class="card">
             <div class="card-title">Catatan</div>
-            <div class="card-sub">Bisnis di halaman ini tidak dikembangkan lagi, tetapi tidak dihapus. Sisa video yang sudah diproduksi tetap diunggah sampai habis, tanpa membuat video baru. Views, like, dan komentar tetap dipantau.</div>
+            <div class="card-sub">Bisnis di sini tidak dikembangkan lagi, tapi tidak dihapus. Sisa videonya tetap diunggah sampai habis, tanpa bikin yang baru. Angka penontonnya tetap dipantau.</div>
             <h3 class="stok-bagian">Sisa yang akan diunggah</h3>
             <div id="stok-lain"><p class="card-sub">Menghitung stok...</p></div>
           </div>
@@ -328,17 +328,17 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Menunggu Persetujuan Pemilik (Approval Gates)</div>
-                <div class="card-sub" id="gates-summary-sub">Keputusan strategis, deploy produksi, dan kredensial</div>
+                <div class="card-title">Butuh jawaban Anda</div>
+                <div class="card-sub" id="gates-summary-sub">Menghitung...</div>
               </div>
-              <select id="filter-gates-unit" class="input input-sm" aria-label="Filter Lini Approval Gates">
-                <option value="">Semua Lini</option>
-                <option value="GRP">Grup &amp; Legal/Merchant</option>
+              <select id="filter-gates-unit" class="input input-sm" aria-label="Pilih bisnis">
+                <option value="">Semua</option>
+                <option value="GRP">Kantor dan pembayaran</option>
                 <option value="IZZI">Izzistack</option>
                 <option value="BTB">Bittybe</option>
                 <option value="KID">Kiddosia</option>
                 <option value="FRL">Personal Branding</option>
-                <option value="CYBER">Keamanan / Model</option>
+                <option value="CYBER">Keamanan</option>
               </select>
             </div>
             <div id="gates-list"></div>
@@ -347,24 +347,24 @@
           <div class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">Papan Antrean Kerja per Lini</div>
-                <div class="card-sub">Tugas aktif dan selesai dari papan kantor</div>
+                <div class="card-title">Yang dikerjakan kantor</div>
+                <div class="card-sub">Tidak perlu jawaban Anda, cukup tahu saja</div>
               </div>
               <div class="btn-group">
-                <button id="filter-queue-open" class="btn btn-sm active" type="button">Hanya Terbuka</button>
+                <button id="filter-queue-open" class="btn btn-sm active" type="button">Belum selesai</button>
                 <button id="filter-queue-all" class="btn btn-sm" type="button">Semua</button>
               </div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Status</th><th>Lini</th><th>Tugas</th></tr></thead>
+                <thead><tr><th>Status</th><th>Bisnis</th><th>Pekerjaan</th></tr></thead>
                 <tbody id="board-queue-body"></tbody>
               </table>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-head"><div class="card-title">Antrean Perintah Langsung (/api/queue)</div></div>
+            <div class="card-head"><div class="card-title">Perintah yang Anda kirim</div></div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>ID</th><th>Status</th><th>Perintah</th></tr></thead>
@@ -379,19 +379,19 @@
           <div class="grid-2">
             <div class="card">
               <div class="card-head">
-                <div class="card-title">Paperclip Workforce (45 Agen · 6 CEO)</div>
+                <div class="card-title">Agen AI kantor</div>
                 <button class="btn btn-sm" type="button" data-jump-tab="api">Kelola MCP &amp; API</button>
               </div>
               <div id="org-paperclip"></div>
               <div id="org-health" style="margin-top:12px"></div>
             </div>
             <div class="card">
-              <div class="card-head"><div class="card-title">Routing Model &amp; Kuota Lokal</div></div>
+              <div class="card-head"><div class="card-title">AI yang dipakai</div></div>
               <div id="org-model"></div>
             </div>
           </div>
           <div class="card">
-            <div class="card-head"><div class="card-title">Daftar Definisi Agen Terdaftar</div></div>
+            <div class="card-head"><div class="card-title">Daftar semua agen</div></div>
             <div id="org-agents"></div>
           </div>
         </section>
@@ -521,8 +521,8 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/hq-v2.js?v=20261229-4bisnis-d"></script>
+  <script type="module" src="assets/hq-v2.js?v=20261229-santai-b"></script>
   <script src="assets/jadwal.js?v=20261227-approve-semua"></script>
-  <script src="assets/stok.js?v=20261229-4bisnis-d"></script>
+  <script src="assets/stok.js?v=20261229-santai-b"></script>
 </body>
 </html>

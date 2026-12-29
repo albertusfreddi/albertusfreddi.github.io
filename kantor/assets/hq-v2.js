@@ -1,4 +1,4 @@
-import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
+import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-santai-b';
 
 (() => {
   'use strict';
@@ -20,20 +20,20 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
   };
 
   const TAB_META = {
-    overview: ['Ringkasan Semua Bisnis', 'Uang, target, keputusan yang menunggu Anda, dan kondisi tiap bisnis dalam satu layar'],
-    business: ['Peta 4 Bisnis', 'Izzistack, Bittybe, Kiddosia, dan Personal Branding: angka, uang, dan hambatan tiap bisnis'],
+    overview: ['Ringkasan Semua Bisnis', 'Uang, kondisi tiap bisnis, dan hal yang butuh jawaban Anda'],
+    business: ['Peta 4 Bisnis', 'Pilih satu bisnis, lihat angkanya dan apa yang bikin macet'],
     statistik: ['Statistik Medsos', 'Views, like, komentar, dan jumlah video tiap akun, termasuk YouTube Shorts, YouTube lagu anak, dan Lumen Fidei'],
     katekese: ['Katekese Katolik', 'Misi ibadah: tetap dipertahankan, produksi video baru sedang dijeda'],
     discontinue: ['Bisnis Discontinue', 'Tidak dikembangkan lagi. Sisa video tetap diunggah dan angkanya tetap dipantau'],
-    board: ['Keputusan & Antrean', 'Approval gate pemilik, filter per lini, papan antrean kerja, dan perintah langsung'],
-    org: ['Organisasi AI & Model', 'Status Paperclip Workforce (45 agen / 6 CEO), routing model, dan pengelompokan agen'],
-    api: ['API, MCP dan login', 'Edit API dan uji koneksi layanan setiap lini bisnis'],
-    target: ['Target & Rencana Uang', 'Per lini: kondisi sekarang, kapan mulai menghasilkan, target bulan depan, penghambat, dan yang perlu Anda lakukan'],
+    board: ['Keputusan & Antrean', 'Yang butuh jawaban Anda di atas, yang dikerjakan kantor di bawah'],
+    org: ['Organisasi AI & Model', 'Siapa saja agen AI di kantor dan AI apa yang mereka pakai'],
+    api: ['API, MCP dan login', 'Sambungan ke layanan luar untuk tiap bisnis'],
+    target: ['Target & Rencana Uang', 'Tiap bisnis: sekarang gimana, macetnya di mana, dan apa yang perlu Anda lakukan'],
   };
   const SEKTOR_META = {
-    izzistack: ['Izzistack', 'Aplikasi kasir, stok, dan karyawan untuk usaha. Uang masuk dari biaya langganan bulanan.'],
-    bittybe: ['Bittybe', 'Aplikasi kenalan 18+. Uang masuk dari top up dan premium.'],
-    kiddosia_com: ['Kiddosia', 'Toko mainan anak. Uang masuk dari pesanan.'],
+    izzistack: ['Izzistack', 'Aplikasi kasir, stok, dan karyawan untuk usaha. Usaha kecil gratis, uangnya nanti dari potongan 1% pembayaran QRIS dan donasi.'],
+    bittybe: ['Bittybe', 'Aplikasi kenalan 18+. Uangnya nanti dari premium dan top up.'],
+    kiddosia_com: ['Kiddosia', 'Toko mainan anak. Uangnya dari pesanan, tapi jualannya belum dibuka.'],
     personal_branding: ['Personal Branding', 'Situs dan artikel Albertus Freddi: tempat calon klien mengenal keahlian IT dan AI.'],
   };
 
@@ -252,6 +252,33 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
   // Keputusan dan antrean milik bisnis yang dimatikan dipindah ke menu Bisnis Discontinue (perintah pemilik 29 Des 2026).
   const UNIT_MATI = /^(affiliate|lini 6|kids music)/i;
   const KODE_MATI = /^\[?(YT|KIDS)-/i;
+
+  // Versi bahasa sehari-hari dari papan kantor. Datanya dikirim server sesudah login, bukan berkas publik.
+  const kodePapan = (teks) => (String(teks || '').match(/\[([A-Z0-9][A-Z0-9_-]+)\]/) || [])[1] || String(teks || '').trim();
+  function dariKamus(jenis, teks) {
+    const peta = (((STATE.data || {}).metrik || {}).bahasa || {})[jenis] || {};
+    const kode = kodePapan(teks);
+    return Object.prototype.hasOwnProperty.call(peta, kode) ? { kode, ...peta[kode] } : null;
+  }
+  // Keputusan yang belum ada di kamus dianggap butuh jawaban, supaya tidak ada yang terlewat.
+  const kondisiGate = (g) => (dariKamus('keputusan', g.title) || {}).kondisi || 'jawab';
+
+  const catatanBisnis = (id) => ((((STATE.data || {}).metrik || {}).bahasa || {}).catatan || {})[id] || [];
+
+  const NAMA_OTOMASI = {
+    PT_CBA_Sosmed_Daily: 'Unggah video harian', 'CBA-HQ-Metrik': 'Ambil angka semua bisnis', 'CBA-HQ-Web': 'Website kantor',
+    'CBA-HQ-Sosmed': 'Cek jadwal medsos', 'Izzistack-Daily': 'Perawatan harian Izzistack', 'Izzistack-Watchdog': 'Penjaga Izzistack tetap hidup',
+    'Izzistack-Backup': 'Cadangan data Izzistack', 'Bittybe-Web': 'Server Bittybe', 'Bittybe-Tunnel': 'Sambungan Bittybe ke internet',
+  };
+  function hasilOtomasi(info) {
+    const h = String(info.hasil ?? '');
+    if (info.status === 'Running' || h === '267009') return ['badge-emerald', 'Sedang jalan'];
+    if (h === '0') return ['badge-emerald', 'Lancar'];
+    if (h === '267011') return ['badge-muted', 'Belum waktunya jalan'];
+    if (h === '2147946720') return ['badge-muted', 'Dilewati, yang sebelumnya belum selesai'];
+    return ['badge-amber', 'Ada yang gagal'];
+  }
+  const situsHidup = (m) => (Number(m.situs_http) === 200 ? 'situs hidup' : 'situs sedang bermasalah');
   function tanpaBisnisMati(s) {
     const gates = (s.approval_gates || []).filter((g) => !KODE_MATI.test(g.title || ''));
     const queue = (s.antrean_kerja || []).filter((q) => !UNIT_MATI.test(q.business_unit || ''));
@@ -272,6 +299,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
       renderBusinessSection(res.state);
       renderGatesAndBoard(res.state);
       renderStatistik(res.state);
+      renderInfoUang();
     } catch (err) {
       console.error('State load error:', err);
     }
@@ -294,31 +322,29 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
     if (pauseBadge) {
       const stopped = Boolean(s.stop_aktif);
       pauseBadge.className = `badge ${stopped ? 'badge-rose' : 'badge-emerald'}`;
-      const detak = (s.kantor || {}).detak;
-      const tickLabel = detak ? ` · Detak #${detak}` : '';
-      pauseBadge.textContent = stopped ? 'Kantor Dijeda (STOP)' : `Live Aktif${tickLabel}`;
+      pauseBadge.textContent = stopped ? 'Kantor sedang dijeda' : 'Kantor jalan';
     }
 
     $('kpi-strip').innerHTML = `
       <div class="kpi-card kpi-tech">
         <div class="kpi-label">Izzistack (aplikasi usaha)</div>
-        <div class="kpi-val">${izz.tenant_aktif ?? '-'} dari ${izz.tenant ?? '-'} usaha aktif</div>
-        <div class="kpi-sub">${izz.pengguna ?? 0} orang memakai · situs ${Number(izz.situs_http) === 200 ? 'hidup' : 'bermasalah (' + (izz.situs_http ?? '-') + ')'}</div>
+        <div class="kpi-val">${izz.usaha_dipakai_14_hari ?? '-'} dari ${izz.usaha ?? '-'} usaha masih memakai</div>
+        <div class="kpi-sub">Dibuka dalam 14 hari terakhir. Demo dan akun kita sendiri tidak dihitung · ${situsHidup(izz)}</div>
       </div>
       <div class="kpi-card" style="border-top-color:var(--rose)">
         <div class="kpi-label">Bittybe (aplikasi kenalan 18+)</div>
-        <div class="kpi-val">${btb.pengguna ?? '-'} pengguna</div>
-        <div class="kpi-sub">${btb.premium_aktif ?? 0} berlangganan premium · ${btb.waitlist ?? 0} daftar tunggu · situs ${Number(btb.situs_http) === 200 ? 'hidup' : 'bermasalah (' + (btb.situs_http ?? '-') + ')'}</div>
+        <div class="kpi-val">${btb.masuk_30_hari ?? '-'} dari ${btb.pengguna ?? '-'} akun masih masuk</div>
+        <div class="kpi-sub">Dihitung 30 hari terakhir, akun uji ikut terhitung · ${btb.beli_premium_total ? `${btb.beli_premium_total} pembelian premium` : 'belum ada yang bayar'} · ${situsHidup(btb)}</div>
       </div>
       <div class="kpi-card kpi-commerce">
         <div class="kpi-label">Kiddosia (toko mainan anak)</div>
-        <div class="kpi-val">${kid.formulir_masuk_total ?? '-'} formulir pesanan</div>
-        <div class="kpi-sub">${kid.formulir_masuk_7_hari ?? '-'} dalam 7 hari terakhir · situs ${Number(kid.situs_http) === 200 ? 'hidup' : 'bermasalah (' + (kid.situs_http ?? '-') + ')'}</div>
+        <div class="kpi-val">${kid.formulir_masuk_total ? `${kid.formulir_masuk_total} pesanan masuk` : kid.formulir_masuk_total === 0 ? 'Belum ada pesanan' : '-'}</div>
+        <div class="kpi-sub">Jualannya memang belum dibuka · ${situsHidup(kid)}</div>
       </div>
       <div class="kpi-card" style="border-top-color:var(--emerald)">
         <div class="kpi-label">Personal Branding</div>
         <div class="kpi-val">${frl.url_blog_di_sitemap ?? '-'} artikel terbit</div>
-        <div class="kpi-sub">albertusfreddi.github.io · situs ${Number(frl.situs_http) === 200 ? 'hidup' : 'bermasalah (' + (frl.situs_http ?? '-') + ')'}</div>
+        <div class="kpi-sub">Situs dan artikel pribadi · ${situsHidup(frl)}</div>
       </div>
       <div class="kpi-card kpi-media">
         <div class="kpi-label">Statistik medsos semua akun</div>
@@ -327,9 +353,9 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
         <button class="btn btn-sm" type="button" data-jump-tab="statistik" style="margin-top:8px;min-height:44px">Lihat statistik</button>
       </div>
       <div class="kpi-card kpi-commerce">
-        <div class="kpi-label">Menunggu keputusan Anda</div>
-        <div class="kpi-val">${gates.length} keputusan</div>
-        <div class="kpi-sub">${openQueue} pekerjaan kantor masih antre · diperbarui ${(s.timestamp || '').slice(11, 16) || '-'} WIB</div>
+        <div class="kpi-label">Butuh jawaban Anda</div>
+        <div class="kpi-val">${gates.filter((g) => kondisiGate(g) === 'jawab').length} hal</div>
+        <div class="kpi-sub">${gates.filter((g) => kondisiGate(g) !== 'jawab').length} lainnya bisa nanti · ${openQueue} pekerjaan kantor masih antre · diperbarui ${(s.timestamp || '').slice(11, 16) || '-'} WIB</div>
       </div>
     `;
 
@@ -340,13 +366,13 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
   function renderTaskHealthChart(tasks) {
     const entries = Object.entries(tasks);
     if (!entries.length) {
-      $('infographic-tasks').innerHTML = '<p class="card-sub">Belum ada data tugas terjadwal.</p>';
+      $('infographic-tasks').innerHTML = '<p class="card-sub">Belum ada data.</p>';
       return;
     }
     const groups = [
       { title: 'Unggah konten dan medsos', items: [] },
-      { title: 'Sistem Kantor HQ', items: [] },
-      { title: 'Server Produk (Izzistack & Bittybe)', items: [] },
+      { title: 'Kantor', items: [] },
+      { title: 'Izzistack dan Bittybe', items: [] },
     ];
     const mati = entries.filter(([, info]) => info.status === 'Disabled').length;
     for (const [name, info] of entries) {
@@ -358,29 +384,37 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
     $('infographic-tasks').innerHTML = groups.filter((g) => g.items.length).map((g) => `
       <div class="sub-group-title">${escapeHtml(g.title)}</div>
       ${g.items.map(([name, info]) => {
-        const ok = info.hasil === 0 || info.status === 'Running';
-        const badge = ok ? 'badge-emerald' : 'badge-amber';
+        const [badge, teks] = hasilOtomasi(info);
         return `
           <div class="bar-meta" style="padding:4px 0;border-bottom:1px solid var(--border)">
-            <span>${escapeHtml(name)}</span>
-            <span class="badge ${badge}">${escapeHtml(info.status)} (exit ${info.hasil})</span>
+            <span title="${escapeHtml(name)}">${escapeHtml(NAMA_OTOMASI[name] || name)}</span>
+            <span class="badge ${badge}">${teks}</span>
           </div>
         `;
       }).join('')}
-    `).join('') + (mati ? `<p class="card-sub" style="margin-top:10px">${mati} otomasi lain sengaja dimatikan dan tidak ditampilkan.</p>` : '');
+    `).join('') + (mati ? `<p class="card-sub" style="margin-top:10px">${mati} otomasi lain memang sengaja dimatikan.</p>` : '');
+  }
+
+  const NAMA_AKUN = { FAKTA: 'Fakta Jarang Tahu', IZZISTACK: 'Izzistack', BITTYBE: 'Bittybe', KIDDOSIA: 'Kiddosia', KATEKESE: 'Katekese Katolik', BERITA: 'Bedah Berita' };
+  function judulAktivitas(judul) {
+    const m = String(judul || '').match(/^\[Sosmed ([A-Z_]+)\] \S+ \(([^)]*)\)$/);
+    if (!m) return judul;
+    const nama = NAMA_AKUN[m[1]] || m[1];
+    const kanal = m[2].split(',').map((x) => x.trim()).filter((x) => x && x !== 'render');
+    return kanal.length ? `${nama}: tayang di ${kanal.join(', ')}` : `${nama}: video siap, belum terunggah`;
   }
 
   function renderActivityTimeline(actions) {
     const el = $('recent-actions-list');
     if (!el) return;
     if (!actions.length) {
-      el.innerHTML = '<p class="card-sub">Belum ada aktivitas kantor tercatat hari ini.</p>';
+      el.innerHTML = '<p class="card-sub">Belum ada kegiatan hari ini.</p>';
       return;
     }
     el.innerHTML = actions.slice(0, 10).map((a) => `
       <div class="gate-item">
         <div class="gate-head">
-          <span class="gate-title">${escapeHtml(a.title || a.judul || 'Aktivitas')}</span>
+          <span class="gate-title">${escapeHtml(judulAktivitas(a.title || a.judul || 'Kegiatan'))}</span>
           <span class="badge badge-muted mono">${escapeHtml(a.time || a.waktu || '')}</span>
         </div>
         <div class="card-sub">${escapeHtml(a.summary || a.ringkas || '')}</div>
@@ -391,27 +425,18 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
   /* ==================== MENU 2: EMPAT BISNIS ==================== */
 
   function matchBlockersForUnit(unitId, gates, queue) {
-    const kwMap = {
-      izzistack: ['izzistack', 'izzi-'],
-      bittybe: ['bittybe', 'btb-'],
-      personal_branding: ['freelance', 'frl-', 'brief-intake', 'worker'],
-      kiddosia_com: ['kiddosia', 'kid-', 'oto-k1', 'netlify', 'duitku', 'merchant'],
-    };
-    const kws = kwMap[unitId] || [];
-    const gHits = (gates || []).filter((g) => {
-      const txt = `${g.id} ${g.title} ${g.description}`.toLowerCase();
-      return kws.some((k) => txt.includes(k));
-    });
-    const qHits = (queue || []).filter((q) => {
-      if (q.done) return false;
-      const txt = `${q.business_unit} ${q.task}`.toLowerCase();
-      return kws.some((k) => txt.includes(k));
-    });
-    return { gates: gHits, queue: qHits, total: gHits.length + qHits.length };
+    const pola = {
+      izzistack: [/^IZZI-/, /^izzistack/i], bittybe: [/^(BTB-|E12-BITTYBE)/, /^bittybe/i],
+      personal_branding: [/^(FRL-|PASANG-WORKER)/, /^freelance/i], kiddosia_com: [/^(KID-|OTO-K1)/, /^kiddosia/i],
+    }[unitId];
+    if (!pola) return { gates: [], queue: [], total: 0 };
+    const gHits = (gates || []).filter((g) => pola[0].test(kodePapan(g.title)) && kondisiGate(g) === 'jawab');
+    const qHits = (queue || []).filter((q) => !q.done && pola[1].test(q.business_unit || ''));
+    return { gates: gHits, queue: qHits, total: gHits.length };
   }
 
   function buildBusinessUnits(s) {
-    const rupiah = n => n == null ? 'Belum tersedia' : formatIdr(n);
+    const rupiah = n => n == null ? '-' : formatIdr(n);
     const m = s.metrik || {};
     const izz = m.izzistack || {};
     const btb = m.bittybe || {};
@@ -420,105 +445,88 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
     const gates = s.approval_gates || [];
     const queue = s.antrean_kerja || [];
 
+    const status = (x) => (Number(x.situs_http) === 200 ? ['Situs hidup', 'badge-emerald'] : ['Situs bermasalah', 'badge-amber']);
     const raw = [
       {
         id: 'izzistack',
         name: 'Izzistack',
-        category: 'B2B SaaS ERP',
-        stage: izz.situs_http === 200 ? 'Situs aktif' : 'Periksa koneksi',
-        stageBadge: izz.situs_http === 200 ? 'badge-emerald' : 'badge-amber',
+        category: 'Aplikasi kasir dan karyawan',
+        stage: status(izz)[0],
+        stageBadge: status(izz)[1],
         color: '#2563eb',
         url: 'https://izzistack.com',
-        what: 'Kasir, stok, akuntansi dan pengelolaan pegawai gratis. Usaha dapat mendukung lewat donasi dan pembayaran terintegrasi.',
-        headline: `${izz.tenant_aktif ?? '—'} / ${izz.tenant ?? '—'} usaha berstatus aktif`,
-        revenueText: rupiah(izz.pendapatan_bulan_ini_idr),
-        healthText: `HTTP ${izz.situs_http ?? '-'} (Job: ${izz.job_harian || '-'})`,
+        what: 'Kasir, stok, pembukuan, dan karyawan dalam satu aplikasi. Gratis untuk usaha kecil.',
+        headline: `${izz.usaha_dipakai_14_hari ?? '-'} dari ${izz.usaha ?? '-'} usaha masih memakai`,
+        revenueText: izz.pendapatan_bulan_ini_idr == null ? 'Belum ada' : rupiah(izz.pendapatan_bulan_ini_idr),
+        healthText: situsHidup(izz),
         metrics: [
-          { k: 'Transaksi lunas di buku Duitku', v: izz.duitku?.transaksi ?? 'Belum tersedia' },
-          { k: 'Nilai pokok transaksi', v: rupiah(izz.duitku?.pokok) },
-          { k: 'Bagian Izzistack tercatat', v: rupiah(izz.duitku?.bagian) },
-          { k: 'Bagian yang sudah diterima', v: rupiah(izz.bagian_diterima_idr) },
-          { k: 'Simulasi target 1% dari pokok', v: rupiah(izz.duitku?.simulasi_satu_persen) },
-          { k: 'Donasi QRIS', v: izz.donasi_idr == null ? 'Belum terhubung' : rupiah(izz.donasi_idr) },
-          { k: 'Nilai faktur lunas', v: rupiah(izz.nilai_faktur_idr) },
-          { k: 'Prospek unik setelah disaring', v: m.prospek?.izzistack?.unik ?? 'Belum tersedia' },
-          { k: 'Perlu ditindaklanjuti dengan izin', v: m.prospek?.izzistack?.jatuh_tempo ?? 'Belum tersedia' },
-          { k: 'Menjadi pelanggan', v: m.prospek?.izzistack?.konversi == null ? 'Belum dapat dihitung' : m.prospek.izzistack.konversi + '%' },
+          { k: 'Usaha terdaftar', v: izz.usaha ?? '-' },
+          { k: 'Dibuka 14 hari terakhir', v: izz.usaha_dipakai_14_hari ?? '-' },
+          { k: 'Orang di semua usaha itu', v: izz.orang_usaha ?? '-' },
+          { k: 'Pembayaran QRIS lunas bulan ini', v: izz.duitku?.transaksi ?? '-' },
+          { k: 'Bagian Izzistack bulan ini', v: rupiah(izz.duitku?.bagian) },
+          { k: 'Calon pelanggan di daftar', v: m.prospek?.izzistack?.unik ?? '-' },
         ],
-        subUnits: [
-          { title: 'Duitku', desc: !izz.duitku ? 'Data buku transaksi belum terbaca.' : izz.duitku.perlu_cek ? `${izz.duitku.perlu_cek} transaksi perlu diperiksa dan belum dihitung.` : 'Cocokkan bagian tercatat dengan setoran bank. Tarif per metode bisa berbeda.' },
-          { title: 'Donasi', desc: 'Cocokkan setoran QRIS dengan laporan penyedia sebelum menjumlahkan pemasukan.' },
-          { title: 'Cadangan', desc: 'Lihat umur paket terenkripsi di Kondisi layanan pada menu Organisasi AI.' },
-        ],
+        subUnits: catatanBisnis('izzistack'),
       },
       {
         id: 'bittybe',
         name: 'Bittybe',
-        category: 'Consumer App 18+',
-        stage: 'Live Produksi',
-        stageBadge: 'badge-emerald',
+        category: 'Aplikasi kenalan 18+',
+        stage: status(btb)[0],
+        stageBadge: status(btb)[1],
         color: '#e11d48',
         url: 'https://bittybe.com',
-        what: 'Aplikasi sosial & matching terverifikasi 18+ dengan sistem langganan Premium dan top-up Diamond.',
-        headline: `${btb.pengguna ?? 0} User Terverifikasi`,
-        revenueText: formatIdr(btb.topup_bulan_ini_idr || 0),
-        healthText: `HTTP ${btb.situs_http ?? '-'} (Moderasi: ${btb.laporan_moderasi_terbuka ?? 0})`,
+        what: 'Aplikasi kenalan untuk usia 18 ke atas. Pengguna diverifikasi dulu sebelum bisa ngobrol.',
+        headline: `${btb.masuk_30_hari ?? '-'} dari ${btb.pengguna ?? '-'} akun masuk bulan ini`,
+        revenueText: rupiah(btb.topup_bulan_ini_idr),
+        healthText: situsHidup(btb),
         metrics: [
-          { k: 'Pengguna Terverifikasi', v: `${btb.pengguna ?? 0}` },
-          { k: 'Anggota Premium', v: `${btb.premium_aktif ?? 0}` },
-          { k: 'Waitlist', v: `${btb.waitlist ?? 0}` },
-          { k: 'Topup Bulan Ini', v: formatIdr(btb.topup_bulan_ini_idr || 0) },
+          { k: 'Akun terdaftar', v: btb.pengguna ?? '-' },
+          { k: 'Masuk 30 hari terakhir', v: btb.masuk_30_hari ?? '-' },
+          { k: 'Punya akses premium', v: btb.premium_aktif ?? '-' },
+          { k: 'Yang beli premium', v: btb.beli_premium_total ?? '-' },
+          { k: 'Laporan dari pengguna', v: btb.laporan_moderasi_terbuka ?? '-' },
+          { k: 'Top up bulan ini', v: rupiah(btb.topup_bulan_ini_idr) },
         ],
-        subUnits: [
-          { title: 'Aplikasi Web & Auth', desc: 'bittybe.com aktif 200 + halaman ketentuan pembelian 200' },
-          { title: 'Monetisasi Diamond', desc: 'Menunggu persetujuan Merchant Duitku PT CBA agar top-up live' },
-          { title: 'Funnel Sosmed', desc: 'Akun @bittybe.idn (Buffer + Metricool) mendorong trafik pengguna baru' },
-        ],
+        subUnits: catatanBisnis('bittybe'),
       },
       {
         id: 'kiddosia_com',
         name: 'Kiddosia',
         category: 'Mainan edukasi anak',
-        stage: 'Persiapan (Belum Jualan)',
+        stage: 'Belum jualan',
         stageBadge: 'badge-amber',
         color: '#d97706',
         url: 'https://kiddosia.netlify.app',
-        what: 'Toko mainan edukasi anak. Etalase sudah tayang, penjualan ke umum belum dibuka.',
-        headline: `${kid.formulir_masuk_total ?? 0} formulir pesanan masuk`,
-        revenueText: 'Rp 0 (Fase Persiapan)',
-        healthText: `HTTP ${kid.situs_http ?? '-'}`,
+        what: 'Toko mainan edukasi anak. Etalasenya sudah bisa dilihat, jualannya belum dibuka.',
+        headline: kid.formulir_masuk_total ? `${kid.formulir_masuk_total} pesanan masuk` : 'Belum ada pesanan',
+        revenueText: 'Belum ada',
+        healthText: situsHidup(kid),
         metrics: [
-          { k: 'Status situs', v: `HTTP ${kid.situs_http ?? '-'}` },
-          { k: 'Formulir masuk (total)', v: `${kid.formulir_masuk_total ?? 0}` },
-          { k: 'Formulir masuk (7 hari)', v: `${kid.formulir_masuk_7_hari ?? 0}` },
-          { k: 'Terakhir ditayangkan', v: kid.deploy_terakhir ? String(kid.deploy_terakhir).slice(0, 10) : '-' },
+          { k: 'Pesanan lewat formulir', v: kid.formulir_masuk_total ?? '-' },
+          { k: 'Pesanan 7 hari terakhir', v: kid.formulir_masuk_7_hari ?? '-' },
+          { k: 'Situs terakhir diperbarui', v: kid.deploy_terakhir ? tglWib(kid.deploy_terakhir) : '-' },
         ],
-        subUnits: [
-          { title: 'Situs dan pesanan', desc: kid.backend_pesanan || 'Data belum terbaca.' },
-          { title: 'Konten medsos', desc: 'Stok video ada di menu Ringkasan, angka tayang ada di menu Statistik Medsos.' },
-        ],
+        subUnits: catatanBisnis('kiddosia_com'),
       },
       {
         id: 'personal_branding',
         name: 'Personal Branding',
         category: 'Situs, artikel, dan jasa IT',
-        stage: Number(frl.situs_http) === 200 ? 'Situs aktif' : 'Periksa koneksi',
-        stageBadge: Number(frl.situs_http) === 200 ? 'badge-emerald' : 'badge-amber',
+        stage: status(frl)[0],
+        stageBadge: status(frl)[1],
         color: '#059669',
         url: 'https://albertusfreddi.github.io/',
-        what: 'Situs dan artikel Albertus Freddi tentang software, otomasi AI, dan keamanan, tempat calon klien mengenal keahliannya.',
-        headline: `${frl.url_blog_di_sitemap ?? 0} artikel terbit`,
-        revenueText: 'Belum ada catatan',
-        healthText: `HTTP ${frl.situs_http ?? '-'}`,
+        what: 'Situs dan artikel Albertus Freddi tentang software, AI, dan keamanan. Tempat calon klien kenalan.',
+        headline: `${frl.url_blog_di_sitemap ?? '-'} artikel terbit`,
+        revenueText: 'Belum ada',
+        healthText: situsHidup(frl),
         metrics: [
-          { k: 'Status situs', v: `HTTP ${frl.situs_http ?? '-'}` },
-          { k: 'Artikel di peta situs', v: `${frl.url_blog_di_sitemap ?? 0}` },
-          { k: 'Situs terakhir dibangun', v: (String(frl.pages_build || '').match(/\d{4}-\d\d-\d\d/) || ['-'])[0] },
+          { k: 'Artikel terbit', v: frl.url_blog_di_sitemap ?? '-' },
+          { k: 'Situs terakhir diperbarui', v: tglWib((String(frl.pages_build || '').match(/\d{4}-\d\d-\d\dT\S+/) || [''])[0]) },
         ],
-        subUnits: [
-          { title: 'Medsos pribadi', desc: 'Posting otomatis dimatikan sejak 24 Des 2026 dan hanya menyala lagi atas perintah Anda.' },
-          { title: 'LinkedIn', desc: 'Belum ada posting otomatis.' },
-        ],
+        subUnits: catatanBisnis('personal_branding'),
       },
     ];
 
@@ -551,7 +559,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
       selEl.innerHTML = units.map((u) => {
         const active = STATE.selectedBizId === u.id;
         const blkBadge = u.blockers.total > 0
-          ? `<span class="badge badge-amber">${u.blockers.total} aksi Anda</span>`
+          ? `<span class="badge badge-amber">${u.blockers.total} butuh jawaban</span>`
           : `<span class="badge ${u.stageBadge}">${escapeHtml(u.stage)}</span>`;
         return `
           <button type="button" class="biz-select-item ${active ? 'active' : ''}" style="--unit-accent:${u.color}" data-biz-select="${escapeHtml(u.id)}" aria-selected="${active}">
@@ -588,7 +596,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
             <p class="card-sub" style="margin-top:4px">${escapeHtml(u.what)}</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            ${u.url ? `<a class="btn btn-sm" href="${escapeHtml(u.url)}" target="_blank" rel="noopener">Buka Situs / Hub</a>` : ''}
+            ${u.url ? `<a class="btn btn-sm" href="${escapeHtml(u.url)}" target="_blank" rel="noopener">Buka situs</a>` : ''}
             ${u.jumpTab ? `<button class="btn btn-sm btn-primary" type="button" data-jump-tab="${escapeHtml(u.jumpTab)}">${escapeHtml(u.jumpLabel)}</button>` : ''}
           </div>
         </div>
@@ -603,7 +611,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
         </div>
 
         <div>
-          <div class="card-sub" style="font-weight:700;margin-bottom:8px">Komponen di Dalam Lini Ini (Tanpa Tercampur Lini Lain):</div>
+          <div class="card-sub" style="font-weight:700;margin-bottom:8px">Yang perlu diketahui</div>
           <div class="inspector-subgrid">
             ${u.subUnits.map((su) => `
               <div class="mini-stat-box">
@@ -616,7 +624,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
 
         <div>
           <div class="card-sub" style="font-weight:700;margin-bottom:8px">
-            Hambatan / Menunggu Keputusan Pemilik (${u.blockers.total} item terdeteksi):
+            Butuh jawaban Anda: ${u.blockers.total}. Masih dikerjakan kantor: ${u.blockers.queue.length}.
           </div>
           ${u.blockers.gates.length || u.blockers.queue.length ? `
             <div class="blocker-list">
@@ -633,17 +641,17 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
                 `;
               }).join('')}
               ${u.blockers.queue.slice(0, 4).map((q) => {
-                const hq = humanizeTextBlock(q.task, q.business_unit);
+                const hq = humanizeTugas(q.task, q.business_unit);
                 return `
                   <div class="blocker-item">
-                    <div><strong>${escapeHtml(hq.headline)}</strong> <span class="badge badge-muted" style="margin-left:6px">Antrean ${escapeHtml(q.business_unit)}</span></div>
+                    <div><strong>${escapeHtml(hq.headline)}</strong> <span class="badge badge-muted" style="margin-left:6px">Dikerjakan kantor</span></div>
                     <div class="gate-human-body" style="margin-top:6px;margin-bottom:0">
                       ${hq.paragraphs.slice(0, 2).map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
                       ${hq.steps.length ? `<ol class="gate-steps">${hq.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>` : ''}
                     </div>
                     ${hq.paragraphs.length > 2 ? `
                       <details class="gate-details" style="margin-top:6px;margin-bottom:0">
-                        <summary>Lihat lanjutan catatan antrean</summary>
+                        <summary>Lihat lanjutannya</summary>
                         <div class="gate-detail">${hq.paragraphs.slice(2).map((p) => `<p style="margin:0 0 6px">${escapeHtml(p)}</p>`).join('')}</div>
                       </details>
                     ` : ''}
@@ -651,7 +659,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
                 `;
               }).join('')}
             </div>
-          ` : '<p class="card-sub">Tidak ada hambatan khusus yang menahan lini ini.</p>'}
+          ` : '<p class="card-sub">Tidak ada yang macet di sini.</p>'}
         </div>
       </article>
     `).join('');
@@ -674,7 +682,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
                   <strong>${escapeHtml(u.name)}</strong>
                   <div class="card-sub">${escapeHtml(u.headline)}</div>
                 </div>
-                <div class="infog-dots" title="${u.blockers.total ? `${u.blockers.total} item menunggu pemilik` : 'Lancar'}">
+                <div class="infog-dots" title="${u.blockers.total ? `${u.blockers.total} hal butuh jawaban Anda` : 'Lancar'}">
                   <span class="infog-dot done"></span>
                   <span class="infog-dot done"></span>
                   <span class="infog-dot ${u.blockers.total ? 'wait' : 'done'}"></span>
@@ -687,18 +695,18 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
 
       matrixEl.innerHTML = `
         <div class="infog-stage-grid">
-          ${renderStageBox('1. Produk Utama & Monetisasi', 'badge-emerald', 'Live', stage1)}
-          ${renderStageBox('2. Toko & Personal Branding', 'badge-amber', 'Persiapan', stage2)}
+          ${renderStageBox('Sudah bisa dipakai orang', 'badge-emerald', 'Jalan', stage1)}
+          ${renderStageBox('Masih disiapkan', 'badge-amber', 'Persiapan', stage2)}
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Lini Bisnis</th>
-                <th>Kategori &amp; Status</th>
+                <th>Bisnis</th>
+                <th>Keadaan</th>
                 <th>Aset / Kinerja Nyata</th>
-                <th>Pendapatan / Estimasi</th>
-                <th>Butuh Aksi Pemilik</th>
+                <th>Uang masuk bulan ini</th>
+                <th>Butuh jawaban Anda</th>
               </tr>
             </thead>
             <tbody>
@@ -708,7 +716,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
                   <td><span class="badge ${u.stageBadge}">${escapeHtml(u.stage)}</span><div class="card-sub">${escapeHtml(u.category)}</div></td>
                   <td class="mono">${escapeHtml(u.headline)}<div class="card-sub">${escapeHtml(u.healthText)}</div></td>
                   <td class="mono">${escapeHtml(u.revenueText)}</td>
-                  <td><span class="badge ${u.blockers.total ? 'badge-amber' : 'badge-emerald'}">${u.blockers.total ? `${u.blockers.total} item tertahan` : 'Lancar'}</span></td>
+                  <td><span class="badge ${u.blockers.total ? 'badge-amber' : 'badge-emerald'}">${u.blockers.total ? `${u.blockers.total} hal` : 'Lancar'}</span></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -907,7 +915,17 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
     return { headline, paragraphs, steps };
   }
 
+  function humanizeTugas(teks, unit = '') {
+    const x = dariKamus('tugas', teks);
+    return x ? { headline: x.judul, paragraphs: [x.isi], steps: [] } : humanizeTextBlock(teks, unit);
+  }
+
   function humanizeGate(g) {
+    const x = dariKamus('keputusan', g.title);
+    if (x) {
+      return { headline: x.judul, unit: x.unit, paragraphs: [x.isi], steps: x.langkah || [], saran: x.saran,
+        rawTechnical: [g.id, g.title, g.description, g.detail].filter(Boolean).join('\n') };
+    }
     const rawTitle = String(g.title || '').trim();
     const rawDesc = String(g.description || '').trim();
     const parsed = humanizeTextBlock(rawTitle, rawDesc);
@@ -935,15 +953,15 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
 
     const sumEl = $('gates-summary-sub');
     if (sumEl) {
-      sumEl.textContent = `Menampilkan ${filteredGates.length} dari ${gates.length} item menunggu keputusan pemilik${s.disembunyikan ? ` · ${s.disembunyikan} item lain ada di menu Bisnis Discontinue` : ''}`;
+      sumEl.textContent = `${filteredGates.filter((g) => kondisiGate(g) === 'jawab').length} butuh jawaban, ${filteredGates.filter((g) => kondisiGate(g) !== 'jawab').length} bisa nanti${s.disembunyikan ? ` · ${s.disembunyikan} hal lama ada di menu Bisnis Discontinue` : ''}`;
     }
 
     const gatesEl = $('gates-list');
     if (gatesEl) {
       if (!filteredGates.length) {
-        gatesEl.innerHTML = '<p class="card-sub">Tidak ada item menunggu keputusan pemilik untuk filter ini.</p>';
+        gatesEl.innerHTML = '<p class="card-sub">Tidak ada yang perlu dijawab di pilihan ini.</p>';
       } else {
-        gatesEl.innerHTML = filteredGates.map((g) => {
+        const kartuGate = (g) => {
           const h = humanizeGate(g);
           return `
             <div class="gate-item">
@@ -956,14 +974,15 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
               <div class="gate-human-body">
                 ${h.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
                 ${h.steps.length ? `
-                  <p><strong>Yang perlu Anda lakukan:</strong></p>
+                  <p><strong>Caranya:</strong></p>
                   <ol class="gate-steps">
                     ${h.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}
                   </ol>
                 ` : ''}
+                ${h.saran ? `<p><strong>Saran kantor:</strong> ${escapeHtml(h.saran)}</p>` : ''}
               </div>
               <details class="gate-details">
-                <summary>Lihat catatan teknis tim (${escapeHtml(g.id)})</summary>
+                <summary>Lihat catatan lengkap kantor</summary>
                 <div class="gate-detail">${escapeHtml(h.rawTechnical)}</div>
               </details>
               <div class="gate-actions">
@@ -971,12 +990,20 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
                 <button class="btn btn-sm btn-rose" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="rejected" type="button">Tolak</button>
               </div>
               <div class="gate-answer-row">
-                <input type="text" class="input input-sm" placeholder="Atau tulis jawaban langsung dengan bahasa Anda..." data-gate-input="${escapeHtml(g.id)}" aria-label="Jawaban untuk ${escapeHtml(g.id)}">
+                <input type="text" class="input input-sm" placeholder="Atau tulis jawaban Anda..." data-gate-input="${escapeHtml(g.id)}" aria-label="Jawaban untuk ${escapeHtml(g.id)}">
                 <button class="btn btn-sm btn-primary" data-gate="${escapeHtml(g.id)}" data-title="${escapeHtml(g.title)}" data-action="answer" type="button">Kirim Jawaban</button>
               </div>
             </div>
           `;
-        }).join('');
+        };
+        const lipatTerbuka = new Set([...gatesEl.querySelectorAll('details[data-lipat][open]')].map((d) => d.dataset.lipat));
+        gatesEl.innerHTML = [['jawab', ''], ['nanti', 'Bisa nanti, atau menunggu pihak lain'], ['beres', 'Kelihatannya sudah beres, tinggal ditutup']]
+          .map(([k, judul]) => {
+            const isi = filteredGates.filter((g) => kondisiGate(g) === k);
+            if (!isi.length) return k === 'jawab' ? '<p class="card-sub">Tidak ada yang mendesak.</p>' : '';
+            if (!judul) return isi.map(kartuGate).join('');
+            return `<details class="gate-details" data-lipat="${k}" ${lipatTerbuka.has(k) ? 'open' : ''}><summary>${judul} (${isi.length})</summary>${isi.map(kartuGate).join('')}</details>`;
+          }).join('');
       }
     }
 
@@ -985,11 +1012,11 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
     const qEl = $('board-queue-body');
     if (qEl) {
       qEl.innerHTML = filteredQ.slice(0, 60).map((q) => {
-        const hq = humanizeTextBlock(q.task);
+        const hq = humanizeTugas(q.task);
         return `
           <tr>
-            <td><span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? 'Selesai' : 'Terbuka'}</span></td>
-            <td><strong>${escapeHtml(q.business_unit)}</strong></td>
+            <td><span class="badge ${q.done ? 'badge-emerald' : 'badge-primary'}">${q.done ? 'Selesai' : 'Dikerjakan'}</span></td>
+            <td><strong>${escapeHtml(q.business_unit === 'Freelance' ? 'Personal Branding' : q.business_unit)}</strong></td>
             <td>
               <div style="font-weight:700;margin-bottom:4px">${escapeHtml(hq.headline)}</div>
               <div class="gate-human-body" style="margin-bottom:4px">
@@ -997,7 +1024,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
                 ${hq.steps.length ? `<ol class="gate-steps">${hq.steps.map((st) => `<li>${escapeHtml(st)}</li>`).join('')}</ol>` : ''}
               </div>
               <details class="gate-details" style="margin-bottom:0">
-                <summary>Lihat rincian lengkap</summary>
+                <summary>Lihat catatan lengkap</summary>
                 <div class="gate-detail">${escapeHtml(q.task)}</div>
               </details>
             </td>
@@ -1013,7 +1040,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
     const gateId = btn.dataset.gate;
     const title = btn.dataset.title;
     const action = btn.dataset.action;
-    let reason = `Diputuskan via Command Center (${action})`;
+    let reason = `Diputuskan lewat website kantor (${action})`;
     if (action === 'answer') {
       const inp = document.querySelector(`input[data-gate-input="${CSS.escape(gateId)}"]`);
       const txt = inp ? inp.value.trim() : '';
@@ -1588,7 +1615,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
   // Hanya empat bisnis ini yang tampil di website kantor (perintah pemilik 29 Des 2026). Data lini lain tetap tersimpan di server.
   const LINI_TAMPIL = ['izzistack', 'bittybe', 'kiddosia', 'freelance'];
   const JALUR_SEMBUNYI = /^(clipping|lagu anak)/i;
-  const KEYAKINAN = { tinggi: ['Keyakinan tinggi', 'badge-emerald'], sedang: ['Keyakinan sedang', 'badge-amber'], rendah: ['Keyakinan rendah', 'badge-muted'] };
+  const KEYAKINAN = { tinggi: ['Cukup yakin', 'badge-emerald'], sedang: ['Lumayan yakin', 'badge-amber'], rendah: ['Belum yakin', 'badge-muted'] };
 
   /* ==================== MENU STATISTIK MEDSOS ==================== */
 
@@ -1724,8 +1751,8 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
       <article class="card info-card" data-lini-id="${escapeHtml(l.id)}">
         <div class="card-head" style="margin-bottom:6px">
           <div>
-            <div class="card-title">${escapeHtml(l.nama)}: uang &amp; langkah berikutnya</div>
-            <div class="card-sub">Perkiraan kantor dari data nyata, bukan janji. ${edit ? 'Bisa Anda ubah.' : 'Ubah di menu Target &amp; Rencana Uang.'}</div>
+            <div class="card-title">${escapeHtml(l.nama)}: langkah berikutnya</div>
+            <div class="card-sub">Perkiraan, bukan janji. ${edit ? 'Bisa Anda ubah.' : 'Ubah di menu Target &amp; Rencana Uang.'}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <span class="badge ${yk[1]}">${yk[0]}</span>
@@ -1733,12 +1760,12 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
           </div>
         </div>
         <div class="info-list">
-          ${baris('Kondisi sekarang', l.status_sekarang)}
+          ${baris('Sekarang gimana', l.status_sekarang)}
           ${baris('Kapan mulai menghasilkan', l.perkiraan_mulai)}
-          ${baris('Penghambat', l.penghambat)}
+          ${baris('Macetnya di mana', l.penghambat)}
           ${baris('Yang perlu Anda lakukan', l.aksi_pemilik, 'info-aksi')}
-          ${baris('Yang dikerjakan kantor otomatis', l.aksi_kantor)}
-          ${baris('Dasar hitungan target', l.asumsi)}
+          ${baris('Yang dikerjakan kantor', l.aksi_kantor)}
+          ${baris('Kenapa targetnya segitu', l.asumsi)}
         </div>
         ${edit ? `
           <details class="info-edit"><summary class="btn btn-sm">Ubah target dan rencana</summary>
@@ -1761,21 +1788,17 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-d';
     const uangMasuk = rincian.reduce((a, r) => a + Number(r.idr || 0), 0);
     const lini = liniTampil(R);
     const targetTotal = lini.reduce((a, l) => a + Number(l.target_bulan_depan_idr || 0), 0);
-    const menunggu = ((R.papan || {}).menunggu_pemilik || []).filter((m) => !KODE_MATI.test(m.kode || ''));
-    const jalur = ((R.autopilot || {}).jalur || []).filter((j) => !JALUR_SEMBUNYI.test(j.nama));
-    const persenAuto = jalur.length ? Math.round((100 * jalur.filter((j) => j.ok).length) / jalur.length) : 0;
+    const menunggu = ((STATE.data || {}).approval_gates || []).filter((g) => kondisiGate(g) === 'jawab');
     const ringkasUang = `
       <div class="card uang-card">
         <div class="uang-grid">
           <div><div class="unit-metric-k">Uang masuk bulan ini</div><div class="uang-besar">${formatIdr(uangMasuk)}</div>
-            <div class="card-sub">${rincian.map((r) => `${escapeHtml(r.sumber)}: ${formatIdr(r.idr || 0)}`).join(' · ')}</div></div>
-          <div><div class="unit-metric-k">Target gabungan bulan depan</div><div class="uang-besar">${formatIdr(targetTotal)}</div>
-            <div class="card-sub">Jumlah target empat bisnis. Rinciannya di menu Target &amp; Rencana Uang.</div></div>
-          <div><div class="unit-metric-k">Menunggu keputusan Anda</div><div class="uang-besar">${menunggu.length} hal</div>
-            <div class="card-sub">${menunggu.slice(0, 2).map((m) => escapeHtml((String(m.judul || '').replace(/^\[[^\]]*\]\s*/, '') || m.kode || '').slice(0, 70))).join(' · ')}${menunggu.length > 2 ? ' · dan lainnya' : ''}</div>
-            <button class="btn btn-sm" type="button" data-jump-tab="board" style="margin-top:6px">Lihat keputusan</button></div>
-          <div><div class="unit-metric-k">Berjalan otomatis</div><div class="uang-besar">${persenAuto}%</div>
-            <div class="card-sub">${jalur.filter((j) => !j.ok).map((j) => 'Belum: ' + escapeHtml(j.nama)).join(' · ') || 'Semua jalur berjalan sendiri.'}</div></div>
+            <div class="card-sub">${uangMasuk ? rincian.map((r) => `${escapeHtml(r.sumber)}: ${formatIdr(r.idr || 0)}`).join(' · ') : 'Belum ada uang masuk dari Izzistack maupun Bittybe.'}</div></div>
+          <div><div class="unit-metric-k">Target bulan depan</div><div class="uang-besar">${targetTotal ? formatIdr(targetTotal) : 'Belum dipasang'}</div>
+            <div class="card-sub">Isi di menu Target &amp; Rencana Uang.</div></div>
+          <div><div class="unit-metric-k">Butuh jawaban Anda</div><div class="uang-besar">${menunggu.length} hal</div>
+            <div class="card-sub">${menunggu.slice(0, 2).map((g) => escapeHtml(humanizeGate(g).headline)).join(' · ')}${menunggu.length > 2 ? ` · dan ${menunggu.length - 2} lagi` : ''}</div>
+            <button class="btn btn-sm" type="button" data-jump-tab="board" style="margin-top:6px">Jawab sekarang</button></div>
         </div>
       </div>`;
     if ($('uang-ringkas')) $('uang-ringkas').innerHTML = ringkasUang;

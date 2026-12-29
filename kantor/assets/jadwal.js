@@ -123,7 +123,7 @@
     const adaMediaPublik = Boolean(i.media && /^https?:\/\//i.test(i.media));
     const imgUrl = adaMediaPublik ? resolveGambarUrl(i.gambar) : '';
     const pratinjau = adaMediaPublik
-      ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">▶ tonton / pratinjau video</a>`
+      ? `<a href="${esc(i.media)}" target="_blank" rel="noopener noreferrer" style="margin-left:6px;text-decoration:underline">Lihat isinya</a>`
       : '';
     const catatanTxt = i.catatan && i.status !== 'revisi_selesai'
       ? ` · catatan: ${esc(i.catatan)}`
@@ -149,7 +149,7 @@
       const potong = deskTeks.length > 260 ? deskTeks.slice(0, 260) + '...' : deskTeks;
       if (deskTeks.length > 260) {
         deskHtml = `<details style="margin-top:6px;font-size:12.5px;opacity:.92">
-          <summary style="cursor:pointer;color:#cbd5e1"><b>Deskripsi</b> (${deskTeks.length} karakter) — klik untuk cek lengkap</summary>
+          <summary style="cursor:pointer;color:#cbd5e1"><b>Deskripsi</b> (${deskTeks.length} huruf), ketuk untuk baca</summary>
           <div style="margin-top:6px;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:6px;white-space:pre-wrap;line-height:1.45">${esc(deskTeks)}</div>
         </details>`;
       } else {
@@ -168,7 +168,7 @@
         </div>`;
     const lblTerima = multi ? `Terima Semua (${urut.length} kanal)` : 'Terima';
     const lblTolak = multi ? 'Tolak Semua' : 'Tolak';
-    const lblRevisi = multi ? 'Revisi Semua + Catatan' : 'Revisi + Catatan';
+    const lblRevisi = multi ? 'Minta revisi semua' : 'Revisi + Catatan';
     const aksiHtml = perluAksi
       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
           <button class="btn btn-sm btn-emerald" style="min-height:38px" data-jdw="setuju" data-nos="${esc(nosCsv)}" type="button">${lblTerima}</button>
@@ -226,8 +226,8 @@
       // Tombol Approve Semua (perintah pemilik 27 Des 2026): setujui semua jadwal yang menunggu dalam 1 klik.
       const semuaNos = perlu.map((x) => x.no).join(',');
       bagian.push(`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px">
-          <div style="font-weight:600">Menunggu Persetujuan Anda (${grupPerlu.size} media · ${perlu.length} jadwal kanal)</div>
-          <button class="btn btn-sm btn-emerald" style="min-height:44px" data-jdw-semua="${esc(semuaNos)}" type="button">Approve Semua (${perlu.length} jadwal)</button>
+          <div style="font-weight:600">Menunggu jawaban Anda: ${grupPerlu.size} konten, ${perlu.length} jadwal</div>
+          <button class="btn btn-sm btn-emerald" style="min-height:44px" data-jdw-semua="${esc(semuaNos)}" type="button">Setujui semua (${perlu.length} jadwal)</button>
         </div>` +
         [...grupPerlu.values()].map((grp) => renderGrupJadwal(grp, d.label, true)).join(''));
     } else {
@@ -235,7 +235,7 @@
     }
     if (grupSelesai.size) {
       bagian.push(`<details style="margin-top:12px">
-        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Sudah Diputuskan / Selesai (${grupSelesai.size} media · ${selesai.length} jadwal) — tidak perlu persetujuan ulang</summary>
+        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Sudah dijawab (${grupSelesai.size} konten, ${selesai.length} jadwal)</summary>
         <div style="margin-top:6px">${[...grupSelesai.values()].map((grp) => renderGrupJadwal(grp, d.label, false)).join('')}</div>
       </details>`);
     }
@@ -265,8 +265,8 @@
     const selesaiReq = d.sudah_diputuskan || [];
     if (tunggu.length) {
       const semuaKode = tunggu.slice(0, 10).map((m) => m.kode).join(',');
-      parts.push('<div style="margin-bottom:14px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-weight:600">Permintaan Menunggu Persetujuan Anda (' + tunggu.length + ')</div>' +
-        `<button class="btn btn-sm btn-emerald" style="min-height:44px" data-req-semua="${esc(semuaKode)}" type="button">Approve Semua (${Math.min(tunggu.length, 10)} permintaan)</button></div>` +
+      parts.push('<div style="margin-bottom:14px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="font-weight:600">Permintaan yang menunggu Anda (' + tunggu.length + ')</div>' +
+        `<button class="btn btn-sm btn-emerald" style="min-height:44px" data-req-semua="${esc(semuaKode)}" type="button">Setujui semua (${Math.min(tunggu.length, 10)} permintaan)</button></div>` +
         tunggu.slice(0, 10).map((m) =>
           `<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px">
             <div><b>[${esc(m.kode)}]</b> ${esc(m.ringkas)}</div>
@@ -284,7 +284,7 @@
     }
     if (selesaiReq.length) {
       parts.push(`<details style="margin-bottom:14px">
-        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Permintaan Sudah Diputuskan (${selesaiReq.length}) — tidak perlu persetujuan ulang</summary>
+        <summary style="cursor:pointer;font-weight:600;font-size:13px;opacity:.85">Permintaan yang sudah dijawab (${selesaiReq.length})</summary>
         <div style="margin-top:6px">${selesaiReq.map((m) =>
           `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px">
             <div><b>[${esc(m.kode)}]</b> ${esc(m.ringkas)}</div>
@@ -349,7 +349,7 @@
     if (antre) {
       const siap = Object.values(t).flatMap((m) => m.akun.flatMap((a) => a.draf.filter((d) => d.status === 'siap').map((d) => ({ d, akun: a.akun, menu: m.nama }))));
       const tombolSemua = siap.length
-        ? `<div style="margin-top:8px"><button class="btn btn-sm btn-emerald" style="min-height:44px" data-threads-semua="${esc(siap.map((x) => x.d.id).join(','))}" type="button">Approve Semua (${siap.length} balasan)</button></div>`
+        ? `<div style="margin-top:8px"><button class="btn btn-sm btn-emerald" style="min-height:44px" data-threads-semua="${esc(siap.map((x) => x.d.id).join(','))}" type="button">Setujui semua (${siap.length} balasan)</button></div>`
         : '';
       antre.innerHTML = siap.length
         ? tombolSemua + siap.map((x) => kartuDrafThreads(x.d, x.akun, x.menu)).join('')

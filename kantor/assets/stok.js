@@ -44,7 +44,7 @@
     const baris = [];
     if (m.video) {
       baris.push(['Video siap tayang', angka(v.video)]);
-      baris.push(['Naskah menunggu render', angka(v.naskah)]);
+      baris.push(['Naskah, belum jadi video', angka(v.naskah)]);
     }
     if (m.blog) {
       baris.push(['Draf blog terjadwal', `${angka(m.blog.draf)}${m.blog.sampai ? ` (sampai ${esc(tgl(m.blog.sampai))})` : ''}`]);
@@ -102,7 +102,7 @@
     ];
     el.innerHTML = `
       <div class="stok-ubin">${ubin.map(([j, n, k]) => `<div class="stok-ubin-isi"><div class="muted-xs">${j}</div><div class="stok-ubin-angka">${angka(n)}</div><div class="muted-xs">${k}</div></div>`).join('')}</div>
-      <div class="stok-legenda" aria-hidden="true"><span><i class="stok-kotak stok-seg-siap"></i>Siap tayang</span><span><i class="stok-kotak stok-seg-naskah"></i>Naskah menunggu render</span><span class="muted-xs">Panjang batang memakai skala yang sama dalam satu bagian.</span></div>
+      <div class="stok-legenda" aria-hidden="true"><span><i class="stok-kotak stok-seg-siap"></i>Siap tayang</span><span><i class="stok-kotak stok-seg-naskah"></i>Naskah, belum jadi video</span><span class="muted-xs">Panjang batang memakai skala yang sama dalam satu bagian.</span></div>
       <h3 class="stok-bagian">Media sosial dan blog</h3>
       <div class="stok-grid">${d.merek.map((m) => kartuMerek(m, skalaMedsos)).join('')}</div>
       ${tabel(d)}`;
@@ -120,7 +120,7 @@
       if (r.ok && d && d.ok) render(d);
       else el.innerHTML = `<div class="card-sub">Stok belum bisa dihitung: ${esc((d && d.message) || `kode ${r.status}`)}</div>`;
     } catch {
-      el.innerHTML = '<div class="card-sub">Server kantor tidak terjangkau. Coba Segarkan Data.</div>';
+      el.innerHTML = '<div class="card-sub">Server kantor tidak bisa dihubungi. Coba Segarkan Data.</div>';
     } finally {
       sedang = false;
     }

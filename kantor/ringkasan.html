@@ -91,14 +91,14 @@ summary::-webkit-details-marker{display:none}
       <div class="live"><i></i><span id="waktu">Memuat data...</span></div>
     </div>
     <div class="row">
-      <a class="btn" href="index.html?menu=lama">Menu lama</a>
+      <a class="btn" href="index.html?menu=lama">Menu</a>
       <button class="btn" id="muat" type="button">Segarkan</button>
     </div>
   </div>
   <nav class="chips" aria-label="Lompat ke bagian">
-    <a href="#target">Target uang</a><a href="#autopilot">Autopilot</a><a href="#aktivitas">Aktivitas</a><a href="#lini">Empat bisnis</a>
-    <a href="#keputusan">Keputusan</a><a href="#antrean">Antrean</a>
-    <a href="#jadwal">Jadwal</a><a href="#belajar">Cara kerja</a><a href="#menu">Menu lama</a>
+    <a href="#target">Target</a><a href="#aktivitas">Kegiatan</a><a href="#lini">Empat bisnis</a>
+    <a href="#keputusan">Butuh jawaban</a><a href="#antrean">Dikerjakan kantor</a>
+    <a href="#jadwal">Jadwal</a><a href="#belajar">Cara kerja</a><a href="#menu">Menu</a>
   </nav>
 </div></div>
 <main class="wrap" id="isi"><div class="msg">Memuat Ruang Kendali...</div></main>
@@ -108,7 +108,6 @@ summary::-webkit-details-marker{display:none}
 (function(){
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
-  const label=k=>k.replace(/_/g,' ');
   const pill=(ok,teks)=>`<span class="pill ${ok===true?'ok':ok===false?'bad':'warn'}"><span class="dot"></span>${esc(teks)}</span>`;
   const base=((document.querySelector('meta[name="cba-api-base"]')||{}).content||localStorage.getItem('cba_api_base')||'').replace(/\/$/,'');
   const token=sessionStorage.getItem('executive_session_token')||'';
@@ -117,20 +116,19 @@ summary::-webkit-details-marker{display:none}
   const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display='none',2600);};
 
   const CARA={
-    izzistack:['Calon tenant coba demo','Tenant aktif pakai ERP','Faktur dibuat','Bayar via Duitku (menunggu merchant)','Lunas tercatat otomatis'],
-    bittybe:['Pengguna daftar','Kreator unggah karya','Top up via Duitku (menunggu merchant)','Pencairan kreator'],
-    kiddosia:['Katalog di situs','Promosi Buffer','Pesanan lewat WhatsApp/formulir','Pengiriman'],
-    freelance:['Artikel blog menarik pengunjung','Formulir brief diisi','Notifikasi Telegram','Penawaran & proyek']
+    izzistack:['Usaha daftar gratis','Dipakai jualan tiap hari','Pembeli bayar lewat QRIS','Kita dapat potongan 1%'],
+    bittybe:['Orang memasang aplikasi','Daftar dan diverifikasi','Cocok lalu ngobrol','Beli premium'],
+    kiddosia:['Orang lihat mainannya di medsos','Buka situs','Pesan lewat formulir atau WhatsApp','Kita kirim barangnya'],
+    freelance:['Orang baca artikel','Isi formulir','Kabarnya masuk Telegram Anda','Kirim penawaran']
   };
 
   // Hanya empat bisnis yang tampil (perintah pemilik 29 Des 2026). Akun lain cukup di menu Statistik Medsos dasbor.
   const TAMPIL=['izzistack','bittybe','kiddosia','freelance'], SEMBUNYI=/^(clipping|lagu anak)/i;
   function empatBisnis(d){
     const saring=l=>(l||[]).filter(x=>TAMPIL.includes(x.id)).map(x=>x.id==='freelance'?{...x,nama:'Personal Branding'}:x);
-    const st=d.strategi||{}, rincian=((d.uang||{}).rincian||[]).filter(x=>!SEMBUNYI.test(x.sumber)), jalur=((d.autopilot||{}).jalur||[]).filter(j=>!SEMBUNYI.test(j.nama));
+    const st=d.strategi||{}, rincian=((d.uang||{}).rincian||[]).filter(x=>!SEMBUNYI.test(x.sumber));
     return {...d,lini:saring(d.lini),strategi:{...st,lini:saring(st.lini),riwayat:(st.riwayat||[]).filter(r=>TAMPIL.includes(r.lini))},
       uang:{rincian,total_bulan_ini_idr:rincian.reduce((a,x)=>a+Number(x.idr||0),0)},
-      autopilot:{jalur,persen:jalur.length?Math.round(100*jalur.filter(j=>j.ok).length/jalur.length):0},
       papan:{menunggu_pemilik:(d.papan.menunggu_pemilik||[]).filter(t=>!/^(YT|KIDS)-/i.test(t.kode)),antrean:(d.papan.antrean||[]).filter(a=>!/^(affiliate|lini 6|kids music)/i.test(a.sektor))},
       otomasi:(d.otomasi||[]).filter(o=>o.status!=='Disabled')};
   }
@@ -143,30 +141,28 @@ summary::-webkit-details-marker{display:none}
   async function muat(paksa){
     if(sedangEdit&&!paksa)return;
     if(!token){isi.innerHTML='<div class="msg">Sesi belum ada. <a class="btn utama" href="index.html">Masuk lewat dasbor</a> lalu buka halaman ini lagi.</div>';return;}
-    try{const d=await api('/api/ringkasan');terakhir=Date.now();gambar(empatBisnis(d));}
+    try{const [d,s]=await Promise.all([api('/api/ringkasan'),api('/api/state').catch(()=>null)]);terakhir=Date.now();gambar(empatBisnis(d),((s||{}).state||{}).metrik||{},((s||{}).state||{}).recent_actions||[]);}
     catch(e){isi.innerHTML=e.message==='401'?'<div class="msg">Sesi kedaluwarsa. <a class="btn utama" href="index.html">Masuk ulang</a></div>':'<div class="msg">Gagal memuat: '+esc(e.message)+'</div>';}
   }
   setInterval(()=>{if(!terakhir)return;const s=Math.round((Date.now()-terakhir)/1000);document.getElementById('waktu').textContent='Langsung · diperbarui '+(s<60?s+' detik':Math.round(s/60)+' menit')+' lalu · segar otomatis tiap 60 detik';},1000);
 
-  function gauge(p){const r=34,c=2*Math.PI*r;return `<svg width="86" height="86" viewBox="0 0 86 86" role="img" aria-label="Skor autopilot ${p} persen"><circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--panel-2)" stroke-width="9"/><circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 43 43)"/><text x="43" y="49" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-weight="800" font-size="18" fill="currentColor">${p}%</text></svg>`;}
-
   function kartuTarget(l){
     const kyk={tinggi:true,sedang:null,rendah:false}[l.keyakinan];
     return `<div class="card fade">
-      <div class="row" style="justify-content:space-between"><h3>${esc(l.nama)}</h3>${pill(kyk,'Keyakinan '+(l.keyakinan||'-'))}</div>
+      <div class="row" style="justify-content:space-between"><h3>${esc(l.nama)}</h3>${pill(kyk,({tinggi:'Cukup yakin',sedang:'Lumayan yakin',rendah:'Belum yakin'})[l.keyakinan]||'-')}</div>
       <div class="tgl">${esc(l.perkiraan_mulai)}</div>
       <div class="kv"><span>Target bulan depan</span><span>${l.target_bulan_depan_idr?rp(l.target_bulan_depan_idr):'belum ditetapkan'}</span></div>
-      <div class="lbl">Sekarang</div><div class="txt">${esc(l.status_sekarang)}</div>
-      <div class="lbl">Penghambat</div><div class="txt">${esc(l.penghambat)}</div>
-      <div class="lbl">Perlu dari Anda</div><div class="txt">${esc(l.aksi_pemilik)}</div>
+      <div class="lbl">Sekarang gimana</div><div class="txt">${esc(l.status_sekarang)}</div>
+      <div class="lbl">Macetnya di mana</div><div class="txt">${esc(l.penghambat)}</div>
+      <div class="lbl">Yang perlu Anda lakukan</div><div class="txt">${esc(l.aksi_pemilik)}</div>
       <div class="lbl">Dikerjakan kantor</div><div class="txt">${esc(l.aksi_kantor)}</div>
-      <div class="lbl">Asumsi</div><div class="txt muted">${esc(l.asumsi)}</div>
+      <div class="lbl">Kenapa targetnya segitu</div><div class="txt muted">${esc(l.asumsi)}</div>
       <div class="steps" aria-label="Alur kerja">${(CARA[l.id]||[]).map((s,i)=>`<span>${i+1}. ${esc(s)}</span>`).join('')}</div>
-      <div class="row" style="margin-top:10px"><button class="btn" type="button" data-ubah="${esc(l.id)}">Ubah strategi</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" data-ubah="${esc(l.id)}">Ubah</button></div>
       <form class="edit" data-form="${esc(l.id)}">
         <label>Perkiraan mulai menghasilkan<input name="perkiraan_mulai" value="${esc(l.perkiraan_mulai)}"></label>
         <label>Target bulan depan (Rp)<input name="target_bulan_depan_idr" inputmode="numeric" value="${esc(l.target_bulan_depan_idr||0)}"></label>
-        <label>Keyakinan<select name="keyakinan">${['rendah','sedang','tinggi'].map(k=>`<option ${k===l.keyakinan?'selected':''}>${k}</option>`).join('')}</select></label>
+        <label>Seberapa yakin<select name="keyakinan">${['rendah','sedang','tinggi'].map(k=>`<option ${k===l.keyakinan?'selected':''}>${k}</option>`).join('')}</select></label>
         <label>Penghambat<textarea name="penghambat">${esc(l.penghambat)}</textarea></label>
         <label>Perlu dari Anda<textarea name="aksi_pemilik">${esc(l.aksi_pemilik)}</textarea></label>
         <label>Dikerjakan kantor<textarea name="aksi_kantor">${esc(l.aksi_kantor)}</textarea></label>
@@ -176,10 +172,26 @@ summary::-webkit-details-marker{display:none}
     </div>`;
   }
 
-  function gambar(d){
-    const otoGagal=d.otomasi.filter(o=>!o.ok);
+  const NAMA={'CBA-Cadangan-Aset':'Cadangan foto dan video','CBA-Cadangan-Aset-GDrive':'Cadangan foto dan video ke Google Drive','CBA-HQ-Backup':'Cadangan data kantor','CBA-HQ-Backup-GDrive':'Cadangan data ke Google Drive','CBA-HQ-Monitor':'Pemantau kantor','CBA-HQ-PagesSync':'Perbarui website kantor di internet','CBA-HQ-Telegram':'Bot Telegram','CBA-Internet-Watchdog':'Penjaga sambungan internet','CBA-Kiddosia-Cek-Pesanan':'Cek pesanan Kiddosia','CBA-Lumen-Unggah-Stok':'Unggah sisa video Lumen Fidei','CBA-Shopee-Affiliate-Login':'Login Shopee Affiliate','CBA-Threads-Kirim':'Kirim balasan Threads','CBA-Threads-Login-affiliate':'Login Threads Affiliate','CBA-Threads-Login-izzistack':'Login Threads Izzistack','PT_CBA_Blog_SEO_Harian':'Terbitkan artikel blog','PT_CBA_Blog_SEO_Mingguan_bittybe':'Artikel mingguan Bittybe','PT_CBA_Blog_SEO_Mingguan_izzistack':'Artikel mingguan Izzistack','PT_CBA_Cek_Trafik_Blog':'Hitung pembaca blog','PT_CBA_Laporan_Kerja_Harian':'Laporan kerja harian','PT_CBA_Laporan_Pagi_Bisnis':'Laporan pagi','PT_CBA_Penjaga_Posting':'Penjaga jadwal posting','PT_CBA_Persetujuan_Jadwal':'Kabar jadwal tayang','PT_CBA_UGC_Harian':'Unggah video gaya pengguna','PT_CBA_Umpan_Balik_Views':'Catat jumlah penonton','PT_CBA_Sosmed_Daily':'Unggah video harian','CBA-HQ-Metrik':'Ambil angka semua bisnis','CBA-HQ-Web':'Website kantor','CBA-HQ-Sosmed':'Cek jadwal medsos','Izzistack-Daily':'Perawatan harian Izzistack','Izzistack-Watchdog':'Penjaga Izzistack tetap hidup','Izzistack-Backup':'Cadangan data Izzistack','Bittybe-Web':'Server Bittybe','Bittybe-Tunnel':'Sambungan Bittybe ke internet'};
+  function hasilOto(o){const h=String(o.hasil);if(o.status==='Running'||h==='267009')return [true,'Sedang jalan'];if(h==='0')return [true,'Lancar'];if(h==='267011')return [null,'Belum waktunya'];if(h==='2147946720')return [null,'Dilewati'];return [false,'Ada yang gagal'];}
+  // Angka tiap bisnis dengan label yang bisa dibaca orang. Datanya sama dengan dasbor utama.
+  function angkaBisnis(id,m){const v=x=>x===null||x===undefined?'-':x, a=m.izzistack||{}, b=m.bittybe||{}, k=m.kiddosia||{}, f=m.freelance||{};
+    return ({izzistack:[['Usaha terdaftar',v(a.usaha)],['Dibuka 14 hari terakhir',v(a.usaha_dipakai_14_hari)],['Orang di semua usaha itu',v(a.orang_usaha)]],
+      bittybe:[['Akun terdaftar',v(b.pengguna)],['Masuk 30 hari terakhir',v(b.masuk_30_hari)],['Yang beli premium',v(b.beli_premium_total)]],
+      kiddosia:[['Pesanan lewat formulir',v(k.formulir_masuk_total)],['7 hari terakhir',v(k.formulir_masuk_7_hari)]],
+      freelance:[['Artikel terbit',v(f.url_blog_di_sitemap)]]})[id]||[];}
+  const KET={izzistack:'Aplikasi kasir dan karyawan',bittybe:'Aplikasi kenalan 18+',kiddosia:'Toko mainan anak, belum jualan',freelance:'Situs, artikel, dan jasa IT'};
+
+  const AKUN={FAKTA:'Fakta Jarang Tahu',IZZISTACK:'Izzistack',BITTYBE:'Bittybe',KIDDOSIA:'Kiddosia',KATEKESE:'Katekese Katolik',BERITA:'Bedah Berita'};
+  function judulKegiatan(j){const x=String(j||'').match(/^\[Sosmed ([A-Z_]+)\] \S+ \(([^)]*)\)$/);if(!x)return j;
+    const kanal=x[2].split(',').map(k=>k.trim()).filter(k=>k&&k!=='render');return (AKUN[x[1]]||x[1])+(kanal.length?': tayang di '+kanal.join(', '):': video siap, belum terunggah');}
+
+  function gambar(d,m={},kegiatan=[]){
+    const kamus=(jenis,k)=>{const p=(m.bahasa||{})[jenis]||{};return Object.prototype.hasOwnProperty.call(p,k)?p[k]:null;};
+    const mendesak=t=>((kamus('keputusan',t.kode)||{}).kondisi||'jawab')==='jawab';
+    const otoGagal=d.otomasi.filter(o=>hasilOto(o)[0]===false);
     const tunggu=d.papan.menunggu_pemilik, antre=d.papan.antrean.filter(a=>!a.selesai);
-    const st=d.strategi||{lini:[]}, ap=d.autopilot;
+    const st=d.strategi||{lini:[]};
     const targetTotal=st.lini.reduce((a,l)=>a+Number(l.target_bulan_depan_idr||0),0);
     document.getElementById('waktu').textContent='Langsung · metrik '+(d.metrik_waktu?new Date(d.metrik_waktu).toLocaleString('id-ID'):'-');
     let h='';
@@ -187,18 +199,16 @@ summary::-webkit-details-marker{display:none}
     h+=`<div class="hero">
       <div class="card fade"><div class="sub">Uang masuk bulan ini</div><div class="big">${rp(d.uang.total_bulan_ini_idr)}</div>
         <div class="kv">${d.uang.rincian.map(x=>`<span>${esc(x.sumber)}</span><span>${rp(x.idr)}</span>`).join('')}</div></div>
-      <div class="card fade"><div class="sub">Target gabungan bulan depan</div><div class="big">${rp(targetTotal)}</div>
-        <div class="sub">Jumlah target per lini di bawah. Ubah kapan saja.</div>
+      <div class="card fade"><div class="sub">Target bulan depan</div><div class="big">${targetTotal?rp(targetTotal):'Belum dipasang'}</div>
+        <div class="sub">Bisa Anda isi di kartu tiap bisnis di bawah.</div>
         <div class="bar" aria-label="Capaian terhadap target"><i style="width:${targetTotal?Math.min(100,Math.round(100*d.uang.total_bulan_ini_idr/targetTotal)):0}%"></i></div></div>
-      <div class="card fade gauge" id="autopilot">${gauge(ap.persen)}<div style="min-width:0"><div class="sub">Skor autopilot</div><strong>${ap.jalur.filter(j=>j.ok).length} dari ${ap.jalur.length} jalur berjalan sendiri</strong>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${ap.jalur.map(j=>pill(j.ok,j.nama)).join('')}</div></div></div>
-      <div class="card fade"><div class="sub">Menunggu keputusan Anda</div><div class="big">${tunggu.length}</div>
-        <div class="sub">${antre.length} antrean kerja terbuka · ${d.otomasi.length-otoGagal.length}/${d.otomasi.length} jadwal sehat</div>
+      <div class="card fade"><div class="sub">Butuh jawaban Anda</div><div class="big">${tunggu.filter(mendesak).length}</div>
+        <div class="sub">${tunggu.length-tunggu.filter(mendesak).length} lainnya bisa nanti · ${antre.length} pekerjaan kantor masih antre · ${otoGagal.length?otoGagal.length+' mesin otomatis perlu dicek':'mesin otomatis lancar'}</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${d.layanan.map(l=>pill(l.ok,l.nama)).join('')}</div></div>
     </div>`;
 
     const pt=d.pantau||{};
-    if(pt.jalur){
+    if(pt.jalur&&Date.now()-new Date(pt.waktu||0)<6*3600e3){ // laporan lama tidak ditampilkan sebagai kabar terkini
       h+=`<section id="pantau"><div class="head"><div><h2>Pemantauan otomasi per jam</h2><div class="sub">Diperbarui ${pt.waktu?new Date(pt.waktu).toLocaleString('id-ID'):'-'} · ${pt.jalur_ok} dari ${pt.jalur_total} jalur normal · ringkasan oleh ${esc(pt.penulis_ringkasan||'-')}</div></div><span class="live"><i></i>tiap jam</span></div>
         ${pt.ringkasan?`<div class="card fade" style="white-space:pre-line;margin-bottom:10px">${esc(pt.ringkasan)}</div>`:''}
         <div class="grid">${pt.jalur.map(j=>`<div class="card fade"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pill(j.ok,j.ok?'normal':'perlu dicek')}<strong>${esc(j.nama)}</strong></div>
@@ -206,28 +216,28 @@ summary::-webkit-details-marker{display:none}
       </section>`;
     }
 
-    h+=`<section id="target"><div class="head"><div><h2>Peta target uang per lini</h2><div class="sub">${esc(st.catatan_umum||'')} Terakhir diubah ${st.diperbarui?new Date(st.diperbarui).toLocaleString('id-ID'):'-'} oleh ${esc(st.oleh||'-')}.</div></div></div>
+    h+=`<section id="target"><div class="head"><div><h2>Target dan rencana uang</h2><div class="sub">${esc(st.catatan_umum||'')} Terakhir diubah ${st.diperbarui?new Date(st.diperbarui).toLocaleString('id-ID'):'-'} oleh ${esc(st.oleh||'-')}.</div></div></div>
       <div class="lane">${st.lini.map(kartuTarget).join('')}</div>
       ${(st.riwayat||[]).length?`<details style="margin-top:10px"><summary class="btn">Riwayat perubahan (${st.riwayat.length})</summary><ul class="list" style="margin-top:8px">${st.riwayat.slice(0,20).map(r=>`<li><span class="code">${esc(new Date(r.waktu).toLocaleString('id-ID'))}</span> · ${esc(r.oleh)} mengubah ${esc(r.lini)}: ${esc((r.field||[]).join(', '))}</li>`).join('')}</ul></details>`:''}
     </section>`;
 
-    h+=`<section id="aktivitas"><div class="head"><h2>Aktivitas kantor terbaru</h2><span class="live"><i></i>langsung</span></div>
-      <ul class="list feed">${(d.aktivitas||[]).map(a=>`<li class="fade"><span class="t">${esc(a.kapan.replace(/\s*\(detak.*$/,'').replace(/\s*\(perbaikan.*$/,''))}</span><span>${esc(a.judul)}</span></li>`).join('')||'<li>Belum ada.</li>'}</ul></section>`;
+    h+=`<section id="aktivitas"><div class="head"><h2>Kegiatan kantor terbaru</h2><span class="live"><i></i>langsung</span></div>
+      <ul class="list feed">${kegiatan.slice(0,10).map(a=>`<li class="fade"><span class="t">${esc(a.time||a.waktu||'')}</span><span>${esc(judulKegiatan(a.title||a.judul||'Kegiatan'))}</span></li>`).join('')||'<li>Belum ada kegiatan hari ini.</li>'}</ul></section>`;
 
-    h+=`<section id="lini"><h2>Lini bisnis</h2><div class="grid">${d.lini.map(l=>`<div class="card fade">
-      <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><h3>${esc(l.nama)}</h3><div class="sub">${esc(l.keterangan)}</div></div>${pill(l.sehat,l.sehat?'Sehat':'Periksa')}</div>
-      <div class="kv">${Object.entries(l.angka).slice(0,10).map(([k,v])=>`<span>${esc(label(k))}</span><span>${esc(String(typeof v==='boolean'?(v?'ya':'tidak'):v).slice(0,90))}</span>`).join('')}</div></div>`).join('')}</div></section>`;
+    h+=`<section id="lini"><h2>Empat bisnis</h2><div class="grid">${d.lini.map(l=>`<div class="card fade">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><h3>${esc(l.nama)}</h3><div class="sub">${esc(KET[l.id]||l.keterangan)}</div></div>${pill(l.sehat,l.sehat?'Situs hidup':'Perlu dicek')}</div>
+      <div class="kv">${angkaBisnis(l.id,m).map(([k,v])=>`<span>${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div></div>`).join('')}</div></section>`;
 
     const sektor=[...new Set(antre.map(a=>a.sektor))];
-    h+=`<section id="keputusan"><h2>Keputusan menunggu Anda</h2><ul class="list">${tunggu.map(t=>`<li><span class="code">${esc(t.kode)}</span><br>${esc(t.judul)}</li>`).join('')||'<li>Tidak ada.</li>'}</ul></section>`;
-    h+=`<section id="antrean"><h2>Antrean kerja terbuka</h2><div class="chips" role="group" aria-label="Pilih sektor">${['Semua',...sektor].map((s,i)=>`<button class="btn" type="button" data-sektor="${esc(s)}" aria-pressed="${i===0}">${esc(s.replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>
+    h+=`<section id="keputusan"><h2>Butuh jawaban Anda</h2><div class="sub">Jawabnya di <a href="index.html#board">menu Keputusan</a>.</div><ul class="list">${[...tunggu].sort((a,b)=>mendesak(b)-mendesak(a)).map(t=>{const x=kamus('keputusan',t.kode);return `<li><strong>${esc(x?x.judul:t.judul||t.kode)}</strong>${mendesak(t)?'':' <span class="muted">(bisa nanti)</span>'}${x?`<br>${esc(x.isi)}`:''}</li>`;}).join('')||'<li>Tidak ada.</li>'}</ul></section>`;
+    h+=`<section id="antrean"><h2>Yang dikerjakan kantor</h2><div class="chips" role="group" aria-label="Pilih sektor">${['Semua',...sektor].map((s,i)=>`<button class="btn" type="button" data-sektor="${esc(s)}" aria-pressed="${i===0}">${esc(s.replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>
       <ul class="list" id="antre" style="margin-top:8px"></ul></section>`;
 
-    h+=`<section id="jadwal"><h2>Jadwal otomasi Windows</h2><div class="sub" style="margin-bottom:8px">Otomasi yang sengaja dimatikan tidak ditampilkan.</div><div class="tablewrap"><table><thead><tr><th>Tugas</th><th>Status</th><th>Terakhir</th><th>Berikutnya</th><th>Hasil</th></tr></thead><tbody>
-      ${d.otomasi.map(o=>`<tr><td class="code">${esc(o.nama)}</td><td>${esc(o.status)}</td><td>${esc(o.terakhir)}</td><td>${esc(o.berikut)}</td><td>${pill(o.ok,o.hasil==='0'?'OK':o.hasil==='267009'?'Sedang jalan':'Kode '+o.hasil)}</td></tr>`).join('')}
+    h+=`<section id="jadwal"><h2>Mesin otomatis</h2><div class="sub" style="margin-bottom:8px">Yang memang sengaja dimatikan tidak ditampilkan.</div><div class="tablewrap"><table><thead><tr><th>Pekerjaan</th><th>Terakhir</th><th>Berikutnya</th><th>Hasil</th></tr></thead><tbody>
+      ${d.otomasi.map(o=>`<tr><td title="${esc(o.nama)}">${esc(NAMA[o.nama]||o.nama)}</td><td>${esc(o.terakhir)}</td><td>${esc(o.berikut)}</td><td>${pill(...hasilOto(o))}</td></tr>`).join('')}
     </tbody></table></div></section>`;
 
-    h+=`<section id="belajar"><h2>Cara kerja tiap lini</h2><div class="sub">Urutan langkah dari nol sampai uang masuk. Langkah yang masih menunggu tertulis di kartu target.</div>
+    h+=`<section id="belajar"><h2>Alur tiap bisnis sampai jadi uang</h2><div class="sub">Dari orang kenal sampai uang masuk.</div>
       <div class="grid" style="margin-top:10px">${st.lini.map(l=>`<div class="card"><h3>${esc(l.nama)}</h3><ol style="margin:8px 0 0;padding-left:20px;font-size:13.5px">${(CARA[l.id]||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`).join('')}</div></section>`;
 
     h+=`<section id="menu"><h2>Menu dasbor</h2><div class="row" style="margin-top:8px">
@@ -237,7 +247,7 @@ summary::-webkit-details-marker{display:none}
 
     isi.innerHTML=h;
     const daftar=document.getElementById('antre');
-    const isiAntre=s=>{daftar.innerHTML=antre.filter(a=>s==='Semua'||a.sektor===s).map(a=>`<li><span class="code">${esc(a.kode)}</span> · <span class="muted">${esc(a.sektor)}</span><br>${esc(a.judul)}</li>`).join('')||'<li>Tidak ada item.</li>';};
+    const isiAntre=s=>{daftar.innerHTML=antre.filter(a=>s==='Semua'||a.sektor===s).map(a=>{const x=kamus('tugas',a.kode);return `<li><strong>${esc(x?x.judul:a.judul||a.kode)}</strong> <span class="muted">· ${esc(a.sektor)}</span>${x?`<br>${esc(x.isi)}`:''}</li>`;}).join('')||'<li>Tidak ada item.</li>';};
     isiAntre('Semua');
     isi.querySelectorAll('[data-sektor]').forEach(b=>b.addEventListener('click',()=>{isi.querySelectorAll('[data-sektor]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');isiAntre(b.dataset.sektor);}));
     isi.querySelectorAll('[data-ubah]').forEach(b=>b.addEventListener('click',()=>{sedangEdit=true;isi.querySelector(`[data-form="${b.dataset.ubah}"]`).classList.add('on');b.style.display='none';}));
