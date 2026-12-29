@@ -1,4 +1,4 @@
-import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis';
+import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis-b';
 
 (() => {
   'use strict';
@@ -1738,7 +1738,7 @@ import { mountBusinessEcosystem3D } from './hq-3d.js?v=20261229-4bisnis';
           <div><div class="unit-metric-k">Target gabungan bulan depan</div><div class="uang-besar">${formatIdr(targetTotal)}</div>
             <div class="card-sub">Jumlah target empat bisnis. Rinciannya di menu Target &amp; Rencana Uang.</div></div>
           <div><div class="unit-metric-k">Menunggu keputusan Anda</div><div class="uang-besar">${menunggu.length} hal</div>
-            <div class="card-sub">${menunggu.slice(0, 2).map((m) => escapeHtml(String(m.judul || '').replace(/^\[[^\]]*\]\s*/, '').slice(0, 70))).join(' · ')}${menunggu.length > 2 ? ' · dan lainnya' : ''}</div>
+            <div class="card-sub">${menunggu.slice(0, 2).map((m) => escapeHtml((String(m.judul || '').replace(/^\[[^\]]*\]\s*/, '') || m.kode || '').slice(0, 70))).join(' · ')}${menunggu.length > 2 ? ' · dan lainnya' : ''}</div>
             <button class="btn btn-sm" type="button" data-jump-tab="board" style="margin-top:6px">Lihat keputusan</button></div>
           <div><div class="unit-metric-k">Berjalan otomatis</div><div class="uang-besar">${persenAuto}%</div>
             <div class="card-sub">${jalur.filter((j) => !j.ok).map((j) => 'Belum: ' + escapeHtml(j.nama)).join(' · ') || 'Semua jalur berjalan sendiri.'}</div></div>

@@ -100,7 +100,6 @@
       <div class="stok-legenda" aria-hidden="true"><span><i class="stok-kotak stok-seg-siap"></i>Siap tayang</span><span><i class="stok-kotak stok-seg-naskah"></i>Naskah menunggu render</span><span class="muted-xs">Panjang batang memakai skala yang sama dalam satu bagian.</span></div>
       <h3 class="stok-bagian">Media sosial dan blog</h3>
       <div class="stok-grid">${d.merek.map((m) => kartuMerek(m, skalaMedsos)).join('')}</div>
-      <p class="card-sub stok-catatan">${esc(d.catatan || '')}</p>
       ${tabel(d)}`;
     if (elWaktu) elWaktu.textContent = d.waktu ? `Dihitung ${d.waktu} WIB` : '';
   }
