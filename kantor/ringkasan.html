@@ -96,8 +96,8 @@ summary::-webkit-details-marker{display:none}
     </div>
   </div>
   <nav class="chips" aria-label="Lompat ke bagian">
-    <a href="#target">Target uang</a><a href="#autopilot">Autopilot</a><a href="#aktivitas">Aktivitas</a><a href="#lini">Lini bisnis</a>
-    <a href="#clipping">Clipping</a><a href="#lagu">Lagu anak</a><a href="#keputusan">Keputusan</a><a href="#antrean">Antrean</a>
+    <a href="#target">Target uang</a><a href="#autopilot">Autopilot</a><a href="#aktivitas">Aktivitas</a><a href="#lini">Empat bisnis</a>
+    <a href="#keputusan">Keputusan</a><a href="#antrean">Antrean</a>
     <a href="#jadwal">Jadwal</a><a href="#belajar">Cara kerja</a><a href="#menu">Menu lama</a>
   </nav>
 </div></div>
@@ -117,14 +117,23 @@ summary::-webkit-details-marker{display:none}
   const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display='none',2600);};
 
   const CARA={
-    clipper:['Cari kampanye berbayar','Potong video jadi klip 9:16','Tambah hashtag, tag, dan CTA wajib','Publish ke TikTok/YouTube','Submit ke portal otomatis','Klaim setelah views cukup'],
     izzistack:['Calon tenant coba demo','Tenant aktif pakai ERP','Faktur dibuat','Bayar via Duitku (menunggu merchant)','Lunas tercatat otomatis'],
     bittybe:['Pengguna daftar','Kreator unggah karya','Top up via Duitku (menunggu merchant)','Pencairan kreator'],
-    lagu_anak:['Lirik & arahan musik (30 lagu)','Lagu dibuat di Flow Music','Video musik 16:9 dibuat','Unggah privat ke YouTube','Label anak dicek','Tayang publik'],
-    digital_commerce:['Produk terbit di Gumroad','Promosi di sosmed','Pembeli checkout','Unduhan otomatis'],
     kiddosia:['Katalog di situs','Promosi Buffer','Pesanan lewat WhatsApp/formulir','Pengiriman'],
     freelance:['Artikel blog menarik pengunjung','Formulir brief diisi','Notifikasi Telegram','Penawaran & proyek']
   };
+
+  // Hanya empat bisnis yang tampil (perintah pemilik 29 Des 2026). Akun lain cukup di menu Statistik Medsos dasbor.
+  const TAMPIL=['izzistack','bittybe','kiddosia','freelance'], SEMBUNYI=/^(clipping|lagu anak)/i;
+  function empatBisnis(d){
+    const saring=l=>(l||[]).filter(x=>TAMPIL.includes(x.id)).map(x=>x.id==='freelance'?{...x,nama:'Personal Branding'}:x);
+    const st=d.strategi||{}, rincian=((d.uang||{}).rincian||[]).filter(x=>!SEMBUNYI.test(x.sumber)), jalur=((d.autopilot||{}).jalur||[]).filter(j=>!SEMBUNYI.test(j.nama));
+    return {...d,lini:saring(d.lini),strategi:{...st,lini:saring(st.lini),riwayat:(st.riwayat||[]).filter(r=>TAMPIL.includes(r.lini))},
+      uang:{rincian,total_bulan_ini_idr:rincian.reduce((a,x)=>a+Number(x.idr||0),0)},
+      autopilot:{jalur,persen:jalur.length?Math.round(100*jalur.filter(j=>j.ok).length/jalur.length):0},
+      papan:{menunggu_pemilik:(d.papan.menunggu_pemilik||[]).filter(t=>!/^(YT|KIDS)-/i.test(t.kode)),antrean:(d.papan.antrean||[]).filter(a=>!/^(affiliate|lini 6|kids music)/i.test(a.sektor))},
+      otomasi:(d.otomasi||[]).filter(o=>o.status!=='Disabled')};
+  }
 
   async function api(path,opt){
     const r=await fetch(base+path,{...(opt||{}),headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}});
@@ -134,7 +143,7 @@ summary::-webkit-details-marker{display:none}
   async function muat(paksa){
     if(sedangEdit&&!paksa)return;
     if(!token){isi.innerHTML='<div class="msg">Sesi belum ada. <a class="btn utama" href="index.html">Masuk lewat dasbor</a> lalu buka halaman ini lagi.</div>';return;}
-    try{const d=await api('/api/ringkasan');terakhir=Date.now();gambar(d);}
+    try{const d=await api('/api/ringkasan');terakhir=Date.now();gambar(empatBisnis(d));}
     catch(e){isi.innerHTML=e.message==='401'?'<div class="msg">Sesi kedaluwarsa. <a class="btn utama" href="index.html">Masuk ulang</a></div>':'<div class="msg">Gagal memuat: '+esc(e.message)+'</div>';}
   }
   setInterval(()=>{if(!terakhir)return;const s=Math.round((Date.now()-terakhir)/1000);document.getElementById('waktu').textContent='Langsung · diperbarui '+(s<60?s+' detik':Math.round(s/60)+' menit')+' lalu · segar otomatis tiap 60 detik';},1000);
@@ -170,9 +179,8 @@ summary::-webkit-details-marker{display:none}
   function gambar(d){
     const otoGagal=d.otomasi.filter(o=>!o.ok);
     const tunggu=d.papan.menunggu_pemilik, antre=d.papan.antrean.filter(a=>!a.selesai);
-    const kids=d.lagu_anak, clip=d.clipping, st=d.strategi||{lini:[]}, ap=d.autopilot;
+    const st=d.strategi||{lini:[]}, ap=d.autopilot;
     const targetTotal=st.lini.reduce((a,l)=>a+Number(l.target_bulan_depan_idr||0),0);
-    const pct=kids.klip_total?Math.round(100*kids.klip_jadi/kids.klip_total):0;
     document.getElementById('waktu').textContent='Langsung · metrik '+(d.metrik_waktu?new Date(d.metrik_waktu).toLocaleString('id-ID'):'-');
     let h='';
 
@@ -210,47 +218,21 @@ summary::-webkit-details-marker{display:none}
       <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><h3>${esc(l.nama)}</h3><div class="sub">${esc(l.keterangan)}</div></div>${pill(l.sehat,l.sehat?'Sehat':'Periksa')}</div>
       <div class="kv">${Object.entries(l.angka).slice(0,10).map(([k,v])=>`<span>${esc(label(k))}</span><span>${esc(String(typeof v==='boolean'?(v?'ya':'tidak'):v).slice(0,90))}</span>`).join('')}</div></div>`).join('')}</div></section>`;
 
-    h+=`<section id="clipping"><h2>Clipping: produksi, publish, submit</h2><div class="grid">
-      <div class="card"><div class="kv">
-        <span>Submit ContentRewards berhasil</span><span>${clip.contentrewards_submit_ok}</span>
-        <span>Submit ContentRewards gagal</span><span>${clip.contentrewards_submit_gagal}</span>
-        <span>Klip Clippo dilacak</span><span>${clip.clippo.length}</span>
-        <span>Jalur publish</span><span>${esc(clip.status_publish||'-')}</span></div>
-        ${clip.clippo.length?`<ul class="list" style="margin-top:10px">${clip.clippo.map(c=>`<li><span class="code">${esc(c.status)}</span> · ${esc(c.kampanye)} · ${esc(c.views)} views · percobaan ${esc(c.percobaan)}<br>${esc(c.url)}</li>`).join('')}</ul>`:''}</div>
-      <div class="card"><h3>Klip yang dipantau</h3>${clip.klip_dipantau.length?`<ul class="list" style="margin-top:8px">${clip.klip_dipantau.map(c=>`<li>${esc(c.campaign)} · ${esc(c.platform)} · <span class="code">${esc(c.status)}</span> · ${esc(c.views)} views<br><span class="muted">${esc(c.url)}</span></li>`).join('')}</ul>`:'<div class="sub">Belum ada.</div>'}</div>
-      <div class="card"><h3>Kejadian penting</h3><pre class="log">${esc(clip.log_penting.join('\n')||'Belum ada.')}</pre></div>
-    </div></section>`;
-
-    h+=`<section id="lagu"><h2>Lagu anak</h2><div class="grid">
-      <div class="card"><div class="kv">
-        <span>Lagu dalam katalog</span><span>${kids.jumlah_lagu}</span><span>Klip jadi</span><span>${kids.klip_jadi}/${kids.klip_total}</span>
-        <span>Video tayang</span><span>${kids.tayang}</span><span>Anggaran kredit harian</span><span>${esc(kids.anggaran_kredit_harian)}</span>
-        <span>Antrean</span><span>${kids.dijeda?'dijeda':'berjalan'}</span>
-        ${Object.entries(kids.kanal_youtube).map(([k,v])=>`<span>Kanal ${esc(k)}</span><span>${v?'tersambung':'belum'}</span>`).join('')}
-      </div><div class="bar"><i style="width:${pct}%"></i></div></div>
-      <div class="card"><h3>Jalur Flow Music (lagu + video sekaligus)</h3>${(kids.flowmusic||[]).length?`<ul class="list" style="margin-top:8px">${kids.flowmusic.map(f=>`<li><span class="code">${esc(f.id)}</span> · ${esc(f.judul)} · <strong>${esc(({song_generating:'lagu dibuat',song_ready:'lagu jadi',video_generating:'video dibuat',film_ready:'film siap unggah',uploaded:'terunggah privat',published:'TAYANG',needs_attention:'perlu dicek'})[f.status]||f.status)}</strong> · ${esc(f.akun)}${f.kredit?' · '+esc(f.kredit)+' kredit':''}${f.pesan?'<br><span class="muted">'+esc(f.pesan)+'</span>':''}${f.youtube?'<br>'+esc(f.youtube):''}</li>`).join('')}</ul>`:'<div class="sub">Belum ada.</div>'}</div>
-      <div class="card"><h3>Tahap per lagu (jalur lama Google Flow, dijeda)</h3><ul class="list" style="margin-top:8px">${Object.entries(kids.tahap).map(([t,n])=>`<li>${esc(t)} <span class="code">${n} lagu</span></li>`).join('')}</ul></div>
-    </div>
-    <details style="margin-top:10px"><summary class="btn">Daftar ${kids.lagu.length} lagu</summary>
-    <div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Kode</th><th>Judul</th><th>Klip</th><th>Akun</th><th>Tahap</th></tr></thead><tbody>
-      ${kids.lagu.map(s=>`<tr><td class="code">${esc(s.id)}</td><td>${esc(s.judul)}</td><td>${esc(s.klip)}</td><td>${esc(s.akun)}</td><td>${esc(s.tahap)}</td></tr>`).join('')}
-    </tbody></table></div></details></section>`;
-
     const sektor=[...new Set(antre.map(a=>a.sektor))];
     h+=`<section id="keputusan"><h2>Keputusan menunggu Anda</h2><ul class="list">${tunggu.map(t=>`<li><span class="code">${esc(t.kode)}</span><br>${esc(t.judul)}</li>`).join('')||'<li>Tidak ada.</li>'}</ul></section>`;
     h+=`<section id="antrean"><h2>Antrean kerja terbuka</h2><div class="chips" role="group" aria-label="Pilih sektor">${['Semua',...sektor].map((s,i)=>`<button class="btn" type="button" data-sektor="${esc(s)}" aria-pressed="${i===0}">${esc(s.replace(/\s*\(.*\)$/,''))}</button>`).join('')}</div>
       <ul class="list" id="antre" style="margin-top:8px"></ul></section>`;
 
-    h+=`<section id="jadwal"><h2>Jadwal otomasi Windows</h2><div class="tablewrap"><table><thead><tr><th>Tugas</th><th>Status</th><th>Terakhir</th><th>Berikutnya</th><th>Hasil</th></tr></thead><tbody>
+    h+=`<section id="jadwal"><h2>Jadwal otomasi Windows</h2><div class="sub" style="margin-bottom:8px">Otomasi yang sengaja dimatikan tidak ditampilkan.</div><div class="tablewrap"><table><thead><tr><th>Tugas</th><th>Status</th><th>Terakhir</th><th>Berikutnya</th><th>Hasil</th></tr></thead><tbody>
       ${d.otomasi.map(o=>`<tr><td class="code">${esc(o.nama)}</td><td>${esc(o.status)}</td><td>${esc(o.terakhir)}</td><td>${esc(o.berikut)}</td><td>${pill(o.ok,o.hasil==='0'?'OK':o.hasil==='267009'?'Sedang jalan':'Kode '+o.hasil)}</td></tr>`).join('')}
     </tbody></table></div></section>`;
 
     h+=`<section id="belajar"><h2>Cara kerja tiap lini</h2><div class="sub">Urutan langkah dari nol sampai uang masuk. Langkah yang masih menunggu tertulis di kartu target.</div>
       <div class="grid" style="margin-top:10px">${st.lini.map(l=>`<div class="card"><h3>${esc(l.nama)}</h3><ol style="margin:8px 0 0;padding-left:20px;font-size:13.5px">${(CARA[l.id]||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`).join('')}</div></section>`;
 
-    h+=`<section id="menu"><h2>Menu lama (tetap tersedia)</h2><div class="sub">Semua menu dasbor sebelumnya tidak diubah.</div><div class="row" style="margin-top:8px">
-      <a class="btn" href="index.html?menu=lama">Ringkasan Eksekutif</a><a class="btn" href="index.html?menu=lama">Lini Bisnis</a><a class="btn" href="index.html?menu=lama">Auto-Clipper &amp; Portal</a>
-      <a class="btn" href="index.html#kids-music">Media &amp; Lagu Anak</a><a class="btn" href="index.html?menu=lama">Keputusan &amp; Antrean</a><a class="btn" href="index.html?menu=lama">Organisasi AI</a>
+    h+=`<section id="menu"><h2>Menu dasbor</h2><div class="row" style="margin-top:8px">
+      <a class="btn" href="index.html?menu=lama">Ringkasan Eksekutif</a><a class="btn" href="index.html?menu=lama">Empat Bisnis</a>
+      <a class="btn" href="index.html#statistik">Statistik Medsos</a><a class="btn" href="index.html?menu=lama">Keputusan &amp; Antrean</a><a class="btn" href="index.html?menu=lama">Organisasi AI</a>
       <a class="btn" href="index.html#api">Kelola API &amp; MCP</a><a class="btn" href="dokumen.html">Dokumen</a></div></section>`;
 
     isi.innerHTML=h;

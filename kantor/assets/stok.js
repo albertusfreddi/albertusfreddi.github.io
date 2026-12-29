@@ -63,21 +63,15 @@
     </article>`;
   }
 
-  function kartuYoutube(y, skala) {
-    const siap = (y.video || 0) + (y.terjadwal || 0);
-    const baris = [
-      ['Sudah terjadwal di Buffer', `${angka(y.terjadwal)} ${esc(y.satuan)}`],
-      ['Siap, belum dijadwalkan', `${angka(y.video)} ${esc(y.satuan)}`],
-      ['Naskah menunggu render', angka(y.naskah)],
-    ];
-    if (y.sedang) baris.push(['Sedang dirender', angka(y.sedang)]);
-    if (y.gagal) baris.push(['Gagal, perlu diulang', angka(y.gagal)]);
-    return `<article class="stok-merek">
-      <div class="stok-kepala"><h4 class="stok-nama">${esc(y.nama)}</h4>
-        <div class="stok-kepala-angka">${hari(siap)}<span class="muted-xs">1 ${esc(y.satuan)} per hari</span></div></div>
-      ${batang(siap, y.naskah || 0, skala, y.nama)}
-      <dl class="stok-rinci">${baris.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
-    </article>`;
+  // Empat bisnis (Personal Branding tidak punya stok) tampil di Ringkasan; akun lain cukup sisa stoknya di Statistik Medsos.
+  const BISNIS = ['izzistack', 'bittybe', 'kiddosia'];
+
+  function renderLain(d) {
+    const elLain = document.getElementById('stok-lain');
+    if (!elLain) return;
+    const isi = d.merek.filter((m) => !BISNIS.includes(m.id) && m.video).map((m) => [m.nama, m.video.video, 'video'])
+      .concat(d.youtube.map((y) => [y.nama, (y.video || 0) + (y.terjadwal || 0), y.satuan]));
+    elLain.innerHTML = `<dl class="stok-rinci">${isi.map(([n, j, sat]) => `<div><dt>${esc(n)}</dt><dd>${angka(j)} ${esc(sat)}</dd></div>`).join('')}</dl>`;
   }
 
   function tabel(d) {
@@ -85,32 +79,27 @@
       <td>${m.video ? angka(m.video.video) : '-'}</td><td>${m.video ? angka(m.video.naskah) : '-'}</td>
       <td>${m.blog ? angka(m.blog.draf) : '-'}</td><td>${m.blog ? angka(m.blog.topik) : '-'}</td>
       <td>${m.threads ? angka(m.threads.siap) : '-'}</td></tr>`).join('');
-    const yt = d.youtube.map((y) => `<tr><th scope="row">${esc(y.nama)}</th>
-      <td>${angka((y.video || 0) + (y.terjadwal || 0))}</td><td>${angka(y.naskah)}</td><td>-</td><td>-</td><td>-</td></tr>`).join('');
     return `<details class="stok-tabel"><summary>Lihat sebagai tabel</summary><div class="table-wrap"><table>
       <thead><tr><th scope="col">Merek</th><th scope="col">Video siap</th><th scope="col">Naskah</th><th scope="col">Draf blog</th><th scope="col">Topik blog</th><th scope="col">Threads siap</th></tr></thead>
-      <tbody>${br}${yt}</tbody></table></div></details>`;
+      <tbody>${br}</tbody></table></div></details>`;
   }
 
   function render(d) {
-    const t = d.total || {};
-    const a = d.aktivitas || {};
+    renderLain(d);
+    d = { ...d, merek: d.merek.filter((m) => BISNIS.includes(m.id)) };
+    const jml = (f) => d.merek.reduce((n, m) => n + Number(f(m) || 0), 0);
     const skalaMedsos = Math.max(1, ...d.merek.filter((m) => m.video).map((m) => m.video.video + m.video.naskah));
-    const skalaYt = Math.max(1, ...d.youtube.map((y) => (y.video || 0) + (y.terjadwal || 0) + (y.naskah || 0)));
     const ubin = [
-      ['Video medsos siap tayang', t.video, '5 akun, 1 video per akun per hari'],
-      ['Naskah medsos menunggu render', t.naskah, 'dirender otomatis tiap 3 jam'],
-      ['Draf blog terjadwal', t.blog, `${angka(t.topik_blog)} topik lagi di antrean`],
-      ['Video YouTube siap', t.youtube, 'Lumen Fidei dan lagu anak'],
-      ['Dibuat hari ini', a.video_jadi_hari_ini, `video jadi; ${angka(a.naskah_hari_ini)} naskah baru${a.video_gagal_hari_ini ? `, ${angka(a.video_gagal_hari_ini)} render gagal` : ''}`],
+      ['Video medsos siap tayang', jml((m) => m.video?.video), '3 akun, 1 video per akun per hari'],
+      ['Naskah belum jadi video', jml((m) => m.video?.naskah), 'pembuatan video baru sedang dihentikan'],
+      ['Draf blog terjadwal', jml((m) => m.blog?.draf), `${angka(jml((m) => m.blog?.topik))} topik lagi di antrean`],
+      ['Balasan Threads disetujui', jml((m) => m.threads?.siap), 'menunggu giliran tayang'],
     ];
     el.innerHTML = `
       <div class="stok-ubin">${ubin.map(([j, n, k]) => `<div class="stok-ubin-isi"><div class="muted-xs">${j}</div><div class="stok-ubin-angka">${angka(n)}</div><div class="muted-xs">${k}</div></div>`).join('')}</div>
       <div class="stok-legenda" aria-hidden="true"><span><i class="stok-kotak stok-seg-siap"></i>Siap tayang</span><span><i class="stok-kotak stok-seg-naskah"></i>Naskah menunggu render</span><span class="muted-xs">Panjang batang memakai skala yang sama dalam satu bagian.</span></div>
       <h3 class="stok-bagian">Media sosial dan blog</h3>
       <div class="stok-grid">${d.merek.map((m) => kartuMerek(m, skalaMedsos)).join('')}</div>
-      <h3 class="stok-bagian">YouTube</h3>
-      <div class="stok-grid">${d.youtube.map((y) => kartuYoutube(y, skalaYt)).join('')}</div>
       <p class="card-sub stok-catatan">${esc(d.catatan || '')}</p>
       ${tabel(d)}`;
     if (elWaktu) elWaktu.textContent = d.waktu ? `Dihitung ${d.waktu} WIB` : '';

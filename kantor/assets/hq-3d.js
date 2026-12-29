@@ -5,12 +5,10 @@ import { GLTFLoader } from './vendor/GLTFLoader.js';
 const assetUrl = (rel) => new URL(rel, import.meta.url).href;
 
 export const OFFICE_DESKS = [
-  { id: 'izzistack', label: 'Izzistack', sub: 'B2B SaaS ERP', color: 0x2563eb, hex: '#2563eb', x: -3.2, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-ara.glb') },
-  { id: 'bittybe', label: 'Bittybe', sub: 'App Sosial 18+', color: 0xe11d48, hex: '#e11d48', x: 0.0, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-yena.glb') },
-  { id: 'clipforge', label: 'ClipForge AI', sub: 'Auto-Clipper', color: 0x7c3aed, hex: '#7c3aed', x: 3.2, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-chan.glb') },
-  { id: 'media_yt', label: 'Media & YouTube', sub: '8 Akun + 3 Kanal', color: 0x0891b2, hex: '#0891b2', x: -3.2, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-haena.glb') },
-  { id: 'freelance', label: 'Konsultasi IT', sub: 'Jasa & 72 SEO', color: 0x059669, hex: '#059669', x: 0.0, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-jiho.glb') },
-  { id: 'kiddosia_com', label: 'Kiddosia & Store', sub: 'Persiapan D2C', color: 0xd97706, hex: '#d97706', x: 3.2, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-tae.glb') },
+  { id: 'izzistack', label: 'Izzistack', sub: 'B2B SaaS ERP', color: 0x2563eb, hex: '#2563eb', x: -2.0, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-ara.glb') },
+  { id: 'bittybe', label: 'Bittybe', sub: 'App Sosial 18+', color: 0xe11d48, hex: '#e11d48', x: 2.0, z: -2.2, rotY: 0, avatar: assetUrl('./deskrpg/characters/office/office-yena.glb') },
+  { id: 'personal_branding', label: 'Personal Branding', sub: 'Situs & artikel', color: 0x059669, hex: '#059669', x: -2.0, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-jiho.glb') },
+  { id: 'kiddosia_com', label: 'Kiddosia', sub: 'Toko mainan anak', color: 0xd97706, hex: '#d97706', x: 2.0, z: 2.2, rotY: Math.PI, avatar: assetUrl('./deskrpg/characters/office/office-tae.glb') },
 ];
 
 export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
@@ -31,7 +29,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
     glOk = false;
   }
   if (!glOk) {
-    container.innerHTML = '<div class="viz3d-fallback">Mode 2D aktif (WebGL tidak tersedia). Pilih salah satu dari 6 lini bisnis di samping.</div>';
+    container.innerHTML = '<div class="viz3d-fallback">Mode 2D aktif (WebGL tidak tersedia). Pilih salah satu dari 4 bisnis di samping.</div>';
     return null;
   }
 
@@ -206,7 +204,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
   loadProp(assetUrl('./deskrpg/shared/tech/tech-server-rack-v1.glb'), -5.2, 0, 0.2, 1.0, Math.PI * 0.5);
   loadProp(assetUrl('./deskrpg/shared/furniture/mobile-board-v1.glb'), 5.1, 0, 0.2, 1.0, -Math.PI * 0.5);
 
-  // Build 6 Real Business Unit Workstations + Animated Office Staff
+  // Build 4 Real Business Unit Workstations + Animated Office Staff
   OFFICE_DESKS.forEach((d, idx) => {
     const deskGroup = new THREE.Group();
     deskGroup.position.set(d.x, 0, d.z);
@@ -319,7 +317,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
     if (lbl) {
       lbl.textContent = activeObj
         ? `Meja Aktif: ${activeObj.label} (${activeObj.sub})`
-        : 'Menampilkan 6 Meja Divisi PT CBA';
+        : 'Menampilkan 4 Meja Bisnis PT CBA';
     }
     Object.entries(deskRings).forEach(([id, ring]) => {
       const active = selectedId === 'all' || selectedId === id;
@@ -391,6 +389,7 @@ export function mountBusinessEcosystem3D(container, metrikData, opts = {}) {
     if (disposed) return;
     rafId = requestAnimationFrame(animate);
     const dt = clock.getDelta();
+    if (!stage.offsetParent) return; // menu lain sedang dibuka, jangan menggambar
     if (!paused) {
       roomGroup.rotation.y += 0.0008;
       mixers.forEach((m) => m.update(dt));
